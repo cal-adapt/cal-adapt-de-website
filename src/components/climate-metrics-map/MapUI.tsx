@@ -116,7 +116,7 @@ export default function MapUI({
 
   const gwlOptions = globalWarmingLevels.map((gwl, i) => ({
     value: String(i),
-    label: `${gwl}°`,
+    label: `${gwl}°C`,
   }));
 
   const metricOptions = metrics.map((metric, index) => ({
