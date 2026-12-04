@@ -111,6 +111,12 @@ const entries = [
     term: "ERA5 reanalysis",
     definition:
       "A global atmospheric reanalysis produced by the European Centre for Medium-Range Weather Forecasts (ECMWF) as part of the Copernicus Climate Change Service. A reanalysis blends historical observations (from weather stations, satellites, weather balloons, and other sources) with a numerical weather model to create a consistent, gridded record of past atmospheric conditions. ERA5 provides hourly estimates of many variables at roughly 31 km resolution from 1940 to the present, and is widely used as an observation-based reference for evaluating climate models. Because ERA5 represents what the weather was, rather than a simulated climate, it is also used as the input to regional models like WRF to produce historical downscaled data that can be compared with GCM-driven simulations.",
+    links: [
+      {
+        label: "ERA5 dataset (Copernicus)",
+        href: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
+      },
+    ],
   },
   {
     id: "extreme-meteorological-year",
