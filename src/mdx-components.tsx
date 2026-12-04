@@ -13,6 +13,7 @@ import WindFarmLayout from "@/components/common/content/WindFarmLayout";
 import Button from "@/components/common/ui/Button";
 import CitationBox from "@/components/common/ui/CitationBox";
 import ToolButton from "@/components/common/ui/ToolButton";
+import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -21,6 +22,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Button,
     Callout,
     CitationBox,
+    GlossaryTerm,
     Specs,
     Spec,
     ShownIn,
