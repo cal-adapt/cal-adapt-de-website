@@ -93,11 +93,25 @@ export function variableIdFor(selections: AnnualClimateProjectionsSelections): s
 export interface ScenarioConfig {
   value: string;
   label: string;
+  /** Projected global warming, shown under the label in the dropdown. */
+  description: string;
 }
 
-const SSP245: ScenarioConfig = { value: "ssp245", label: "SSP2-4.5" };
-const SSP370: ScenarioConfig = { value: "ssp370", label: "SSP3-7.0" };
-const SSP585: ScenarioConfig = { value: "ssp585", label: "SSP5-8.5" };
+const SSP245: ScenarioConfig = {
+  value: "ssp245",
+  label: "SSP2-4.5",
+  description: "About 2.7°C of global warming by end of century",
+};
+const SSP370: ScenarioConfig = {
+  value: "ssp370",
+  label: "SSP3-7.0",
+  description: "About 3.6°C of global warming by end of century",
+};
+const SSP585: ScenarioConfig = {
+  value: "ssp585",
+  label: "SSP5-8.5",
+  description: "About 4.4°C of global warming by end of century",
+};
 
 export interface EnsembleConfig {
   value: Ensemble;
@@ -149,6 +163,7 @@ export function scenarioOptionsFor(ensemble: Ensemble): readonly SelectOption[] 
   return ENSEMBLES[ensemble].scenarios.map((scenario) => ({
     value: scenario.value,
     label: scenario.label,
+    description: scenario.description,
   }));
 }
 
