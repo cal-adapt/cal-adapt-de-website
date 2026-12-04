@@ -59,7 +59,7 @@ export default function ChartView({
           showSimulations={showSimulations}
           locationLabel={locationLabel}
           title={title}
-          yAxisLabel={variable.yAxisLabel}
+          yAxisLabel={`${variable.label} (${variable.unit})`}
           unit={variable.unit}
         />
       )}

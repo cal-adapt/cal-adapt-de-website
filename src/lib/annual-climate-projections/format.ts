@@ -19,7 +19,7 @@ export const CHART_COLORS = {
 export function formatViewTitle(selections: AnnualClimateProjectionsSelections): string {
   const variable = getVariable(selections.climateVariable);
   const scenario = getScenario(selections.ensemble, selections.scenario);
-  return `${variable.titleLabel} in ${regionLabelFor(selections)}, ${scenario.label}`;
+  return `${variable.label} in ${regionLabelFor(selections)}, ${scenario.label}`;
 }
 
 /** One decimal place, or an em dash for non-finite values. */

@@ -29,13 +29,9 @@ export interface AnnualClimateProjectionsSelections {
 export interface VariableConfig {
   /** `climateVariable` select value + URL `variable` param. */
   value: string;
-  /** Dropdown label. */
+  /** Name used in the dropdown, chart title and y-axis. */
   label: string;
-  /** Start of the chart title, e.g. "Annual average maximum temperature". */
-  titleLabel: string;
-  /** Chart y-axis label. */
-  yAxisLabel: string;
-  /** Unit suffix for tooltip values. */
+  /** Unit suffix for the y-axis and tooltip values. */
   unit: string;
   /** Data variable id for each ensemble; missing when the ensemble lacks it. */
   variableIds: Partial<Record<Ensemble, string>>;
@@ -45,41 +41,31 @@ export interface VariableConfig {
 export const VARIABLES: Readonly<Record<string, VariableConfig>> = {
   "max-temperature": {
     value: "max-temperature",
-    label: "Maximum temperature",
-    titleLabel: "Annual average maximum temperature",
-    yAxisLabel: "Temperature (°F)",
+    label: "Average daily high temperature",
     unit: "°F",
     variableIds: { wrf: "t2max", loca2: "tasmax" },
   },
   "min-temperature": {
     value: "min-temperature",
-    label: "Minimum temperature",
-    titleLabel: "Annual average minimum temperature",
-    yAxisLabel: "Temperature (°F)",
+    label: "Average daily low temperature",
     unit: "°F",
     variableIds: { wrf: "t2min", loca2: "tasmin" },
   },
   temperature: {
     value: "temperature",
-    label: "Air temperature",
-    titleLabel: "Annual average air temperature",
-    yAxisLabel: "Temperature (°F)",
+    label: "Average daily temperature",
     unit: "°F",
     variableIds: { wrf: "t2" },
   },
   "dew-point": {
     value: "dew-point",
-    label: "Dew point temperature",
-    titleLabel: "Annual average dew point temperature",
-    yAxisLabel: "Temperature (°F)",
+    label: "Average dew point temperature",
     unit: "°F",
     variableIds: { wrf: "dew_point" },
   },
   precipitation: {
     value: "precipitation",
-    label: "Precipitation",
-    titleLabel: "Total annual precipitation",
-    yAxisLabel: "Precipitation (in)",
+    label: "Total annual precipitation",
     unit: "in",
     variableIds: { wrf: "prec", loca2: "pr" },
   },
