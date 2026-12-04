@@ -16,6 +16,7 @@ export interface GlossaryEntry {
   id: string;
   term: string;
   abbreviation?: string;
+  /** Plain text; link another entry with `[link text](#entry-id)`. */
   definition: string;
   /** Related tools or references. Keep to two or three. */
   links?: readonly GlossaryLink[];
@@ -60,6 +61,17 @@ const DEGREE_DAYS_GUIDANCE_LINK = analyticsEngineLink(
 );
 
 const entries = [
+  {
+    id: "bias-adjustment",
+    term: "Bias adjustment",
+    definition:
+      "Various techniques applied to global climate model output to adjust for systematic errors (or biases). For example, a bias adjustment can be applied to model output which underestimates extreme precipitation events, or temperatures that are consistently too high. There are several sources of model biases that bias adjustment can adjust for, including spatial resolutions that are not fine enough to resolve all types of weather phenomena, or because model formulations rely on simplifications of physical processes.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/general-climate-guidance/#what-is-bias-correction"
+      ),
+    ],
+  },
   {
     id: "climakitae",
     term: "climakitae",
@@ -108,6 +120,12 @@ const entries = [
     ],
   },
   {
+    id: "era5-reanalysis",
+    term: "ERA5 reanalysis",
+    definition:
+      "A global atmospheric reanalysis produced by the European Centre for Medium-Range Weather Forecasts (ECMWF) as part of the Copernicus Climate Change Service. A reanalysis blends historical observations (from weather stations, satellites, weather balloons, and other sources) with a numerical weather model to create a consistent, gridded record of past atmospheric conditions. ERA5 provides hourly estimates of many variables at roughly 31 km resolution from 1940 to the present, and is widely used as an observation-based reference for evaluating climate models. Because ERA5 represents what the weather was, rather than a simulated climate, it is also used as the input to regional models like WRF to produce historical downscaled data that can be compared with GCM-driven simulations.",
+  },
+  {
     id: "extreme-meteorological-year",
     term: "Extreme meteorological year",
     abbreviation: "XMY",
@@ -148,6 +166,21 @@ const entries = [
     term: "Internal variability",
     definition:
       "Internal variability represents the natural (stochastic) variations in the Earth’s climate, due to interactions between the atmosphere, ocean, land surface, and sea ice. In global climate models with multiple simulations, this uncertainty can result in slightly different outputs based on small differences in the model’s physical processes design.",
+  },
+  {
+    id: "loca2",
+    term: "LOCA2",
+    definition:
+      "Localized Constructed Analogs, version 2 (LOCA2), is a [statistical downscaling](#statistical-downscaling) method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      {
+        label: "LOCA2-Hybrid for California (UCSD)",
+        href: "https://loca.ucsd.edu/loca-version-2-for-california-ca-may-2023/",
+      },
+    ],
   },
   {
     id: "resource-drought",
@@ -191,6 +224,18 @@ const entries = [
       ),
     ],
   },
+  {
+    id: "wrf",
+    term: "WRF",
+    definition:
+      "The Weather Research and Forecasting (WRF) model is an open-source regional weather and climate model developed by the National Center for Atmospheric Research and partner institutions. WRF is a physics-based model that simulates atmospheric processes at fine spatial scales over a limited area. Cal-Adapt’s hourly, high-resolution data for California and surrounding regions were [dynamically downscaled](#dynamical-downscaling) from CMIP6 global climate models (GCMs) using the WRF model.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      { label: "WRF model (NCAR)", href: "https://www.mmm.ucar.edu/models/wrf" },
+    ],
+  },
 ] as const satisfies readonly GlossaryEntry[];
 
 export type GlossaryId = (typeof entries)[number]["id"];
@@ -205,9 +250,39 @@ export const glossaryEntries: readonly GlossaryEntry[] = entries
   )
   .sort((a, b) => a.term.localeCompare(b.term));
 
+/** A link to another entry inside a definition, written `[link text](#entry-id)`. */
+const DEFINITION_LINK = /\[([^\]]+)\]\(#([a-z0-9-]+)\)/g;
+
+/** A run of definition text, linking to another entry when `id` is set. */
+export interface DefinitionPart {
+  text: string;
+  id?: string;
+}
+
+/** Splits a definition into plain text and links to other entries. */
+export function definitionParts(definition: string): DefinitionPart[] {
+  const parts: DefinitionPart[] = [];
+  let last = 0;
+
+  for (const match of definition.matchAll(DEFINITION_LINK)) {
+    if (match.index > last) parts.push({ text: definition.slice(last, match.index) });
+    parts.push({ text: match[1], id: match[2] });
+    last = match.index + match[0].length;
+  }
+  if (last < definition.length) parts.push({ text: definition.slice(last) });
+
+  return parts;
+}
+
+/** The definition as plain text, with link markup removed. */
+export function plainDefinition(entry: GlossaryEntry): string {
+  return entry.definition.replace(DEFINITION_LINK, "$1");
+}
+
 /** The definition's first sentence, for short previews like story popups. */
 export function glossaryEntrySummary(entry: GlossaryEntry): string {
-  return entry.definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? entry.definition;
+  const definition = plainDefinition(entry);
+  return definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? definition;
 }
 
 /** Term with its abbreviation, e.g. "Cooling degree days (CDDs)". */
@@ -230,7 +305,7 @@ export function filterGlossaryEntries(
   const words = normalize(query).split(" ").filter(Boolean);
 
   return all.filter((entry) => {
-    const text = normalize(`${glossaryEntryLabel(entry)} ${entry.definition}`);
+    const text = normalize(`${glossaryEntryLabel(entry)} ${plainDefinition(entry)}`);
     return words.every((word) => text.includes(word));
   });
 }

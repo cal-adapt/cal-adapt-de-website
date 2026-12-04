@@ -10,6 +10,7 @@ import Icon from "@/components/common/ui/Icon";
 import Link from "@/components/common/ui/Link";
 import ToolButton from "@/components/common/ui/ToolButton";
 import {
+  definitionParts,
   filterGlossaryEntries,
   type GlossaryEntry,
   glossaryEntryLabel,
@@ -110,7 +111,17 @@ function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
         </Link>
       </dt>
       <dd className={styles.definition}>
-        <p className={styles.text}>{entry.definition}</p>
+        <p className={styles.text}>
+          {definitionParts(entry.definition).map((part, i) =>
+            part.id ? (
+              <Link key={i} href={`#${part.id}`}>
+                {part.text}
+              </Link>
+            ) : (
+              part.text
+            )
+          )}
+        </p>
         {siteLinks.length + outsideLinks.length > 0 ? (
           <div className={styles.links}>
             <GlossaryLinkRow label="Open in" links={siteLinks} />
