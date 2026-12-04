@@ -158,11 +158,15 @@ export default function AnnualClimateProjections() {
           This time series chart shows annual average temperature or total annual precipitation for
           the selected location, calculated from climate model simulations. The line shows the model
           mean, and the shaded area shows the range between the lowest and highest simulation in
-          each year, which reflects uncertainty in the projections. For example, a value of 70°F
-          under the “average daily high temperature” climate variable means that over the course of
-          that year, daily highs averaged 70°F. Individual days, especially in summer, may be much
-          hotter.
+          each year, which reflects uncertainty in the projections.
         </p>
+        <Callout kind="example" label="Example interpretation">
+          <p>
+            A value of 70°F under the “average daily high temperature” climate variable means that
+            over the course of that year, daily highs averaged 70°F. Individual days, especially in
+            summer, may be much hotter.
+          </p>
+        </Callout>
         <p>
           The historical reconstruction line shows past weather from 1981 to 2019, produced by
           combining observations with a weather model (
