@@ -15,7 +15,7 @@ calculated, from raw climate model output to the final data product.
 <Specs title="CMIP6 model simulations downscaled using WRF">
 <Spec label="Description">
 
-ERA5 historical reanalysis data and ensemble of 5 bias-adjusted climate model simulations, dynamically downscaled using the WRF model for the state of California
+ERA5 historical reanalysis data and ensemble of 5 bias-adjusted climate model simulations, <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> using the WRF model for the state of California
 
 </Spec>
 <Spec label="Variables">
@@ -49,7 +49,7 @@ Browse the WRF simulations in the <StacBrowserLink collection="wrf-ucla">Cal-Ada
 <Specs title="CMIP6 model simulations downscaled using LOCA2">
 <Spec label="Description">
 
-CMIP6 model simulations statistically downscaled using LOCA2-Hybrid for the state of California
+CMIP6 model simulations <GlossaryTerm id="statistical-downscaling">statistically downscaled</GlossaryTerm> using LOCA2-Hybrid for the state of California
 
 </Spec>
 <Spec label="Variables">
@@ -128,7 +128,7 @@ Next, we aggregated the gridded data by spatial unit (e.g. county, watershed, fo
 
 <Callout kind="note" title="Grid cells at the edge">
 
-All grid cells within or touching the spatial boundary were included (even if not fully contained within the boundary) to avoid discarding data representative of conditions at the edge. Additionally, small spatial units such as census tracts may not fully contain any single grid cell, so an all-touched approach is generally used across Cal Adapt for consistency across spatial scales.
+All grid cells within or touching the spatial boundary were included (even if not fully contained within the boundary) to avoid discarding data representative of conditions at the edge. Additionally, small spatial units such as census tracts may not fully contain any single grid cell, so an all-touched approach is generally used across Cal-Adapt for consistency across spatial scales.
 
 </Callout>
 
