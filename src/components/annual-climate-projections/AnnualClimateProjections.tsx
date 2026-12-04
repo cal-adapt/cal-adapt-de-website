@@ -162,9 +162,9 @@ export default function AnnualClimateProjections() {
         </p>
         <Callout kind="example" label="Example interpretation">
           <p>
-            A value of 70°F under the “average daily high temperature” climate variable means that
-            over the course of that year, daily highs averaged 70°F. Individual days, especially in
-            summer, may be much hotter.
+            With average daily high temperature selected, a value of 70°F means that over the course
+            of that year, daily highs averaged 70°F. Individual days, especially in summer, may be
+            much hotter.
           </p>
         </Callout>
         <p>
