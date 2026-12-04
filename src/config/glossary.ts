@@ -116,6 +116,10 @@ const entries = [
         label: "ERA5 dataset (Copernicus)",
         href: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
       },
+      {
+        label: "ERA5 reference paper (Hersbach et al., 2020)",
+        href: "https://rmets.onlinelibrary.wiley.com/doi/10.1002/qj.3803",
+      },
     ],
   },
   {
