@@ -6,6 +6,7 @@ import { navLinks } from "@/config/navigation";
 import { selectionsFromSearchParams } from "@/lib/hdd-cdd/search-params";
 
 import {
+  definitionParts,
   filterGlossaryEntries,
   glossaryEntries,
   glossaryEntryLabel,
@@ -44,6 +45,45 @@ describe("glossaryEntrySummary", () => {
     for (const entry of glossaryEntries) {
       expect(glossaryEntrySummary(entry), entry.id).not.toMatch(/\b(e\.g|i\.e|etc|vs)\.$/);
     }
+  });
+
+  it("drops link markup", () => {
+    expect(
+      glossaryEntrySummary({
+        id: "test",
+        term: "Test",
+        definition: "A [statistical downscaling](#statistical-downscaling) method. More.",
+      })
+    ).toBe("A statistical downscaling method.");
+  });
+});
+
+describe("definitionParts", () => {
+  it("splits a definition into text and links to other entries", () => {
+    expect(
+      definitionParts("Made by [dynamical downscaling](#dynamical-downscaling) with WRF.")
+    ).toEqual([
+      { text: "Made by " },
+      { text: "dynamical downscaling", id: "dynamical-downscaling" },
+      { text: " with WRF." },
+    ]);
+  });
+
+  // Ids inside definitions are plain strings, so a typo would link to nothing.
+  it("only links to entries that exist", () => {
+    const ids = new Set(glossaryEntries.map((entry) => entry.id));
+
+    for (const entry of glossaryEntries) {
+      for (const part of definitionParts(entry.definition)) {
+        if (part.id) expect(ids.has(part.id), `${entry.id} -> #${part.id}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("filterGlossaryEntries link markup", () => {
+  it("doesn't match on link ids", () => {
+    expect(filterGlossaryEntries(glossaryEntries, "#statistical-downscaling")).toEqual([]);
   });
 });
 

@@ -16,6 +16,7 @@ export interface GlossaryEntry {
   id: string;
   term: string;
   abbreviation?: string;
+  /** Plain text; link another entry with `[link text](#entry-id)`. */
   definition: string;
   /** Related tools or references. Keep to two or three. */
   links?: readonly GlossaryLink[];
@@ -94,6 +95,18 @@ const entries = [
     links: [hddCddToolLink("cdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
   },
   {
+    id: "dynamical-downscaling",
+    term: "Dynamical downscaling",
+    definition:
+      "A method to generate fine scale spatial resolution data from coarse scale global climate models using a dynamical regional weather model. The regional model uses the global climate model output as the inputs to generate additional projections. Cal-Adapt hosts dynamically downscaled model output created using the Weather Research and Forecasting (WRF) model.",
+    links: [
+      {
+        label: "CMIP6 downscaling using WRF (UCLA)",
+        href: "https://atmos.ucla.edu/alexhall/cmip6-downscaling-using-wrf/",
+      },
+    ],
+  },
+  {
     id: "era5-reanalysis",
     term: "ERA5 reanalysis",
     definition:
@@ -139,7 +152,7 @@ const entries = [
     id: "loca2",
     term: "LOCA2",
     definition:
-      "Localized Constructed Analogs, version 2 (LOCA2), is a statistical downscaling method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations.",
+      "Localized Constructed Analogs, version 2 (LOCA2), is a [statistical downscaling](#statistical-downscaling) method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations.",
     links: [
       analyticsEngineLink(
         "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
@@ -169,6 +182,18 @@ const entries = [
     ],
   },
   {
+    id: "statistical-downscaling",
+    term: "Statistical downscaling",
+    definition:
+      "A method to generate fine scale spatial resolution data outputs from coarser scale global climate models using statistical relationships between the coarse global climate model output and observed climatological conditions. Cal-Adapt hosts statistically downscaled model output from LOCA2-Hybrid.",
+    links: [
+      {
+        label: "LOCA2-Hybrid for California (UCSD)",
+        href: "https://loca.ucsd.edu/loca-version-2-for-california-ca-may-2023/",
+      },
+    ],
+  },
+  {
     id: "typical-meteorological-year",
     term: "Typical meteorological year",
     abbreviation: "TMY",
@@ -184,8 +209,13 @@ const entries = [
     id: "wrf",
     term: "WRF",
     definition:
-      "The Weather Research and Forecasting (WRF) model is an open-source regional weather and climate model developed by the National Center for Atmospheric Research and partner institutions. WRF is a physics-based model that simulates atmospheric processes at fine spatial scales over a limited area. Cal-Adapt’s hourly, high-resolution data for California and surrounding regions were dynamically downscaled from CMIP6 global climate models (GCMs) using the WRF model.",
-    links: [{ label: "WRF model (NCAR)", href: "https://www.mmm.ucar.edu/models/wrf" }],
+      "The Weather Research and Forecasting (WRF) model is an open-source regional weather and climate model developed by the National Center for Atmospheric Research and partner institutions. WRF is a physics-based model that simulates atmospheric processes at fine spatial scales over a limited area. Cal-Adapt’s hourly, high-resolution data for California and surrounding regions were [dynamically downscaled](#dynamical-downscaling) from CMIP6 global climate models (GCMs) using the WRF model.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      { label: "WRF model (NCAR)", href: "https://www.mmm.ucar.edu/models/wrf" },
+    ],
   },
 ] as const satisfies readonly GlossaryEntry[];
 
@@ -201,9 +231,39 @@ export const glossaryEntries: readonly GlossaryEntry[] = entries
   )
   .sort((a, b) => a.term.localeCompare(b.term));
 
+/** A link to another entry inside a definition, written `[link text](#entry-id)`. */
+const DEFINITION_LINK = /\[([^\]]+)\]\(#([a-z0-9-]+)\)/g;
+
+/** A run of definition text, linking to another entry when `id` is set. */
+export interface DefinitionPart {
+  text: string;
+  id?: string;
+}
+
+/** Splits a definition into plain text and links to other entries. */
+export function definitionParts(definition: string): DefinitionPart[] {
+  const parts: DefinitionPart[] = [];
+  let last = 0;
+
+  for (const match of definition.matchAll(DEFINITION_LINK)) {
+    if (match.index > last) parts.push({ text: definition.slice(last, match.index) });
+    parts.push({ text: match[1], id: match[2] });
+    last = match.index + match[0].length;
+  }
+  if (last < definition.length) parts.push({ text: definition.slice(last) });
+
+  return parts;
+}
+
+/** The definition as plain text, with link markup removed. */
+export function plainDefinition(entry: GlossaryEntry): string {
+  return entry.definition.replace(DEFINITION_LINK, "$1");
+}
+
 /** The definition's first sentence, for short previews like story popups. */
 export function glossaryEntrySummary(entry: GlossaryEntry): string {
-  return entry.definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? entry.definition;
+  const definition = plainDefinition(entry);
+  return definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? definition;
 }
 
 /** Term with its abbreviation, e.g. "Cooling degree days (CDDs)". */
@@ -226,7 +286,7 @@ export function filterGlossaryEntries(
   const words = normalize(query).split(" ").filter(Boolean);
 
   return all.filter((entry) => {
-    const text = normalize(`${glossaryEntryLabel(entry)} ${entry.definition}`);
+    const text = normalize(`${glossaryEntryLabel(entry)} ${plainDefinition(entry)}`);
     return words.every((word) => text.includes(word));
   });
 }
