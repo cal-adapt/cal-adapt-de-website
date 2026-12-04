@@ -65,7 +65,11 @@ const entries = [
     term: "Bias adjustment",
     definition:
       "Various techniques applied to global climate model output to adjust for systematic errors (or biases). For example, a bias adjustment can be applied to model output which underestimates extreme precipitation events, or temperatures that are consistently too high. There are several sources of model biases that bias adjustment can adjust for, including spatial resolutions that are not fine enough to resolve all types of weather phenomena, or because model formulations rely on simplifications of physical processes.",
-    links: [analyticsEngineLink("https://analytics.cal-adapt.org/glossary/#bias-correction")],
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/general-climate-guidance/#what-is-bias-correction"
+      ),
+    ],
   },
   {
     id: "climakitae",
