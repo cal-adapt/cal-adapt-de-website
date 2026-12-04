@@ -158,7 +158,13 @@ export default function AnnualClimateProjections() {
           This time series chart shows annual average temperature or total annual precipitation for
           the selected location, calculated from climate model simulations. The line shows the model
           mean, and the shaded area shows the range between the lowest and highest simulation in
-          each year, which reflects uncertainty in the projections.
+          each year, which reflects uncertainty in the projections. Each simulation produces its own{" "}
+          <GlossaryTerm id="internal-variability" punctuation=",">
+            internal variability
+          </GlossaryTerm>{" "}
+          so warm, cool, wet and dry years fall at different times in each model. Looking across
+          many simulations, through the mean and the range around it, gives a fuller picture of
+          possible future conditions.
         </p>
         <Callout kind="example" label="Example interpretation">
           <p>
@@ -167,6 +173,15 @@ export default function AnnualClimateProjections() {
             much hotter.
           </p>
         </Callout>
+        {METHODS_HREF && (
+          <p>
+            For details on how these values are calculated, see the{" "}
+            <Link href={METHODS_HREF}>data methods</Link>.
+          </p>
+        )}
+      </InterpretSection>
+
+      <InterpretSection title="Comparing with historical data">
         <p>
           The historical reconstruction line shows past weather from 1981 to 2019, produced by
           combining observations with a weather model (
@@ -176,26 +191,12 @@ export default function AnnualClimateProjections() {
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with WRF).
           It can be used to check whether past conditions fall within the range of the simulations.
         </p>
-        <Callout kind="note">
-          <p>
-            Climate models are designed to capture long-term trends and the range of conditions a
-            place may experience, not the weather in any specific year. Simulated values for a
-            single year shouldn’t be expected to match historical weather, and they don’t predict
-            what will happen in a particular future year. Each simulation produces its own{" "}
-            <GlossaryTerm id="internal-variability" punctuation=",">
-              internal variability
-            </GlossaryTerm>{" "}
-            so warm, cool, wet and dry years fall at different times in each model. Looking across
-            an ensemble of many simulations, through the model mean and the range around it, gives a
-            fuller picture of possible future conditions.
-          </p>
-        </Callout>
-        {METHODS_HREF && (
-          <p>
-            For details on how these values are calculated, see the{" "}
-            <Link href={METHODS_HREF}>data methods</Link>.
-          </p>
-        )}
+        <p>
+          Climate models are designed to capture long-term trends and the range of conditions a
+          place may experience, not the weather in any specific year. Simulated values for a single
+          year shouldn’t be expected to match historical weather, and they don’t predict what will
+          happen in a particular future year.
+        </p>
       </InterpretSection>
     </PageLayout>
   );
