@@ -54,6 +54,18 @@
     top: calc(-1 * #{spacer(3)});
     height: spacer(3);
   }
+
+  // Opened above the term, near the bottom of the window. The ::before strip moves below so the
+  // pointer can still cross the gap without the popover closing.
+  &.above {
+    top: auto;
+    bottom: calc(100% + #{spacer(3)});
+
+    &::before {
+      top: auto;
+      bottom: calc(-1 * #{spacer(3)});
+    }
+  }
 }
 
 .kicker {

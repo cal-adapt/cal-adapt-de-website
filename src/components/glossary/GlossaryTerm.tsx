@@ -59,18 +59,26 @@ export default function GlossaryTerm({ id, children, punctuation }: GlossaryTerm
   }, [open]);
 
   // The popover opens left-aligned under the term. Near the right edge of the page that would
-  // push it off screen, so shift it left just enough to fit.
+  // push it off screen, so shift it left just enough to fit. Near the bottom of the window, open
+  // it above the term instead, if there is room there.
   useLayoutEffect(() => {
     const popover = popoverRef.current;
     if (!open || !popover) {
       return;
     }
 
-    const { left, right } = popover.getBoundingClientRect();
+    const { left, right, bottom, height } = popover.getBoundingClientRect();
     const overflow = right - (document.documentElement.clientWidth - POPOVER_EDGE_GAP);
     if (overflow > 0) {
       const shift = Math.min(overflow, left - POPOVER_EDGE_GAP);
       popover.style.left = `${-shift}px`;
+    }
+
+    const termTop = rootRef.current?.getBoundingClientRect().top ?? 0;
+    const fitsBelow = bottom <= window.innerHeight - POPOVER_EDGE_GAP;
+    const fitsAbove = termTop - height >= POPOVER_EDGE_GAP;
+    if (!fitsBelow && fitsAbove) {
+      popover.classList.add(styles.above);
     }
   }, [open]);
 
