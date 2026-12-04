@@ -237,7 +237,8 @@ const DEFINITION_LINK = /\[([^\]]+)\]\(#([a-z0-9-]+)\)/g;
 /** A run of definition text, linking to another entry when `id` is set. */
 export interface DefinitionPart {
   text: string;
-  id?: string;
+  /** Checked against the entry ids by a test, since definitions are plain strings. */
+  id?: GlossaryId;
 }
 
 /** Splits a definition into plain text and links to other entries. */
@@ -247,7 +248,7 @@ export function definitionParts(definition: string): DefinitionPart[] {
 
   for (const match of definition.matchAll(DEFINITION_LINK)) {
     if (match.index > last) parts.push({ text: definition.slice(last, match.index) });
-    parts.push({ text: match[1], id: match[2] });
+    parts.push({ text: match[1], id: match[2] as GlossaryId });
     last = match.index + match[0].length;
   }
   if (last < definition.length) parts.push({ text: definition.slice(last) });

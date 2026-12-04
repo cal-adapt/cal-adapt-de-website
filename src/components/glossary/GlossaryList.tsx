@@ -19,6 +19,8 @@ import {
 } from "@/config/glossary";
 import { navLinks, toolLinks } from "@/config/navigation";
 
+import GlossaryTerm from "./GlossaryTerm";
+
 import styles from "./GlossaryList.module.scss";
 
 interface GlossaryListProps {
@@ -114,9 +116,9 @@ function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
         <p className={styles.text}>
           {definitionParts(entry.definition).map((part, i) =>
             part.id ? (
-              <Link key={i} href={`#${part.id}`}>
+              <GlossaryTerm key={i} id={part.id}>
                 {part.text}
-              </Link>
+              </GlossaryTerm>
             ) : (
               part.text
             )
