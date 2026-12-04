@@ -183,6 +183,12 @@ export default function AnnualClimateProjections() {
 
       <InterpretSection title="Comparing with historical data">
         <p>
+          Climate models are designed to capture long-term trends and the range of conditions a
+          place may experience, not the weather in any specific year. Simulated values for a single
+          year shouldn’t be expected to match historical weather, and they don’t predict what will
+          happen in a particular future year.
+        </p>
+        <p>
           The historical reconstruction line shows past weather from 1981 to 2019, produced by
           combining observations with a weather model (
           <GlossaryTerm id="era5-reanalysis" punctuation=",">
@@ -190,12 +196,6 @@ export default function AnnualClimateProjections() {
           </GlossaryTerm>{" "}
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with WRF).
           It can be used to check whether past conditions fall within the range of the simulations.
-        </p>
-        <p>
-          Climate models are designed to capture long-term trends and the range of conditions a
-          place may experience, not the weather in any specific year. Simulated values for a single
-          year shouldn’t be expected to match historical weather, and they don’t predict what will
-          happen in a particular future year.
         </p>
       </InterpretSection>
     </PageLayout>
