@@ -83,6 +83,12 @@ const entries = [
     links: [hddCddToolLink("cdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
   },
   {
+    id: "era5-reanalysis",
+    term: "ERA5 reanalysis",
+    definition:
+      "A global atmospheric reanalysis produced by the European Centre for Medium-Range Weather Forecasts (ECMWF) as part of the Copernicus Climate Change Service. A reanalysis blends historical observations (from weather stations, satellites, weather balloons, and other sources) with a numerical weather model to create a consistent, gridded record of past atmospheric conditions. ERA5 provides hourly estimates of many variables at roughly 31 km resolution from 1940 to the present, and is widely used as an observation-based reference for evaluating climate models. Because ERA5 represents what the weather was, rather than a simulated climate, it is also used as the input to regional models like WRF to produce historical downscaled data that can be compared with GCM-driven simulations.",
+  },
+  {
     id: "extreme-meteorological-year",
     term: "Extreme meteorological year",
     abbreviation: "XMY",
@@ -119,6 +125,21 @@ const entries = [
     links: [hddCddToolLink("hdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
   },
   {
+    id: "loca2",
+    term: "LOCA2",
+    definition:
+      "Localized Constructed Analogs, version 2 (LOCA2), is a statistical downscaling method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations. For more on how LOCA2-Hybrid differs from WRF and how to choose between them, see WRF vs. LOCA2-Hybrid. More information is available from the LOCA2-Hybrid project page.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      {
+        label: "LOCA2-Hybrid for California (UCSD)",
+        href: "https://loca.ucsd.edu/loca-version-2-for-california-ca-may-2023/",
+      },
+    ],
+  },
+  {
     id: "resource-drought",
     term: "Resource drought",
     definition:
@@ -147,6 +168,13 @@ const entries = [
         "https://analytics.cal-adapt.org/scientific-guidance/climate_profiles/typical-met-year.html"
       ),
     ],
+  },
+  {
+    id: "wrf",
+    term: "WRF",
+    definition:
+      "The Weather Research and Forecasting (WRF) model is an open-source regional weather and climate model developed by the National Center for Atmospheric Research and partner institutions. WRF is a physics-based model that simulates atmospheric processes at fine spatial scales over a limited area. Cal-Adapt’s hourly, high-resolution data for California and surrounding regions were dynamically downscaled from CMIP6 global climate models (GCMs) using the WRF model.",
+    links: [{ label: "WRF model (NCAR)", href: "https://www.mmm.ucar.edu/models/wrf" }],
   },
 ] as const satisfies readonly GlossaryEntry[];
 
