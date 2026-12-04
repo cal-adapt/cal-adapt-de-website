@@ -59,6 +59,8 @@ export interface AnnualSeries {
   observed: ObservedYearRow[];
   /** URL of the boundary CSV that produced this series. */
   sourceCsvUrl: string;
+  /** URL of the observed (ERA5) CSV, or null when the ensemble has no observed series. */
+  observedCsvUrl: string | null;
 }
 
 export interface FetchSeriesOptions {
@@ -129,6 +131,7 @@ export async function fetchAnnualSeries(
     ...parseBoundaryCsv(boundaryText),
     observed: observedText ? parseObservedCsv(observedText) : [],
     sourceCsvUrl: boundaryUrl,
+    observedCsvUrl: observedUrl,
   };
 }
 

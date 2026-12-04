@@ -37,6 +37,25 @@ export function formatChartExportFilename(
   location: string,
   date: Date = new Date()
 ): string {
+  return formatExportFilename(climateVariable, location, "png", date);
+}
+
+/** File name for a data download: the same pattern as the chart, as a CSV or a zip of CSVs. */
+export function formatDataExportFilename(
+  climateVariable: string,
+  location: string,
+  extension: "csv" | "zip",
+  date: Date = new Date()
+): string {
+  return formatExportFilename(climateVariable, location, extension, date);
+}
+
+function formatExportFilename(
+  climateVariable: string,
+  location: string,
+  extension: string,
+  date: Date
+): string {
   const locationSlug = toKebabCase(location) || "unknown";
-  return `${climateVariable}_${locationSlug}_${formatLocalIsoDate(date)}.png`;
+  return `${climateVariable}_${locationSlug}_${formatLocalIsoDate(date)}.${extension}`;
 }
