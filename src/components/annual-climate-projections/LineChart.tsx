@@ -139,7 +139,7 @@ export default function LineChart({
     if (hasObserved) {
       items.push({
         key: "observed",
-        label: "Observed",
+        label: "Historical reconstruction",
         swatch: "line",
         color: CHART_COLORS.observed,
         active: visibility.observed,
@@ -466,7 +466,7 @@ export default function LineChart({
                     style={{ backgroundColor: CHART_COLORS.observed }}
                     aria-hidden="true"
                   />
-                  <span className={styles.tooltipLabel}>Observed</span>
+                  <span className={styles.tooltipLabel}>Historical reconstruction</span>
                   <span className={styles.tooltipValues}>
                     {formatValue(hovered.observed.value, unit)}
                   </span>

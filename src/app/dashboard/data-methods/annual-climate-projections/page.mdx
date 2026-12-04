@@ -84,7 +84,7 @@ Browse the LOCA2 simulations in the <StacBrowserLink collection="loca2">Cal-Adap
 <Specs title="Regional tables">
 <Spec label="Description">
 
-Annual average temperature and total precipitation for each year, as the mean, minimum and maximum across simulations, plus one column per simulation. ERA5 observed values are in separate tables.
+Annual average temperature and total precipitation for each year, as the mean, minimum and maximum across simulations, plus one column per simulation. ERA5 historical reconstruction values are in separate tables.
 
 </Spec>
 <Spec label="Shown in">
@@ -112,7 +112,7 @@ One CSV table per region, variable and scenario
 
 <Step n={1} totalSteps={4} title="Data retrieval">
 
-Using Cal-Adapt's open source Python library `climakitae`, input data was retrieved. Temperature variables were converted to degrees Fahrenheit, and precipitation variables to inches. Inland water was masked from the data to discard artificially high values over water that are not representative of the variable.
+Using Cal-Adapt's open source Python library <GlossaryTerm id="climakitae" />, input data was retrieved. Temperature variables were converted to degrees Fahrenheit, and precipitation variables to inches. Inland water was masked from the data to discard artificially high values over water that are not representative of the variable.
 
 </Step>
 

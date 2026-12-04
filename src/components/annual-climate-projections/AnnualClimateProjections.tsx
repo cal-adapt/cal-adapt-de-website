@@ -158,11 +158,14 @@ export default function AnnualClimateProjections() {
           This time series chart shows annual average temperature or total annual precipitation for
           the selected location, calculated from climate model simulations. The line shows the model
           mean, and the shaded area shows the range between the lowest and highest simulation in
-          each year, which reflects uncertainty in the projections.
+          each year, which reflects uncertainty in the projections. For example, a value of 70°F
+          under the “average daily high temperature” climate variable means that over the course of
+          that year, daily highs averaged 70°F. Individual days, especially in summer, may be much
+          hotter.
         </p>
         <p>
-          The observed line shows a reconstruction of historical weather from 1981 to 2019, produced
-          by combining observations with a weather model (ERA5 reanalysis,{" "}
+          The historical reconstruction line shows past weather from 1981 to 2019, produced by
+          combining observations with a weather model (ERA5 reanalysis,{" "}
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with WRF).
           It can be used to check whether past conditions fall within the range of the simulations.
         </p>
