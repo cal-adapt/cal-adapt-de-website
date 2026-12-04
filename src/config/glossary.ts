@@ -135,7 +135,7 @@ const entries = [
     id: "loca2",
     term: "LOCA2",
     definition:
-      "Localized Constructed Analogs, version 2 (LOCA2), is a statistical downscaling method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations. For more on how LOCA2-Hybrid differs from WRF and how to choose between them, see WRF vs. LOCA2-Hybrid. More information is available from the LOCA2-Hybrid project page.",
+      "Localized Constructed Analogs, version 2 (LOCA2), is a statistical downscaling method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations.",
     links: [
       analyticsEngineLink(
         "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
