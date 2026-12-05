@@ -9,7 +9,7 @@ import styles from "./DownloadMenu.module.scss";
 
 export interface DownloadMenuItem {
   id: string;
-  /** What gets downloaded, e.g. "Chart (PNG)". */
+  /** What gets downloaded, e.g. "Chart" or "Data". */
   label: string;
   onSelect: () => void;
   disabled?: boolean;

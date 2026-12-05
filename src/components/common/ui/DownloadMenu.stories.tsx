@@ -13,8 +13,8 @@ const meta = {
   tags: ["autodocs"],
   args: {
     items: [
-      { id: "chart", label: "Chart (PNG)", onSelect: fn() },
-      { id: "data", label: "Data (CSV)", onSelect: fn() },
+      { id: "chart", label: "Chart", onSelect: fn() },
+      { id: "data", label: "Data", onSelect: fn() },
     ],
   },
 } satisfies Meta<typeof DownloadMenu>;
@@ -32,8 +32,8 @@ export const Disabled: Story = {
 export const WithDisabledItem: Story = {
   args: {
     items: [
-      { id: "chart", label: "Chart (PNG)", onSelect: fn() },
-      { id: "data", label: "Data (CSV)", onSelect: fn() },
+      { id: "chart", label: "Chart", onSelect: fn() },
+      { id: "data", label: "Data", onSelect: fn() },
       { id: "code", label: "Source code", onSelect: fn(), disabled: true },
     ],
   },

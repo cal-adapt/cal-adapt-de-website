@@ -143,8 +143,8 @@ export default function AnnualClimateProjections() {
           <div className={styles.chartActions}>
             <DownloadMenu
               items={[
-                { id: "chart", label: "Chart (PNG)", onSelect: handleExportChart },
-                { id: "data", label: "Data (CSV)", onSelect: handleDownloadData },
+                { id: "chart", label: "Chart", onSelect: handleExportChart },
+                { id: "data", label: "Data", onSelect: handleDownloadData },
               ]}
               disabled={isLoading || !canExportChart}
               disabledTitle="Download is available once the chart data loads"
