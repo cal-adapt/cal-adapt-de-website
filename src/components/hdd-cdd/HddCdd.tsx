@@ -8,19 +8,19 @@ import BetaFeedbackAlert from "@/components/common/content/BetaFeedbackAlert";
 import Callout from "@/components/common/content/Callout";
 import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
-import Button from "@/components/common/ui/Button";
-import Icon from "@/components/common/ui/Icon";
+import DownloadMenu from "@/components/common/ui/DownloadMenu";
 import Link from "@/components/common/ui/Link";
 import PageLayout from "@/components/dashboard/PageLayout";
 import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { dataMethodsHref } from "@/config/data-methods";
 import { navLinks } from "@/config/navigation";
 import { useStacSeries } from "@/hooks/use-stac-series";
-import { formatChartExportFilename } from "@/lib/hdd-cdd/format";
+import { formatChartExportFilename, formatDataExportFilename } from "@/lib/hdd-cdd/format";
 import { type HddCddSelections, regionLabelFor } from "@/lib/hdd-cdd/options";
 import { selectionsFromSearchParams, selectionsToSearchParams } from "@/lib/hdd-cdd/search-params";
 import { fetchHddCddSeries, hasRenderableSeries, searchFiltersKey } from "@/lib/hdd-cdd/series";
 import { exportSvgAsPng } from "@/utils/export-chart";
+import { downloadUrlAsFile } from "@/utils/file";
 
 import ChartView from "./ChartView";
 import Controls from "./Controls";
@@ -88,6 +88,17 @@ export default function HddCdd() {
     });
   }, [selections.climateVariable, locationLabel]);
 
+  const seriesData = seriesResult.data;
+  const handleDownloadData = useCallback(() => {
+    if (!seriesData) return;
+    downloadUrlAsFile(
+      seriesData.sourceCsvUrl,
+      formatDataExportFilename(selections.climateVariable, locationLabel)
+    ).catch((error) => {
+      console.error("[hdd-cdd] data download failed:", error);
+    });
+  }, [seriesData, selections.climateVariable, locationLabel]);
+
   return (
     <PageLayout
       title={
@@ -122,21 +133,14 @@ export default function HddCdd() {
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
           <div className={styles.chartActions}>
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              prefix={<Icon variant="download" aria-hidden />}
-              onClick={handleExportChart}
-              disabled={!canExportChart}
-              title={
-                canExportChart
-                  ? "Download chart as PNG"
-                  : "Download is available once the chart data loads"
-              }
-            >
-              Download
-            </Button>
+            <DownloadMenu
+              items={[
+                { id: "chart", label: "Figure", onSelect: handleExportChart },
+                { id: "data", label: "Data", onSelect: handleDownloadData },
+              ]}
+              disabled={isLoading || !canExportChart}
+              disabledTitle="Download is available once the chart data loads"
+            />
           </div>
           <ChartView
             selections={selections}
