@@ -1,0 +1,48 @@
+@use "@/styles/abstracts" as *;
+
+.root {
+  position: relative;
+  display: inline-block;
+}
+
+// Right-aligned under the button, since the button sits at the right of the chart actions.
+.list {
+  @include flex(column, flex-start, stretch);
+  position: absolute;
+  z-index: z(10);
+  right: 0;
+  top: calc(100% + #{spacer(1)});
+  min-width: 100%;
+  width: max-content;
+  margin: 0;
+  padding: spacer(1) 0;
+  list-style: none;
+  border: 1px solid color(grey-2);
+  border-radius: rounded(1);
+  background: color(white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.item {
+  @include type-item(small);
+  display: block;
+  width: 100%;
+  padding: spacer(2) spacer(3);
+  border: none;
+  background: none;
+  color: color(black);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: color(blue-1);
+    outline: none;
+  }
+
+  &:disabled {
+    color: color(grey-3);
+    cursor: not-allowed;
+    background: none;
+  }
+}

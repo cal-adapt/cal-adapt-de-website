@@ -37,3 +37,8 @@ export function hasRenderableChartData(data: HeatChartData | null): boolean {
   if (!data) return false;
   return data.kind === "bar" ? hasRenderableSeries(data.series) : hasRenderableSeason(data.season);
 }
+
+/** URL of the region CSV the chart was built from. */
+export function sourceCsvUrlOf(data: HeatChartData): string {
+  return data.kind === "bar" ? data.series.sourceCsvUrl : data.season.sourceCsvUrl;
+}
