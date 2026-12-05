@@ -39,21 +39,34 @@ export const WithDisabledItem: Story = {
   },
 };
 
-export const KeyboardNavigation: Story = {
+export const SelectAnOption: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: /download/i });
 
     await userEvent.click(button);
-    const items = canvas.getAllByRole("menuitem");
-    await expect(items[0]).toHaveFocus();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
 
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(items[1]).toHaveFocus();
-
-    await userEvent.keyboard("{Enter}");
+    await userEvent.click(canvas.getByRole("button", { name: "Data" }));
     await expect(args.items[1].onSelect).toHaveBeenCalled();
-    await expect(canvas.queryByRole("menu")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Data" })).not.toBeInTheDocument();
+  },
+};
+
+export const KeyboardUse: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: /download/i });
+
+    // Tab from the open button reaches the first option.
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Figure" })).toHaveFocus();
+
+    // Escape closes the list and puts focus back on the button.
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("button", { name: "Figure" })).not.toBeInTheDocument();
     await expect(button).toHaveFocus();
   },
 };

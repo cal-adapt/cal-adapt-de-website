@@ -46,8 +46,6 @@ export interface ButtonProps {
   /** Button-only (no `href`): for disclosure toggles. */
   ariaExpanded?: boolean;
   ariaControls?: string;
-  /** Button-only (no `href`): for buttons that open a menu or other popup. */
-  ariaHasPopup?: AriaAttributes["aria-haspopup"];
 }
 
 function ButtonContent({
@@ -87,7 +85,6 @@ export default function Button({
   ariaCurrent,
   ariaExpanded,
   ariaControls,
-  ariaHasPopup,
 }: ButtonProps) {
   const buttonClasses = clsx(
     styles.button,
@@ -153,7 +150,6 @@ export default function Button({
       aria-hidden={ariaHidden}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
-      aria-haspopup={ariaHasPopup}
     >
       <ButtonContent prefix={prefix} suffix={suffix}>
         {children}
