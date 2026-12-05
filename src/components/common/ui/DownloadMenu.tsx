@@ -9,7 +9,7 @@ import styles from "./DownloadMenu.module.scss";
 
 export interface DownloadMenuItem {
   id: string;
-  /** What gets downloaded, e.g. "Chart" or "Data". */
+  /** What gets downloaded, e.g. "Figure" or "Data". */
   label: string;
   onSelect: () => void;
   disabled?: boolean;
@@ -24,7 +24,7 @@ interface DownloadMenuProps {
 }
 
 /**
- * A "Download" button that opens a short menu of things to download (chart, data, ...).
+ * A "Download" button that opens a short menu of things to download (figure, data, ...).
  * Follows the WAI-ARIA menu button pattern: arrow keys move between items, Escape closes the
  * menu and returns focus to the button.
  */

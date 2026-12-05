@@ -13,7 +13,7 @@ const meta = {
   tags: ["autodocs"],
   args: {
     items: [
-      { id: "chart", label: "Chart", onSelect: fn() },
+      { id: "chart", label: "Figure", onSelect: fn() },
       { id: "data", label: "Data", onSelect: fn() },
     ],
   },
@@ -32,7 +32,7 @@ export const Disabled: Story = {
 export const WithDisabledItem: Story = {
   args: {
     items: [
-      { id: "chart", label: "Chart", onSelect: fn() },
+      { id: "chart", label: "Figure", onSelect: fn() },
       { id: "data", label: "Data", onSelect: fn() },
       { id: "code", label: "Source code", onSelect: fn(), disabled: true },
     ],
