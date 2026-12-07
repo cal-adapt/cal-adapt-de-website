@@ -40,6 +40,8 @@ import Controls from "./Controls";
 import styles from "./AnnualClimateProjections.module.scss";
 
 const METHODS_HREF = dataMethodsHref("data-methods-annual-climate-projections");
+const WRF_VS_LOCA2_GUIDANCE_URL =
+  "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html";
 
 export default function AnnualClimateProjections() {
   const router = useRouter();
@@ -204,21 +206,25 @@ export default function AnnualClimateProjections() {
 
       <InterpretSection title="Using the advanced view">
         <p>
-          The advanced view lets you choose the ensemble type and emissions scenario, and show each
-          simulation as its own line. The default view shows dynamically downscaled data under
-          SSP3-7.0.
+          Advanced view offers more control over the data displayed on the plot, as well as
+          additional data options for users that are familiar with climate model simulations and
+          related language. You can select a climate model ensemble type, an emissions scenario, and
+          toggle on and off the individual models.
         </p>
         <p>
-          Statistically downscaled data includes many more simulations than dynamically downscaled
-          data (between 33 and 62, depending on the scenario, compared with 5), including several
-          runs of some models. Because the shaded area spans the lowest and highest simulation in
-          each year, it is often wider when there are more simulations.
-        </p>
-        <p>
-          Statistically downscaled data is available for three scenarios (SSP2-4.5, SSP3-7.0 and
-          SSP5-8.5), while dynamically downscaled data is only available for SSP3-7.0. Average daily
-          temperature and dew point are only available as dynamically downscaled data, and the
-          historical reconstruction line is only shown with dynamically downscaled data.
+          The climate model ensemble options are statistically downscaled or dynamically downscaled
+          models. The statistically downscaled ensemble offers a much larger set of simulations, and
+          is therefore better for understanding uncertainty since you get a larger spread. It also
+          offers more scenario options if you require that for your application. The dynamically
+          downscaled ensemble offers fewer models (only 5 bias-adjusted simulations) and only one
+          scenario, but has a much larger set of variables available. The ensemble choice matters
+          less for a simple timeseries analysis like the one shown here, which is why it’s been
+          hidden under Advanced View. For analysis using the source gridded data, we recommend
+          reading the{" "}
+          <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>
+            Analytics Engine guidance on choosing between the two options
+          </Link>{" "}
+          first.
         </p>
       </InterpretSection>
     </PageLayout>
