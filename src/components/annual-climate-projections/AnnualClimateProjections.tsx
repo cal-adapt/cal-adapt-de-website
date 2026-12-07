@@ -207,13 +207,16 @@ export default function AnnualClimateProjections() {
           type and emissions scenario, and show or hide the individual simulations.
         </p>
         <p>
-          There are two ensembles to choose from. The statistically downscaled ensemble includes
-          many more simulations, so its range gives a fuller picture of possible outcomes, and it
-          offers three emissions scenarios. The dynamically downscaled ensemble has only 5
-          bias-adjusted simulations and one scenario, but includes more variables. For a simple time
-          series like this one, the choice of ensemble matters less, which is why it sits in the
-          advanced view. The two ensembles have other differences that matter more when working with
-          the source data, which are gridded raster products. For more information, see the{" "}
+          There are two ensembles to choose from. The{" "}
+          <GlossaryTerm id="statistical-downscaling">statistically downscaled</GlossaryTerm>{" "}
+          ensemble includes many more simulations, so its range gives a fuller picture of possible
+          outcomes, and it offers three emissions scenarios. The{" "}
+          <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> ensemble
+          has only 5 bias-adjusted simulations and one scenario, but includes more variables. For a
+          simple time series like this one, the choice of ensemble matters less, which is why it
+          sits in the advanced view. The two ensembles have other differences that matter more when
+          working with the source data, which are gridded raster products. For more information, see
+          the{" "}
           <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>
             Analytics Engine guidance on choosing between them
           </Link>
