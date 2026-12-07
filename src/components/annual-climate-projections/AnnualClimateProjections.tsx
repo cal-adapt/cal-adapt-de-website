@@ -206,35 +206,37 @@ export default function AnnualClimateProjections() {
 
       <InterpretSection title="Using the advanced view">
         <p>
-          Advanced view offers more control over the data displayed on the plot, as well as
-          additional data options for users that are familiar with climate model simulations and
-          related language. You can select a climate model ensemble type, an emissions scenario, and
-          toggle on and off the individual models.
+          The advanced view gives you more control over the data shown in the chart, with extra
+          options for users familiar with climate model simulations. You can choose the ensemble
+          type and emissions scenario, and show or hide the individual simulations.
         </p>
         <p>
-          The climate model ensemble options are statistically downscaled or dynamically downscaled
-          models. The statistically downscaled ensemble offers a much larger set of simulations, and
-          is therefore better for understanding uncertainty since you get a larger spread. It also
-          offers more scenario options if you require that for your application. The dynamically
-          downscaled ensemble offers fewer models (only 5 bias-adjusted simulations) and only one
-          scenario, but has a much larger set of variables available. The ensemble choice matters
-          less for a simple timeseries analysis like the one shown here, which is why it’s been
-          hidden under Advanced View. For analysis using the source gridded data, we recommend
-          reading the{" "}
+          There are two ensembles to choose from. The statistically downscaled ensemble includes
+          many more simulations, so its range gives a fuller picture of possible outcomes, and it
+          offers three emissions scenarios. The dynamically downscaled ensemble has only 5
+          bias-adjusted simulations and one scenario, but includes more variables. For a simple time
+          series like this one, the choice of ensemble matters less, which is why it sits in the
+          advanced view. If you plan to work with the underlying gridded data, we recommend reading
+          the{" "}
           <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>
-            Analytics Engine guidance on choosing between the two options
+            Analytics Engine guidance on choosing between them
           </Link>{" "}
           first.
         </p>
         <p>
-          Toggling to view the individual simulations gives you a sense of how many simulations went
-          into the model range. You can see that the dynamically downscaled data has much fewer, as
-          explained above. We don’t label the names of the simulations since understanding the
-          unique characteristics of each simulation is beyond the scope of this tool, requiring a
-          high level understanding of climate model simulations. However, you can access the
-          underlying data by going to the{" "}
-          {METHODS_HREF ? <Link href={METHODS_HREF}>data methods page</Link> : "data methods page"}{" "}
-          to learn more.
+          Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
+          how society, policy and the economy change. The default, SSP3-7.0, is the scenario
+          recommended for planning and leads to about 3.6°C of global warming by the end of the
+          century. The statistically downscaled ensemble also offers SSP2-4.5 (about 2.7°C) and
+          SSP5-8.5 (about 4.4°C), so you can compare outcomes under lower and higher emissions.
+        </p>
+        <p>
+          Showing the individual simulations draws each one as its own line, which shows how many
+          simulations make up the range. The dynamically downscaled ensemble has far fewer. The
+          simulations aren’t labeled by name, because comparing the characteristics of individual
+          climate models requires in-depth knowledge and is beyond the scope of this tool. To access
+          the underlying data, see the{" "}
+          {METHODS_HREF ? <Link href={METHODS_HREF}>data methods page</Link> : "data methods page"}.
         </p>
       </InterpretSection>
     </PageLayout>
