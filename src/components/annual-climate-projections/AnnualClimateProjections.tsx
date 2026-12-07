@@ -201,6 +201,26 @@ export default function AnnualClimateProjections() {
           It can be used to check whether past conditions fall within the range of the simulations.
         </p>
       </InterpretSection>
+
+      <InterpretSection title="Using the advanced view">
+        <p>
+          The advanced view lets you choose the ensemble type and emissions scenario, and show each
+          simulation as its own line. The default view shows dynamically downscaled data under
+          SSP3-7.0.
+        </p>
+        <p>
+          Statistically downscaled data includes many more simulations than dynamically downscaled
+          data (between 33 and 62, depending on the scenario, compared with 5), including several
+          runs of some models. Because the shaded area spans the lowest and highest simulation in
+          each year, it is often wider when there are more simulations.
+        </p>
+        <p>
+          Statistically downscaled data is available for three scenarios (SSP2-4.5, SSP3-7.0 and
+          SSP5-8.5), while dynamically downscaled data is only available for SSP3-7.0. Average daily
+          temperature and dew point are only available as dynamically downscaled data, and the
+          historical reconstruction line is only shown with dynamically downscaled data.
+        </p>
+      </InterpretSection>
     </PageLayout>
   );
 }
