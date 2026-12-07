@@ -193,12 +193,8 @@ export default function AnnualClimateProjections() {
         <p>
           The historical reconstruction line shows past weather from 1981 to 2019, produced by
           combining observations with a weather model (
-          <GlossaryTerm id="era5-reanalysis" punctuation=",">
+          <GlossaryTerm id="era5-reanalysis" punctuation=").">
             ERA5 reanalysis
-          </GlossaryTerm>{" "}
-          <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with{" "}
-          <GlossaryTerm id="wrf" punctuation=").">
-            WRF
           </GlossaryTerm>{" "}
           It can be used to check whether past conditions fall within the range of the simulations.
         </p>
