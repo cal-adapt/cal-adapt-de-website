@@ -216,11 +216,8 @@ export default function AnnualClimateProjections() {
           simple time series like this one, the choice of ensemble matters less, which is why it
           sits in the advanced view. The two ensembles have other differences that matter more when
           working with the source data, which are gridded raster products. For more information, see
-          the{" "}
-          <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>
-            Analytics Engine guidance on choosing between them
-          </Link>
-          .
+          the <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on choosing
+          between them.
         </p>
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
