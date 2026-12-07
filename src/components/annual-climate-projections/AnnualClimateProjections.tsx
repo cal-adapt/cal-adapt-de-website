@@ -226,6 +226,16 @@ export default function AnnualClimateProjections() {
           </Link>{" "}
           first.
         </p>
+        <p>
+          Toggling to view the individual simulations gives you a sense of how many simulations went
+          into the model range. You can see that the dynamically downscaled data has much fewer, as
+          explained above. We don’t label the names of the simulations since understanding the
+          unique characteristics of each simulation is beyond the scope of this tool, requiring a
+          high level understanding of climate model simulations. However, you can access the
+          underlying data by going to the{" "}
+          {METHODS_HREF ? <Link href={METHODS_HREF}>data methods page</Link> : "data methods page"}{" "}
+          to learn more.
+        </p>
       </InterpretSection>
     </PageLayout>
   );
