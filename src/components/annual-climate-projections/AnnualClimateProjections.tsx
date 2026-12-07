@@ -216,12 +216,12 @@ export default function AnnualClimateProjections() {
           offers three emissions scenarios. The dynamically downscaled ensemble has only 5
           bias-adjusted simulations and one scenario, but includes more variables. For a simple time
           series like this one, the choice of ensemble matters less, which is why it sits in the
-          advanced view. If you plan to work with the underlying gridded data, we recommend reading
-          the{" "}
+          advanced view. The two ensembles have other differences that matter more when working with
+          the source data, which are gridded raster products. For more information, see the{" "}
           <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>
             Analytics Engine guidance on choosing between them
-          </Link>{" "}
-          first.
+          </Link>
+          .
         </p>
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
