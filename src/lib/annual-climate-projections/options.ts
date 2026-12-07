@@ -31,6 +31,8 @@ export interface VariableConfig {
   value: string;
   /** Name used in the dropdown, chart title and y-axis. */
   label: string;
+  /** One-line summary shown under the label in the dropdown. */
+  description: string;
   /** Unit suffix for the y-axis and tooltip values. */
   unit: string;
   /** Data variable id for each ensemble; missing when the ensemble lacks it. */
@@ -42,30 +44,35 @@ export const VARIABLES: Readonly<Record<string, VariableConfig>> = {
   "max-temperature": {
     value: "max-temperature",
     label: "Average daily high temperature",
+    description: "Each day's highest temperature, averaged over the year",
     unit: "°F",
     variableIds: { wrf: "t2max", loca2: "tasmax" },
   },
   "min-temperature": {
     value: "min-temperature",
     label: "Average daily low temperature",
+    description: "Each day's lowest temperature, averaged over the year",
     unit: "°F",
     variableIds: { wrf: "t2min", loca2: "tasmin" },
   },
   temperature: {
     value: "temperature",
     label: "Average daily temperature",
+    description: "Air temperature averaged over the year",
     unit: "°F",
     variableIds: { wrf: "t2" },
   },
   "dew-point": {
     value: "dew-point",
     label: "Average dew point temperature",
+    description: "A measure of humidity, averaged over the year",
     unit: "°F",
     variableIds: { wrf: "dew_point" },
   },
   precipitation: {
     value: "precipitation",
     label: "Total annual precipitation",
+    description: "All rain and snowfall (as water) summed over the year",
     unit: "in",
     variableIds: { wrf: "prec", loca2: "pr" },
   },
@@ -81,7 +88,11 @@ export function getVariable(climateVariable: string): VariableConfig {
 export function variableOptionsFor(ensemble: Ensemble): readonly SelectOption[] {
   return Object.values(VARIABLES)
     .filter((variable) => variable.variableIds[ensemble] != null)
-    .map((variable) => ({ value: variable.value, label: variable.label }));
+    .map((variable) => ({
+      value: variable.value,
+      label: variable.label,
+      description: variable.description,
+    }));
 }
 
 /** Data variable id (e.g. "t2max") for the current selections. */
