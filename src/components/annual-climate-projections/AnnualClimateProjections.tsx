@@ -194,7 +194,10 @@ export default function AnnualClimateProjections() {
           <GlossaryTerm id="era5-reanalysis" punctuation=",">
             ERA5 reanalysis
           </GlossaryTerm>{" "}
-          <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with WRF).
+          <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> with{" "}
+          <GlossaryTerm id="wrf" punctuation=").">
+            WRF
+          </GlossaryTerm>{" "}
           It can be used to check whether past conditions fall within the range of the simulations.
         </p>
       </InterpretSection>
