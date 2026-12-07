@@ -225,10 +225,9 @@ export default function AnnualClimateProjections() {
         </p>
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
-          how society, policy and the economy change. The default, SSP3-7.0, is the scenario
-          recommended for planning and leads to about 3.6°C of global warming by the end of the
-          century. The statistically downscaled ensemble also offers SSP2-4.5 (about 2.7°C) and
-          SSP5-8.5 (about 4.4°C), so you can compare outcomes under lower and higher emissions.
+          how society, policy and the economy change. The dynamically downscaled ensemble only
+          offers SSP3-7.0. The statistically downscaled ensemble also offers SSP2-4.5 and SSP5-8.5,
+          so you can compare outcomes under lower and higher emissions.
         </p>
         <p>
           Showing the individual simulations draws each one as its own line, which shows how many
