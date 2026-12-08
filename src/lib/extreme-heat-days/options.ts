@@ -87,6 +87,10 @@ export interface BarMetricConfig extends HeatMetricBase {
   yAxisLabel: string;
   /** Unit shown on bar tooltips/values, e.g. "nights". */
   valueUnit: string;
+  /** What the p10-p90 range spans, named in the table. The pipelines differ:
+   *  extreme heat days and warm nights take percentiles across models; heat
+   *  waves take them across years, then average the models. */
+  rangeAcross: "models" | "years";
 }
 
 /** A metric plotted as a day-of-year × global warming level heatmap. */
@@ -127,6 +131,7 @@ const EXTREME_HEAT_DAYS_METRIC: BarMetricConfig = {
   defaultRelativeThreshold: "98pctl",
   collectionId: EH_METRICS_STAC_COLLECTION_ID,
   csvColumns: EH_METRICS_CSV_COLUMNS,
+  rangeAcross: "models",
   usesDuration: false,
   yAxisLabel: "Number of Extreme Heat Days per Year",
   statisticLabel: "Median annual count",
@@ -148,6 +153,7 @@ const WARM_NIGHTS_METRIC: BarMetricConfig = {
   defaultRelativeThreshold: "98pctl",
   collectionId: EH_METRICS_STAC_COLLECTION_ID,
   csvColumns: EH_METRICS_CSV_COLUMNS,
+  rangeAcross: "models",
   usesDuration: false,
   yAxisLabel: "Number of Warm Nights per Year",
   statisticLabel: "Median annual count",
@@ -201,6 +207,7 @@ const HEAT_WAVE_FREQUENCY_METRIC: BarMetricConfig = {
   defaultRelativeThreshold: "95pctl",
   collectionId: HWF_METRICS_STAC_COLLECTION_ID,
   csvColumns: HEAT_WAVE_CSV_COLUMNS,
+  rangeAcross: "years",
   usesDuration: true,
   yAxisLabel: "Number of Heat Waves per Year",
   statisticLabel: "Median annual count",
@@ -225,6 +232,7 @@ const HEAT_WAVE_LENGTH_METRIC: BarMetricConfig = {
   defaultRelativeThreshold: "95pctl",
   collectionId: HWL_METRICS_STAC_COLLECTION_ID,
   csvColumns: HEAT_WAVE_CSV_COLUMNS,
+  rangeAcross: "years",
   usesDuration: false,
   yAxisLabel: "Annual Mean Heat Wave Length (Days)",
   statisticLabel: "Median annual mean length",

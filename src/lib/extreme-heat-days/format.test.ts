@@ -7,6 +7,8 @@ import {
   formatDaysPerYear,
   formatGlobalWarmingLevel,
   formatGlobalWarmingLevelName,
+  formatOrdinal,
+  formatSeasonTableSubtitle,
   formatThresholdLabel,
   formatViewSubtitle,
   formatViewTitle,
@@ -195,5 +197,44 @@ describe("formatViewTitle for heat wave frequency", () => {
         location: "Imperial",
       })
     ).toBe("Heat Wave Frequency by Global Warming Level: Imperial County");
+  });
+});
+
+describe("formatSeasonTableSubtitle", () => {
+  const EHS = { ...SELECTIONS, climateVariable: "extreme-heat-season", threshold: "90F" };
+
+  it("names the threshold and the 50% cutoff", () => {
+    expect(formatSeasonTableSubtitle(EHS)).toBe(
+      "Days above 90°F in at least 50% of years. Days in the season don't have to be consecutive."
+    );
+  });
+
+  it("names a percentile threshold", () => {
+    expect(formatSeasonTableSubtitle({ ...EHS, threshold: "98pctl" })).toBe(
+      "Days above the 98th percentile in at least 50% of years. Days in the season don't have to be consecutive."
+    );
+  });
+});
+
+describe("formatOrdinal", () => {
+  it("uses st, nd and rd where English does", () => {
+    expect([90, 91, 92, 93, 94, 99].map(formatOrdinal)).toEqual([
+      "90th",
+      "91st",
+      "92nd",
+      "93rd",
+      "94th",
+      "99th",
+    ]);
+  });
+
+  it("uses th for the teens", () => {
+    expect([11, 12, 13, 111, 112].map(formatOrdinal)).toEqual([
+      "11th",
+      "12th",
+      "13th",
+      "111th",
+      "112th",
+    ]);
   });
 });

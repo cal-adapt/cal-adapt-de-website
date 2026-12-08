@@ -9,7 +9,7 @@ import {
   parseThresholdNumber,
   regionLabelFor,
 } from "./options";
-import { type ExtremeHeatSeason, summarizeFrequentSeason } from "./season";
+import { type ExtremeHeatSeason, FREQUENT_PERCENT, summarizeFrequentSeason } from "./season";
 
 /**
  *  Keys match global-warming-level values used in `series.globalWarmingLevels`.
@@ -37,14 +37,29 @@ export function formatViewTitle(selections: ExtremeHeatDaysSelections): string {
  *  "Median annual count of 5-day heat waves above 110°F". */
 export function formatViewSubtitle(selections: ExtremeHeatDaysSelections): string {
   const metric = getHeatMetric(selections.climateVariable);
-  const threshold = formatThresholdLabel(selections.threshold);
-  const thresholdPhrase = selections.threshold.endsWith("pctl") ? `the ${threshold}` : threshold;
+  const thresholdPhrase = formatThresholdPhrase(selections.threshold);
   // The heatmap's statistic already names what is measured and ends in its verb ("tops").
   if (metric.chartKind === "heatmap") return `${metric.statisticLabel} ${thresholdPhrase}`;
   const noun = metric.usesDuration
     ? `${formatDurationLabel(selections.duration)} ${metric.accessibleNoun}`
     : metric.accessibleNoun;
   return `${metric.statisticLabel} of ${noun} above ${thresholdPhrase}`;
+}
+
+/** Threshold as it reads after "above", e.g. "100°F" or "the 98th percentile". */
+function formatThresholdPhrase(threshold: string): string {
+  const label = formatThresholdLabel(threshold);
+  return threshold.endsWith("pctl") ? `the ${label}` : label;
+}
+
+/** Subtitle for the Extreme Heat Season table, defining the season, e.g.
+ *  "Days above 90°F in at least 50% of years. Days in the season don't have
+ *  to be consecutive." */
+export function formatSeasonTableSubtitle(selections: ExtremeHeatDaysSelections): string {
+  return (
+    `Days above ${formatThresholdPhrase(selections.threshold)} in at least ${FREQUENT_PERCENT}% of years. ` +
+    "Days in the season don't have to be consecutive."
+  );
 }
 
 /** e.g. "5" → "5-day". */
@@ -118,8 +133,8 @@ export function formatSeasonDescription(
     const level = formatGlobalWarmingLevel(levels[i]);
     const frequent = summarizeFrequentSeason(season.frequencyPercent[i]);
     return frequent
-      ? `At ${level}, the threshold is exceeded in at least half of years on ${frequent.dayCount} days of the year, between ${formatNoLeapDate(frequent.firstDay)} and ${formatNoLeapDate(frequent.lastDay)}.`
-      : `At ${level}, no day of the year exceeds the threshold in at least half of years.`;
+      ? `At ${level}, the threshold is exceeded in at least ${FREQUENT_PERCENT}% of years on ${frequent.dayCount} days of the year, between ${formatNoLeapDate(frequent.firstDay)} and ${formatNoLeapDate(frequent.lastDay)}.`
+      : `At ${level}, no day of the year exceeds the threshold in at least ${FREQUENT_PERCENT}% of years.`;
   });
   return (
     `Heatmap for ${regionLabelFor(selections)}. ${formatViewSubtitle(selections)}, ` +
@@ -133,6 +148,14 @@ export function formatDaysPerYear(value: number): string {
   return value.toFixed(1);
 }
 
+/** e.g. 90 → "90th", 91 → "91st", 92 → "92nd", 93 → "93rd", 111 → "111th". */
+export function formatOrdinal(n: number): string {
+  const lastTwo = n % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${n}th`;
+  const suffix = { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
+  return `${n}${suffix}`;
+}
+
 export function formatThresholdLabel(threshold: string): string {
   const known = Object.values(HEAT_METRICS).some((metric) =>
     isAllowedThreshold(threshold, metric.value)
@@ -140,7 +163,7 @@ export function formatThresholdLabel(threshold: string): string {
   if (!known) return threshold;
   const n = parseThresholdNumber(threshold);
   if (n == null) return threshold;
-  return threshold.endsWith("pctl") ? `${n}th percentile` : `${n}°F`;
+  return threshold.endsWith("pctl") ? `${formatOrdinal(n)} percentile` : `${n}°F`;
 }
 
 /**
