@@ -206,36 +206,31 @@ export default function AnnualClimateProjections() {
 
       <InterpretSection title="Using the advanced view">
         <p>
-          The advanced view gives you more control over the data shown in the chart, with extra
-          options for users familiar with climate model simulations. You can choose the ensemble
-          type and emissions scenario, and show or hide the individual simulations.
+          The advanced view lets you choose the ensemble type and emissions scenario, and show or
+          hide individual simulations. These options are meant for users familiar with climate model
+          simulations.
         </p>
         <p>
-          There are two ensembles to choose from. The{" "}
-          <GlossaryTerm id="statistical-downscaling">statistically downscaled</GlossaryTerm>{" "}
+          The <GlossaryTerm id="statistical-downscaling">statistically downscaled</GlossaryTerm>{" "}
           ensemble includes many more simulations, so its range gives a fuller picture of possible
-          outcomes, and it offers three emissions scenarios. The{" "}
+          outcomes, and it offers three scenarios: SSP2-4.5, SSP3-7.0 and SSP5-8.5. The{" "}
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> ensemble
-          has only 5 bias-adjusted simulations and one scenario, but includes more variables. The
-          historical reconstruction line is only available for the dynamically downscaled ensemble.
-          For a simple time series like this one, the choice of ensemble matters less, which is why
-          it sits in the advanced view. For more information, see the{" "}
-          <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on choosing
-          between them.
+          has 5 bias-adjusted simulations and only SSP3-7.0, but includes more variables and the
+          historical reconstruction line. For a simple time series like this one, the choice of
+          ensemble matters less, which is why it sits in the advanced view. For more information,
+          see the <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on
+          choosing between them.
         </p>
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
-          how society, policy and the economy change. The dynamically downscaled ensemble only
-          offers SSP3-7.0, while the statistically downscaled ensemble also offers SSP2-4.5 and
-          SSP5-8.5. For more information, see the{" "}
+          how society, policy and the economy change. To learn more, see the{" "}
           <Link href={EMISSIONS_SCENARIOS_GUIDANCE_URL}>Analytics Engine guidance</Link> on
           emissions scenarios.
         </p>
         <p>
-          Activating the “Show individual models” toggle will populate the graph with individual
-          lines for each climate model simulation. Simulations are not labeled, as comparing the
-          characteristics of individual simulations is a type of advanced analysis beyond the scope
-          of this tool. To access the underlying data, see the{" "}
+          Turning on “Show individual models” draws a line for each simulation. Simulations aren’t
+          labeled, because comparing them is an advanced analysis beyond the scope of this tool. To
+          access the underlying data, see the{" "}
           {METHODS_HREF ? <Link href={METHODS_HREF}>data methods page</Link> : "data methods page"}.
         </p>
       </InterpretSection>
