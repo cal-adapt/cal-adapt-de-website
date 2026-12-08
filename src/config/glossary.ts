@@ -200,6 +200,19 @@ const entries = [
     links: [navLinks.renewablesVisualizer, dataMethodsLink("renewables")],
   },
   {
+    id: "shared-socioeconomic-pathways",
+    term: "Shared socioeconomic pathways",
+    abbreviation: "SSPs",
+    definition:
+      "Shared socioeconomic pathways are inputs into the latest generation of IPCC reports which describe potential pathways the world could take in terms of features such as political, economic, and other societal dynamics and choices which impact greenhouse gas emissions. Cal-Adapt has multiple data sources with several SSPs, including SSP2-4.5, SSP3-7.0, and SSP5-8.5.",
+    links: [
+      {
+        label: "Carbon Brief explainer",
+        href: "https://www.carbonbrief.org/explainer-how-shared-socioeconomic-pathways-explore-future-climate-change/",
+      },
+    ],
+  },
+  {
     id: "standard-year",
     term: "Standard year",
     definition:

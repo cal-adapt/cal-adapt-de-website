@@ -218,8 +218,9 @@ export default function AnnualClimateProjections() {
           choosing between them.
         </p>
         <p>
-          Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
-          how society, policy and the economy change. To learn more, see the{" "}
+          <GlossaryTerm id="shared-socioeconomic-pathways">Emissions scenarios</GlossaryTerm>{" "}
+          describe possible futures for greenhouse gas emissions, depending on how society, policy
+          and the economy change. To learn more, see the{" "}
           <Link href={EMISSIONS_SCENARIOS_GUIDANCE_URL}>Analytics Engine guidance</Link> on
           emissions scenarios.
         </p>
