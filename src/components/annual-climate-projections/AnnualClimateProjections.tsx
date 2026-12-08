@@ -164,13 +164,9 @@ export default function AnnualClimateProjections() {
           the model mean, and the shaded light blue area shows the range between the lowest and
           highest simulation in each year, which reflects uncertainty in the projections. The dark
           orange line shows the historical reconstruction data for comparison. Each simulation
-          produces its own{" "}
-          <GlossaryTerm id="internal-variability" punctuation=",">
-            internal variability
-          </GlossaryTerm>{" "}
-          so warm, cool, wet and dry years fall at different times in each model. Looking across
-          many simulations, through the mean and the range around it, gives a fuller picture of
-          possible future conditions.
+          produces its own interannual variability, so warm, cool, wet and dry years fall at
+          different times in each model. Looking across many simulations, through the mean and the
+          range around it, gives a fuller picture of possible future conditions.
         </p>
         <Callout kind="example" label="Example interpretation">
           <p>
