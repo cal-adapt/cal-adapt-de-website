@@ -42,6 +42,8 @@ import styles from "./AnnualClimateProjections.module.scss";
 const METHODS_HREF = dataMethodsHref("data-methods-annual-climate-projections");
 const WRF_VS_LOCA2_GUIDANCE_URL =
   "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html";
+const EMISSIONS_SCENARIOS_GUIDANCE_URL =
+  "https://analytics.cal-adapt.org/scientific-guidance/general-climate-guidance/#sec-about-emissions-scenarios";
 
 export default function AnnualClimateProjections() {
   const router = useRouter();
@@ -158,9 +160,11 @@ export default function AnnualClimateProjections() {
       <InterpretSection title="How to interpret this figure">
         <p>
           This time series chart shows annual average temperature or total annual precipitation for
-          the selected location, calculated from climate model simulations. The line shows the model
-          mean, and the shaded area shows the range between the lowest and highest simulation in
-          each year, which reflects uncertainty in the projections. Each simulation produces its own{" "}
+          the selected location, calculated from climate model simulations. The dark blue line shows
+          the model mean, and the shaded light blue area shows the range between the lowest and
+          highest simulation in each year, which reflects uncertainty in the projections. The dark
+          orange line shows the historical reconstruction data for comparison. Each simulation
+          produces its own{" "}
           <GlossaryTerm id="internal-variability" punctuation=",">
             internal variability
           </GlossaryTerm>{" "}
@@ -186,13 +190,13 @@ export default function AnnualClimateProjections() {
       <InterpretSection title="Comparing with historical data">
         <p>
           Climate models are designed to capture long-term trends and the range of conditions a
-          place may experience, not the weather in any specific year. Simulated values for a single
-          year shouldn’t be expected to match historical weather, and they don’t predict what will
-          happen in a particular future year.
+          place may experience. They do not produce forecasts of the weather in any specific future
+          year. Simulated values from climate models for historical years may not match observed
+          weather in those years.
         </p>
         <p>
-          The historical reconstruction line shows past weather from 1981 to 2019, produced by
-          combining observations with a weather model (
+          The historical reconstruction line shows past weather from 1981 to 2019. This data is
+          produced by combining observations with a weather model (
           <GlossaryTerm id="era5-reanalysis" punctuation=").">
             ERA5 reanalysis
           </GlossaryTerm>{" "}
@@ -212,25 +216,26 @@ export default function AnnualClimateProjections() {
           ensemble includes many more simulations, so its range gives a fuller picture of possible
           outcomes, and it offers three emissions scenarios. The{" "}
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> ensemble
-          has only 5 bias-adjusted simulations and one scenario, but includes more variables. For a
-          simple time series like this one, the choice of ensemble matters less, which is why it
-          sits in the advanced view. The two ensembles have other differences that matter more when
-          working with the source data, which are gridded raster products. For more information, see
-          the <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on choosing
+          has only 5 bias-adjusted simulations and one scenario, but includes more variables. The
+          historical reconstruction line is only shown with the dynamically downscaled ensemble. For
+          a simple time series like this one, the choice of ensemble matters less, which is why it
+          sits in the advanced view. For more information, see the{" "}
+          <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on choosing
           between them.
         </p>
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
           how society, policy and the economy change. The dynamically downscaled ensemble only
           offers SSP3-7.0. The statistically downscaled ensemble also offers SSP2-4.5 and SSP5-8.5,
-          so you can compare outcomes under lower and higher emissions.
+          so you can compare outcomes under lower and higher emissions. For more information, see
+          the <Link href={EMISSIONS_SCENARIOS_GUIDANCE_URL}>Analytics Engine guidance</Link> on
+          emissions scenarios.
         </p>
         <p>
-          Showing the individual simulations draws each one as its own line, which shows how many
-          simulations make up the range. The dynamically downscaled ensemble has far fewer. The
-          simulations aren’t labeled by name, because comparing the characteristics of individual
-          climate models requires in-depth knowledge and is beyond the scope of this tool. To access
-          the underlying data, see the{" "}
+          Activating the “Show individual models” toggle will populate the graph with individual
+          lines for each climate model simulation. Simulations are not labeled, as comparing the
+          characteristics of individual simulations is a type of advanced analysis beyond the scope
+          of this tool. To access the underlying data, see the{" "}
           {METHODS_HREF ? <Link href={METHODS_HREF}>data methods page</Link> : "data methods page"}.
         </p>
       </InterpretSection>
