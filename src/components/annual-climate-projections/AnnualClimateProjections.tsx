@@ -216,11 +216,11 @@ export default function AnnualClimateProjections() {
           ensemble includes many more simulations, so its range gives a fuller picture of possible
           outcomes, and it offers three emissions scenarios. The{" "}
           <GlossaryTerm id="dynamical-downscaling">dynamically downscaled</GlossaryTerm> ensemble
-          has only 5 bias-adjusted simulations and one scenario, but includes more variables. The
-          historical reconstruction line is only shown with the dynamically downscaled ensemble,
-          because it was only produced for that ensemble. For a simple time series like this one,
-          the choice of ensemble matters less, which is why it sits in the advanced view. For more
-          information, see the{" "}
+          has only 5 bias-adjusted simulations and one scenario, but includes more variables.
+          Historical reconstruction data on the same grid was only produced for the dynamically
+          downscaled ensemble, so the line doesn’t appear when the statistically downscaled ensemble
+          is selected. For a simple time series like this one, the choice of ensemble matters less,
+          which is why it sits in the advanced view. For more information, see the{" "}
           <Link href={WRF_VS_LOCA2_GUIDANCE_URL}>Analytics Engine guidance</Link> on choosing
           between them.
         </p>
