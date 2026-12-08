@@ -227,9 +227,9 @@ export default function AnnualClimateProjections() {
         <p>
           Emissions scenarios describe possible futures for greenhouse gas emissions, depending on
           how society, policy and the economy change. The dynamically downscaled ensemble only
-          offers SSP3-7.0. The statistically downscaled ensemble also offers SSP2-4.5 and SSP5-8.5,
-          so you can compare outcomes under lower and higher emissions. For more information, see
-          the <Link href={EMISSIONS_SCENARIOS_GUIDANCE_URL}>Analytics Engine guidance</Link> on
+          offers SSP3-7.0, while the statistically downscaled ensemble also offers SSP2-4.5 and
+          SSP5-8.5. For more information, see the{" "}
+          <Link href={EMISSIONS_SCENARIOS_GUIDANCE_URL}>Analytics Engine guidance</Link> on
           emissions scenarios.
         </p>
         <p>
