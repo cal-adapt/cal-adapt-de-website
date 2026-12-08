@@ -87,6 +87,19 @@ const entries = [
     ],
   },
   {
+    id: "cmip6",
+    term: "CMIP6",
+    definition:
+      "The Coupled Model Intercomparison Project, Phase 6 is a coordinated international effort to produce climate model output with consistent standards in areas such as variable naming and experimental design. This consistency allows different models to be compared to each other more easily. CMIP6 is the latest generation of global climate models (ca. 2020), used in the Intergovernmental Panel on Climate Change Sixth Assessment Report (IPCC AR6), and in California’s Fifth Climate Change Assessment.",
+    links: [
+      { label: "CMIP6 (WCRP)", href: "https://wcrp-cmip.org/cmip-phases/cmip6/" },
+      {
+        label: "IPCC Sixth Assessment Report",
+        href: "https://www.ipcc.ch/report/sixth-assessment-report-cycle/",
+      },
+    ],
+  },
+  {
     id: "cooling-degree-days",
     term: "Cooling degree days",
     abbreviation: "CDDs",
@@ -159,6 +172,12 @@ const entries = [
     links: [hddCddToolLink("hdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
   },
   {
+    id: "internal-variability",
+    term: "Internal variability",
+    definition:
+      "Internal variability represents the natural (stochastic) variations in the Earth’s climate, due to interactions between the atmosphere, ocean, land surface, and sea ice. In global climate models with multiple simulations, this uncertainty can result in slightly different outputs based on small differences in the model’s physical processes design.",
+  },
+  {
     id: "loca2",
     term: "LOCA2",
     definition:
@@ -179,6 +198,19 @@ const entries = [
     definition:
       "A period during which the generation potential of a renewable energy source falls well below what is typical for that time of year. A solar resource drought refers to reduced photovoltaic generation; causes can include cloudiness, wildfire smoke, and/or high temperatures. A wind resource drought refers to reduced wind power generation caused by still or calm conditions. Resource droughts are identified relative to a location’s reference production.",
     links: [navLinks.renewablesVisualizer, dataMethodsLink("renewables")],
+  },
+  {
+    id: "shared-socioeconomic-pathways",
+    term: "Shared socioeconomic pathways",
+    abbreviation: "SSPs",
+    definition:
+      "Shared socioeconomic pathways are inputs into the latest generation of IPCC reports which describe potential pathways the world could take in terms of features such as political, economic, and other societal dynamics and choices which impact greenhouse gas emissions. Cal-Adapt has multiple data sources with several SSPs, including SSP2-4.5, SSP3-7.0, and SSP5-8.5.",
+    links: [
+      {
+        label: "Carbon Brief explainer",
+        href: "https://www.carbonbrief.org/explainer-how-shared-socioeconomic-pathways-explore-future-climate-change/",
+      },
+    ],
   },
   {
     id: "standard-year",

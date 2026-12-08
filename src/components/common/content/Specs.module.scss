@@ -4,7 +4,6 @@
   margin: spacer(5) 0;
   border: 1px solid color(grey-2);
   border-radius: rounded(2);
-  overflow: hidden;
 }
 
 .specs {
@@ -14,6 +13,9 @@
     margin: 0;
     padding: spacer(3) spacer(5);
     border-bottom: 1px solid color(grey-2);
+    // Rounded to fit inside the box's corners. The box can't clip with overflow: hidden, which
+    // would also cut off glossary popovers in the rows.
+    border-radius: calc(#{rounded(2)} - 1px) calc(#{rounded(2)} - 1px) 0 0;
     background: color(grey-1);
     color: color(black);
     font-size: 1.5rem;
