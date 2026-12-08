@@ -7,15 +7,17 @@ import BetaFeedbackAlert from "@/components/common/content/BetaFeedbackAlert";
 import Callout from "@/components/common/content/Callout";
 import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
-import Button from "@/components/common/ui/Button";
-import Icon from "@/components/common/ui/Icon";
+import DownloadMenu from "@/components/common/ui/DownloadMenu";
 import Link from "@/components/common/ui/Link";
 import PageLayout from "@/components/dashboard/PageLayout";
 import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { dataMethodsHref } from "@/config/data-methods";
 import { navLinks } from "@/config/navigation";
 import { useStacSeries } from "@/hooks/use-stac-series";
-import { formatChartExportFilename } from "@/lib/annual-climate-projections/format";
+import {
+  formatChartExportFilename,
+  formatDataExportFilename,
+} from "@/lib/annual-climate-projections/format";
 import {
   type AnnualClimateProjectionsSelections,
   DEFAULT_SELECTIONS,
@@ -33,6 +35,7 @@ import {
   searchFiltersKey,
 } from "@/lib/annual-climate-projections/series";
 import { exportSvgAsPng } from "@/utils/export-chart";
+import { downloadUrlAsFile, downloadUrlsAsZip } from "@/utils/file";
 
 import ChartView from "./ChartView";
 import Controls from "./Controls";
@@ -97,6 +100,27 @@ export default function AnnualClimateProjections() {
     });
   }, [selections.climateVariable, selections.ensemble, locationLabel]);
 
+  // The source CSV behind the chart. For WRF the historical reconstruction is a second CSV, so
+  // both go in one zip.
+  const seriesData = seriesResult.data;
+  const handleDownloadData = useCallback(() => {
+    if (!seriesData) return;
+    const { sourceCsvUrl, observedCsvUrl } = seriesData;
+    const { climateVariable } = selections;
+    const download = observedCsvUrl
+      ? downloadUrlsAsZip(
+          [sourceCsvUrl, observedCsvUrl],
+          formatDataExportFilename(climateVariable, locationLabel, "zip")
+        )
+      : downloadUrlAsFile(
+          sourceCsvUrl,
+          formatDataExportFilename(climateVariable, locationLabel, "csv")
+        );
+    download.catch((error) => {
+      console.error("[annual-climate-projections] data download failed:", error);
+    });
+  }, [seriesData, selections, locationLabel]);
+
   return (
     <PageLayout
       title={
@@ -121,21 +145,14 @@ export default function AnnualClimateProjections() {
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
           <div className={styles.chartActions}>
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              prefix={<Icon variant="download" aria-hidden />}
-              onClick={handleExportChart}
-              disabled={!canExportChart}
-              title={
-                canExportChart
-                  ? "Download chart as PNG"
-                  : "Download is available once the chart data loads"
-              }
-            >
-              Download
-            </Button>
+            <DownloadMenu
+              items={[
+                { id: "chart", label: "Figure", onSelect: handleExportChart },
+                { id: "data", label: "Data", onSelect: handleDownloadData },
+              ]}
+              disabled={isLoading || !canExportChart}
+              disabledTitle="Download is available once the chart data loads"
+            />
           </div>
           <ChartView
             selections={selections}
