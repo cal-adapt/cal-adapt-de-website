@@ -2,6 +2,7 @@
 
 import { FormField, Select, type SelectOption } from "@/components/common/form";
 import Divider from "@/components/common/ui/Divider";
+import Switch from "@/components/common/ui/Switch";
 import {
   type ClimateProfilesSelections,
   COLD_PERCENTILE_OPTIONS,
@@ -18,8 +19,6 @@ import {
   type XmyId,
 } from "@/lib/climate-profiles/options";
 import { CONTROL_TOOLTIPS } from "@/lib/climate-profiles/tooltips";
-
-import Switch from "./Switch";
 
 import styles from "./Controls.module.scss";
 

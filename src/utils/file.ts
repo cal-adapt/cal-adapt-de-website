@@ -18,6 +18,18 @@ export function downloadFile(url: string, filename: string): void {
   }
 }
 
+/**
+ * Fetches a remote file and saves it under `filename`. Browsers ignore the `download` name on
+ * cross-origin links (and may open a CSV in the tab instead), so the file is fetched first.
+ */
+export async function downloadUrlAsFile(url: string, filename: string): Promise<void> {
+  const res = await fetch(normalizeDownloadUrl(url));
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  }
+  downloadFile(URL.createObjectURL(await res.blob()), filename);
+}
+
 const STAGGER_MS = 450;
 
 async function downloadUrlsAsSeparateFiles(urls: string[]): Promise<void> {

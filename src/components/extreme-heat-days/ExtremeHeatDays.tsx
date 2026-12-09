@@ -10,17 +10,23 @@ import BetaFeedbackAlert from "@/components/common/content/BetaFeedbackAlert";
 import CitationLinks from "@/components/common/content/CitationLinks";
 import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
-import Button from "@/components/common/ui/Button";
 import CitationBox from "@/components/common/ui/CitationBox";
-import Icon from "@/components/common/ui/Icon";
+import DownloadMenu from "@/components/common/ui/DownloadMenu";
 import Link from "@/components/common/ui/Link";
 import Tabs, { type TabItem } from "@/components/common/ui/Tabs";
 import PageLayout from "@/components/dashboard/PageLayout";
 import { dataMethodsHref } from "@/config/data-methods";
 import { type DataMethodsPageId, navLinks } from "@/config/navigation";
 import { useStacSeries } from "@/hooks/use-stac-series";
-import { fetchHeatChartData, hasRenderableChartData } from "@/lib/extreme-heat-days/chart-data";
-import { formatChartExportFilename } from "@/lib/extreme-heat-days/format";
+import {
+  fetchHeatChartData,
+  hasRenderableChartData,
+  sourceCsvUrlOf,
+} from "@/lib/extreme-heat-days/chart-data";
+import {
+  formatChartExportFilename,
+  formatDataExportFilename,
+} from "@/lib/extreme-heat-days/format";
 import type { ExtremeHeatDaysSelections } from "@/lib/extreme-heat-days/options";
 import {
   selectionsFromSearchParams,
@@ -29,6 +35,7 @@ import {
 import { searchFiltersKey } from "@/lib/extreme-heat-days/series";
 import { formatIsoDateLong } from "@/utils/date";
 import { exportSvgAsPng } from "@/utils/export-chart";
+import { downloadUrlAsFile } from "@/utils/file";
 
 import ExtremeHeatDaysCopy from "./copy/extreme-heat-days.mdx";
 import ExtremeHeatSeasonCopy from "./copy/extreme-heat-season.mdx";
@@ -129,6 +136,16 @@ export default function ExtremeHeatDays() {
     );
   }, [selections]);
 
+  const chartData = seriesResult.data;
+  const handleDownloadData = useCallback(() => {
+    if (!chartData) return;
+    downloadUrlAsFile(sourceCsvUrlOf(chartData), formatDataExportFilename(selections)).catch(
+      (error) => {
+        console.error("[extreme-heat-days] data download failed:", error);
+      }
+    );
+  }, [chartData, selections]);
+
   return (
     <PageLayout
       title={
@@ -157,21 +174,14 @@ export default function ExtremeHeatDays() {
             <Tabs value={view} onChange={setView} tabs={CHART_VIEW_TABS} label="Chart view" />
             {view === "chart" && (
               <div className={styles.tabsRowActions}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="small"
-                  prefix={<Icon variant="download" aria-hidden />}
-                  onClick={handleExportChart}
-                  disabled={!canExportChart}
-                  title={
-                    canExportChart
-                      ? "Download chart as PNG"
-                      : "Download is available once the chart data loads"
-                  }
-                >
-                  Download
-                </Button>
+                <DownloadMenu
+                  items={[
+                    { id: "chart", label: "Figure", onSelect: handleExportChart },
+                    { id: "data", label: "Data", onSelect: handleDownloadData },
+                  ]}
+                  disabled={isLoading || !canExportChart}
+                  disabledTitle="Download is available once the chart data loads"
+                />
               </div>
             )}
           </div>

@@ -151,6 +151,15 @@ export function formatThresholdLabel(threshold: string): string {
  * The duration is only included for metrics that use one.
  */
 export function formatChartExportFilename(selections: ExtremeHeatDaysSelections): string {
+  return `${exportFilenameBase(selections)}.png`;
+}
+
+/** File name for the data download: the same pattern as the chart, as a CSV. */
+export function formatDataExportFilename(selections: ExtremeHeatDaysSelections): string {
+  return `${exportFilenameBase(selections)}.csv`;
+}
+
+function exportFilenameBase(selections: ExtremeHeatDaysSelections): string {
   const metric = getHeatMetric(selections.climateVariable);
   const parts = [
     metric.exportFilenamePrefix,
@@ -159,5 +168,5 @@ export function formatChartExportFilename(selections: ExtremeHeatDaysSelections)
     selections.threshold.toLowerCase(),
     ...(metric.usesDuration ? [formatDurationLabel(selections.duration)] : []),
   ];
-  return `${parts.join("_")}.png`;
+  return parts.join("_");
 }

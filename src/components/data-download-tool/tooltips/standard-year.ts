@@ -15,6 +15,5 @@ export const tooltipByLabel: Partial<Record<string, ReactNode>> = {
     "Global mean temperature increase relative to the 1850-1900 pre-industrial baseline",
   Years: "The 30-year historical or future period used to calculate the standard year",
   Variables: "Climate variables to include in export",
-  Percentiles:
-    "Indicates where the profile falls within the range of model simulations at each global warming level",
+  Percentiles: "Percentile for each hour of the year, across 30 years of data from each model",
 };

@@ -20,9 +20,6 @@ export interface SwitchProps {
 }
 
 /**
- * Copied from the Annual Climate Projections tool (feat/annual-climate-projections,
- * not merged yet). Move both into `common/ui` once that lands.
- *
  * On/off switch with its label (and optional info tooltip) on the left and the
  * track on the right. The tooltip sits outside the switch button because a
  * button can't contain another button.

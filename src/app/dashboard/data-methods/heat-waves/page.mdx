@@ -17,7 +17,7 @@ calculated, from raw climate model output to the final data product.
 
 ## Input data
 
-<Specs title="Climate model simulations">
+<Specs title="CMIP6 model simulations downscaled using WRF">
 <Spec label="Description">
 
 Ensemble of 4 bias-adjusted climate model simulations, dynamically downscaled
@@ -30,7 +30,7 @@ historical reference.
 </Spec>
 <Spec label="Variables">
 
-Maximum daily air temperature
+Maximum daily air temperature (`t2max`)
 
 </Spec>
 <Spec label="Spatial resolution">
@@ -256,7 +256,7 @@ All grid cells within or touching the spatial boundary were included (even if no
 fully contained within the boundary) to avoid discarding data representative of
 conditions at the edge. Additionally, small spatial units such as census tracts
 may not fully contain any single grid cell, so an all-touched approach is
-generally used across Cal Adapt for consistency across spatial scales.
+generally used across Cal-Adapt for consistency across spatial scales.
 
 </Callout>
 

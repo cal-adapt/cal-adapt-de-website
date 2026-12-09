@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartLine,
   type LucideIcon,
   Map as MapIcon,
   Sheet,
@@ -11,6 +12,7 @@ import {
 import type { ToolId } from "@/config/navigation";
 
 const TOOL_ICONS: Record<ToolId, LucideIcon> = {
+  "annual-climate-projections": ChartLine,
   "climate-metrics-map": MapIcon,
   "climate-profiles": CalendarDays,
   "data-download-tool": Sheet,

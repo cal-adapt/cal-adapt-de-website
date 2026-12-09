@@ -16,6 +16,7 @@ export interface GlossaryEntry {
   id: string;
   term: string;
   abbreviation?: string;
+  /** Plain text; link another entry with `[link text](#entry-id)`. */
   definition: string;
   /** Related tools or references. Keep to two or three. */
   links?: readonly GlossaryLink[];
@@ -61,6 +62,17 @@ const DEGREE_DAYS_GUIDANCE_LINK = analyticsEngineLink(
 
 const entries = [
   {
+    id: "bias-adjustment",
+    term: "Bias adjustment",
+    definition:
+      "Various techniques applied to global climate model output to adjust for systematic errors (or biases). For example, a bias adjustment can be applied to model output which underestimates extreme precipitation events, or temperatures that are consistently too high. There are several sources of model biases that bias adjustment can adjust for, including spatial resolutions that are not fine enough to resolve all types of weather phenomena, or because model formulations rely on simplifications of physical processes.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/general-climate-guidance/#what-is-bias-correction"
+      ),
+    ],
+  },
+  {
     id: "climakitae",
     term: "climakitae",
     definition:
@@ -75,12 +87,53 @@ const entries = [
     ],
   },
   {
+    id: "cmip6",
+    term: "CMIP6",
+    definition:
+      "The Coupled Model Intercomparison Project, Phase 6 is a coordinated international effort to produce climate model output with consistent standards in areas such as variable naming and experimental design. This consistency allows different models to be compared to each other more easily. CMIP6 is the latest generation of global climate models (ca. 2020), used in the Intergovernmental Panel on Climate Change Sixth Assessment Report (IPCC AR6), and in California’s Fifth Climate Change Assessment.",
+    links: [
+      { label: "CMIP6 (WCRP)", href: "https://wcrp-cmip.org/cmip-phases/cmip6/" },
+      {
+        label: "IPCC Sixth Assessment Report",
+        href: "https://www.ipcc.ch/report/sixth-assessment-report-cycle/",
+      },
+    ],
+  },
+  {
     id: "cooling-degree-days",
     term: "Cooling degree days",
     abbreviation: "CDDs",
     definition:
       "Cooling degree days (CDDs) measure how much and for how long outdoor temperatures exceed a specific threshold, indicating the need for indoor cooling. For each day, CDDs are calculated as the number of degrees the day’s temperature is above the chosen base temperature; days that do not exceed the threshold are assigned zero. The threshold (commonly 65°F) represents the temperature above which cooling is typically required.",
     links: [hddCddToolLink("cdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
+  },
+  {
+    id: "dynamical-downscaling",
+    term: "Dynamical downscaling",
+    definition:
+      "A method to generate fine scale spatial resolution data from coarse scale global climate models using a dynamical regional weather model. The regional model uses the global climate model output as the inputs to generate additional projections. Cal-Adapt hosts dynamically downscaled model output created using the Weather Research and Forecasting (WRF) model.",
+    links: [
+      {
+        label: "CMIP6 downscaling using WRF (UCLA)",
+        href: "https://atmos.ucla.edu/alexhall/cmip6-downscaling-using-wrf/",
+      },
+    ],
+  },
+  {
+    id: "era5-reanalysis",
+    term: "ERA5 reanalysis",
+    definition:
+      "A global atmospheric reanalysis produced by the European Centre for Medium-Range Weather Forecasts (ECMWF) as part of the Copernicus Climate Change Service. A reanalysis blends historical observations (from weather stations, satellites, weather balloons, and other sources) with a numerical weather model to create a consistent, gridded record of past atmospheric conditions. ERA5 provides hourly estimates of many variables at roughly 31 km resolution from 1940 to the present, and is widely used as an observation-based reference for evaluating climate models. Because ERA5 represents what the weather was, rather than a simulated climate, it is also used as the input to regional models like WRF to produce historical downscaled data that can be compared with GCM-driven simulations.",
+    links: [
+      {
+        label: "ERA5 dataset (Copernicus)",
+        href: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview",
+      },
+      {
+        label: "ERA5 reference paper (Hersbach et al., 2020)",
+        href: "https://rmets.onlinelibrary.wiley.com/doi/10.1002/qj.3803",
+      },
+    ],
   },
   {
     id: "extreme-meteorological-year",
@@ -119,11 +172,45 @@ const entries = [
     links: [hddCddToolLink("hdd"), dataMethodsLink("hdd-cdd"), DEGREE_DAYS_GUIDANCE_LINK],
   },
   {
+    id: "internal-variability",
+    term: "Internal variability",
+    definition:
+      "Internal variability represents the natural (stochastic) variations in the Earth’s climate, due to interactions between the atmosphere, ocean, land surface, and sea ice. In global climate models with multiple simulations, this uncertainty can result in slightly different outputs based on small differences in the model’s physical processes design.",
+  },
+  {
+    id: "loca2",
+    term: "LOCA2",
+    definition:
+      "Localized Constructed Analogs, version 2 (LOCA2), is a [statistical downscaling](#statistical-downscaling) method developed at Scripps Institution of Oceanography, UC San Diego. LOCA2 produces fine-scale daily climate data from coarser global climate model output by identifying historical weather patterns in observations that best match each day of a model’s output, then using them to construct the downscaled field. The method is applied to CMIP6 global climate models (GCMs). Cal-Adapt hosts a California-specific implementation, LOCA2-Hybrid, which applies the LOCA2 statistical downscaling method to the dynamically-downscaled WRF simulations.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      {
+        label: "LOCA2-Hybrid for California (UCSD)",
+        href: "https://loca.ucsd.edu/loca-version-2-for-california-ca-may-2023/",
+      },
+    ],
+  },
+  {
     id: "resource-drought",
     term: "Resource drought",
     definition:
       "A period during which the generation potential of a renewable energy source falls well below what is typical for that time of year. A solar resource drought refers to reduced photovoltaic generation; causes can include cloudiness, wildfire smoke, and/or high temperatures. A wind resource drought refers to reduced wind power generation caused by still or calm conditions. Resource droughts are identified relative to a location’s reference production.",
     links: [navLinks.renewablesVisualizer, dataMethodsLink("renewables")],
+  },
+  {
+    id: "shared-socioeconomic-pathways",
+    term: "Shared socioeconomic pathways",
+    abbreviation: "SSPs",
+    definition:
+      "Shared socioeconomic pathways are inputs into the latest generation of IPCC reports which describe potential pathways the world could take in terms of features such as political, economic, and other societal dynamics and choices which impact greenhouse gas emissions. Cal-Adapt has multiple data sources with several SSPs, including SSP2-4.5, SSP3-7.0, and SSP5-8.5.",
+    links: [
+      {
+        label: "Carbon Brief explainer",
+        href: "https://www.carbonbrief.org/explainer-how-shared-socioeconomic-pathways-explore-future-climate-change/",
+      },
+    ],
   },
   {
     id: "standard-year",
@@ -137,6 +224,18 @@ const entries = [
     ],
   },
   {
+    id: "statistical-downscaling",
+    term: "Statistical downscaling",
+    definition:
+      "A method to generate fine scale spatial resolution data outputs from coarser scale global climate models using statistical relationships between the coarse global climate model output and observed climatological conditions. Cal-Adapt hosts statistically downscaled model output from LOCA2-Hybrid.",
+    links: [
+      {
+        label: "LOCA2-Hybrid for California (UCSD)",
+        href: "https://loca.ucsd.edu/loca-version-2-for-california-ca-may-2023/",
+      },
+    ],
+  },
+  {
     id: "typical-meteorological-year",
     term: "Typical meteorological year",
     abbreviation: "TMY",
@@ -146,6 +245,18 @@ const entries = [
       analyticsEngineLink(
         "https://analytics.cal-adapt.org/scientific-guidance/climate_profiles/typical-met-year.html"
       ),
+    ],
+  },
+  {
+    id: "wrf",
+    term: "WRF",
+    definition:
+      "The Weather Research and Forecasting (WRF) model is an open-source regional weather and climate model developed by the National Center for Atmospheric Research and partner institutions. WRF is a physics-based model that simulates atmospheric processes at fine spatial scales over a limited area. Cal-Adapt’s hourly, high-resolution data for California and surrounding regions were [dynamically downscaled](#dynamical-downscaling) from CMIP6 global climate models (GCMs) using the WRF model.",
+    links: [
+      analyticsEngineLink(
+        "https://analytics.cal-adapt.org/scientific-guidance/WRF-vs-LOCA2-Hybrid.html"
+      ),
+      { label: "WRF model (NCAR)", href: "https://www.mmm.ucar.edu/models/wrf" },
     ],
   },
 ] as const satisfies readonly GlossaryEntry[];
@@ -162,9 +273,40 @@ export const glossaryEntries: readonly GlossaryEntry[] = entries
   )
   .sort((a, b) => a.term.localeCompare(b.term));
 
+/** A link to another entry inside a definition, written `[link text](#entry-id)`. */
+const DEFINITION_LINK = /\[([^\]]+)\]\(#([a-z0-9-]+)\)/g;
+
+/** A run of definition text, linking to another entry when `id` is set. */
+export interface DefinitionPart {
+  text: string;
+  /** Checked against the entry ids by a test, since definitions are plain strings. */
+  id?: GlossaryId;
+}
+
+/** Splits a definition into plain text and links to other entries. */
+export function definitionParts(definition: string): DefinitionPart[] {
+  const parts: DefinitionPart[] = [];
+  let last = 0;
+
+  for (const match of definition.matchAll(DEFINITION_LINK)) {
+    if (match.index > last) parts.push({ text: definition.slice(last, match.index) });
+    parts.push({ text: match[1], id: match[2] as GlossaryId });
+    last = match.index + match[0].length;
+  }
+  if (last < definition.length) parts.push({ text: definition.slice(last) });
+
+  return parts;
+}
+
+/** The definition as plain text, with link markup removed. */
+export function plainDefinition(entry: GlossaryEntry): string {
+  return entry.definition.replace(DEFINITION_LINK, "$1");
+}
+
 /** The definition's first sentence, for short previews like story popups. */
 export function glossaryEntrySummary(entry: GlossaryEntry): string {
-  return entry.definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? entry.definition;
+  const definition = plainDefinition(entry);
+  return definition.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? definition;
 }
 
 /** Term with its abbreviation, e.g. "Cooling degree days (CDDs)". */
@@ -187,7 +329,7 @@ export function filterGlossaryEntries(
   const words = normalize(query).split(" ").filter(Boolean);
 
   return all.filter((entry) => {
-    const text = normalize(`${glossaryEntryLabel(entry)} ${entry.definition}`);
+    const text = normalize(`${glossaryEntryLabel(entry)} ${plainDefinition(entry)}`);
     return words.every((word) => text.includes(word));
   });
 }
