@@ -80,7 +80,7 @@ interface HeatTableProps {
 /** Tint for a global warming level's column, a light version of its bar color. */
 function levelTint(globalWarmingLevel: number): CSSProperties {
   return {
-    backgroundColor: `color-mix(in srgb, ${colorForGlobalWarmingLevel(globalWarmingLevel)} 12%, white)`,
+    backgroundColor: `color-mix(in srgb, ${colorForGlobalWarmingLevel(globalWarmingLevel)} 20%, white)`,
   };
 }
 
