@@ -52,14 +52,10 @@ function formatThresholdPhrase(threshold: string): string {
   return threshold.endsWith("pctl") ? `the ${label}` : label;
 }
 
-/** Subtitle for the Extreme Heat Season table, defining the season, e.g.
- *  "Days above 90°F in at least 50% of years. Days in the season don't have
- *  to be consecutive." */
+/** Subtitle for the Extreme Heat Season table, e.g. "Average number of days
+ *  above 90°F in each month". */
 export function formatSeasonTableSubtitle(selections: ExtremeHeatDaysSelections): string {
-  return (
-    `Days above ${formatThresholdPhrase(selections.threshold)} in at least ${FREQUENT_PERCENT}% of years. ` +
-    "Days in the season don't have to be consecutive."
-  );
+  return `Average number of days above ${formatThresholdPhrase(selections.threshold)} in each month`;
 }
 
 /** e.g. "5" → "5-day". */
@@ -83,7 +79,8 @@ export function formatGlobalWarmingLevelName(value: number): string {
   return NAME_BY_GLOBAL_WARMING_LEVEL[value] ?? "";
 }
 
-const MONTHS: readonly { name: string; days: number }[] = [
+/** Months of the no-leap calendar the data uses (no February 29). */
+export const MONTHS: readonly { name: string; days: number }[] = [
   { name: "Jan", days: 31 },
   { name: "Feb", days: 28 },
   { name: "Mar", days: 31 },

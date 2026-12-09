@@ -72,18 +72,20 @@ describe("formatSeriesTableCsv", () => {
   });
 });
 
-/** A 365-day year that passes the threshold in at least 50% of years from
+/** A 365-day year that passes the threshold in `percent` of years from day
  *  `first` to `last` (inclusive, 1-based), and in no years otherwise. */
-function year(first: number, last: number): number[] {
-  return Array.from({ length: 365 }, (_, i) => (i + 1 >= first && i + 1 <= last ? 60 : 10));
+function year(first: number, last: number, percent: number): number[] {
+  return Array.from({ length: 365 }, (_, i) => (i + 1 >= first && i + 1 <= last ? percent : 0));
 }
 
+const NEAR_FUTURE = year(152, 243, 50); // Jun 1 – Aug 31
+NEAR_FUTURE[299] = 40; // Oct 27: 0.4 days, which rounds to 0
+
 const SEASON = {
-  globalWarmingLevels: [0.8, 1.5, 2.0, 2.5],
+  globalWarmingLevels: [0.8, 1.5, 2.0],
   frequencyPercent: [
-    year(182, 226), // Jul 1 – Aug 14, 45 days
-    year(166, 236), // Jun 15 – Aug 24, 71 days
-    Array.from({ length: 365 }, () => 10), // never in 50% of years
+    year(182, 212, 50), // all of July in half of years: 15.5 days
+    NEAR_FUTURE,
     Array.from({ length: 365 }, () => NaN), // no data
   ],
 } as ExtremeHeatSeason;
@@ -93,24 +95,47 @@ function cells(...values: string[]) {
 }
 
 describe("buildSeasonTable", () => {
-  it("gives each warming level its season dates, length and change in length", () => {
-    expect(buildSeasonTable(SEASON).rows).toEqual([
-      { globalWarmingLevel: 0.8, cells: cells("Jul 1", "Aug 14", "45", "—") },
-      { globalWarmingLevel: 1.5, cells: cells("Jun 15", "Aug 24", "71", "+26") },
-      { globalWarmingLevel: 2.0, cells: cells("—", "—", "0", "-45") },
-      { globalWarmingLevel: 2.5, cells: cells("—", "—", "—", "—") },
+  it("shows the rounded days in every month, shaded by the largest month, and a total that adds up", () => {
+    const table = buildSeasonTable(SEASON);
+    expect(table.measures.map((m) => m.label)).toEqual([
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+      "Total (days per year)",
+      "Change from historical (days)",
+    ]);
+    const zeros = (n: number) => Array(n).fill({ value: "0", shade: 0 });
+    const days = (n: number) => ({ value: String(n), shade: n / 16 });
+    expect(table.rows).toEqual([
+      {
+        globalWarmingLevel: 0.8,
+        cells: [...zeros(6), days(16), ...zeros(5), ...cells("16", "—")],
+      },
+      {
+        globalWarmingLevel: 1.5,
+        cells: [...zeros(5), days(15), days(16), days(16), ...zeros(4), ...cells("47", "+31")],
+      },
+      { globalWarmingLevel: 2.0, cells: cells(...Array<string>(14).fill("—")) },
     ]);
   });
 });
 
 describe("formatSeasonTableCsv", () => {
-  it("writes the on-screen cells with blanks instead of dashes and no plus signs", () => {
+  it("writes every month to one decimal, with the total and its change", () => {
     expect(formatSeasonTableCsv(SEASON).split("\n")).toEqual([
-      "Global warming level (°C),Period,Season start,Season end,Days in season,Change from historical (days)",
-      "0.8,Historical,Jul 1,Aug 14,45,",
-      "1.5,Near-future,Jun 15,Aug 24,71,26",
-      "2.0,Mid-century,,,0,-45",
-      "2.5,Late-century,,,,",
+      "Global warming level (°C),Period,Jan (days),Feb (days),Mar (days),Apr (days),May (days),Jun (days),Jul (days),Aug (days),Sep (days),Oct (days),Nov (days),Dec (days),Total (days per year),Change from historical (days)",
+      "0.8,Historical,0.0,0.0,0.0,0.0,0.0,0.0,15.5,0.0,0.0,0.0,0.0,0.0,15.5,",
+      "1.5,Near-future,0.0,0.0,0.0,0.0,0.0,15.0,15.5,15.5,0.0,0.4,0.0,0.0,46.4,30.9",
+      "2.0,Mid-century" + ",".repeat(14),
     ]);
   });
 });

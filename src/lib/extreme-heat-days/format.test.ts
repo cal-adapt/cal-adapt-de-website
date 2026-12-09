@@ -203,15 +203,13 @@ describe("formatViewTitle for heat wave frequency", () => {
 describe("formatSeasonTableSubtitle", () => {
   const EHS = { ...SELECTIONS, climateVariable: "extreme-heat-season", threshold: "90F" };
 
-  it("names the threshold and the 50% cutoff", () => {
-    expect(formatSeasonTableSubtitle(EHS)).toBe(
-      "Days above 90°F in at least 50% of years. Days in the season don't have to be consecutive."
-    );
+  it("names the threshold", () => {
+    expect(formatSeasonTableSubtitle(EHS)).toBe("Average number of days above 90°F in each month");
   });
 
   it("names a percentile threshold", () => {
     expect(formatSeasonTableSubtitle({ ...EHS, threshold: "98pctl" })).toBe(
-      "Days above the 98th percentile in at least 50% of years. Days in the season don't have to be consecutive."
+      "Average number of days above the 98th percentile in each month"
     );
   });
 });

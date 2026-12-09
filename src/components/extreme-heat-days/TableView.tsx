@@ -2,6 +2,8 @@
 
 import { type CSSProperties, useId } from "react";
 
+import { interpolateYlOrRd } from "d3";
+
 import ChartFrame, { type StacChartViewProps } from "@/components/common/charts/ChartFrame";
 import { hasRenderableChartData, type HeatChartData } from "@/lib/extreme-heat-days/chart-data";
 import {
@@ -82,11 +84,22 @@ function levelTint(globalWarmingLevel: number): CSSProperties {
   };
 }
 
-/** One column per global warming level, tinted with its bar chart color, and
- *  one row per measure, so each row reads left to right as warming increases. */
+/** Background for a shaded cell: white at 0, up to a mid orange-red at 1, kept
+ *  light enough for black text. */
+function shadeFill(shade: number): CSSProperties {
+  return shade > 0 ? { backgroundColor: interpolateYlOrRd(0.1 + 0.5 * shade) } : {};
+}
+
+/** One column per global warming level and one row per measure, so each row
+ *  reads left to right as warming increases. Columns are tinted with their bar
+ *  chart color, unless the table shades its cells by value (Extreme Heat
+ *  Season), where the column tints would muddy the shading. */
 function HeatTable({ table, title, subtitle }: HeatTableProps) {
   const titleId = useId();
   const subtitleId = useId();
+  const shaded = table.rows.some((row) => row.cells.some((cell) => cell.shade !== undefined));
+  const columnStyle = (globalWarmingLevel: number) =>
+    shaded ? undefined : levelTint(globalWarmingLevel);
 
   // Title and subtitle sit outside the table, linked by aria, rather than in a
   // <caption>: the PNG export copies the table's on-screen height, which
@@ -112,7 +125,7 @@ function HeatTable({ table, title, subtitle }: HeatTableProps) {
                   key={row.globalWarmingLevel}
                   scope="col"
                   className={styles.value}
-                  style={levelTint(row.globalWarmingLevel)}
+                  style={columnStyle(row.globalWarmingLevel)}
                 >
                   +{formatGlobalWarmingLevel(row.globalWarmingLevel)}
                   <span className={styles.detail}>
@@ -133,7 +146,11 @@ function HeatTable({ table, title, subtitle }: HeatTableProps) {
                   <td
                     key={row.globalWarmingLevel}
                     className={styles.value}
-                    style={levelTint(row.globalWarmingLevel)}
+                    style={
+                      row.cells[i].shade === undefined
+                        ? columnStyle(row.globalWarmingLevel)
+                        : shadeFill(row.cells[i].shade)
+                    }
                   >
                     {row.cells[i].value}
                     {row.cells[i].detail && (
