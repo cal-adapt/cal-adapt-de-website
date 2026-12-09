@@ -33,9 +33,10 @@ import {
   selectionsToSearchParams,
 } from "@/lib/extreme-heat-days/search-params";
 import { searchFiltersKey } from "@/lib/extreme-heat-days/series";
+import { formatHeatTableCsv } from "@/lib/extreme-heat-days/table";
 import { formatIsoDateLong } from "@/utils/date";
-import { exportSvgAsPng } from "@/utils/export-chart";
-import { downloadUrlAsFile } from "@/utils/file";
+import { exportElementAsPng, exportSvgAsPng } from "@/utils/export-chart";
+import { downloadFile, downloadUrlAsFile } from "@/utils/file";
 
 import ExtremeHeatDaysCopy from "./copy/extreme-heat-days.mdx";
 import ExtremeHeatSeasonCopy from "./copy/extreme-heat-season.mdx";
@@ -44,24 +45,27 @@ import HeatWaveLengthCopy from "./copy/heat-wave-length.mdx";
 import WarmNightsCopy from "./copy/warm-nights.mdx";
 import ChartView from "./ChartView";
 import Controls from "./Controls";
+import TableView from "./TableView";
 
 import styles from "./ExtremeHeatDays.module.scss";
 
 type ViewMode = "chart" | "table";
 
-const CHART_VIEW_TABS: readonly TabItem<ViewMode>[] = [
-  { value: "chart", label: "Chart", tabId: "ehd-tab-chart", panelId: "ehd-panel-chart" },
-  {
-    value: "table",
-    label: "Table",
-    tabId: "ehd-tab-table",
-    panelId: "ehd-panel-table",
-    disabled: true,
-    hint: "Coming soon",
-  },
-];
+const CHART_TAB: TabItem<ViewMode> = {
+  value: "chart",
+  label: "Chart",
+  tabId: "ehd-tab-chart",
+  panelId: "ehd-panel-chart",
+};
 
-const CHART_TAB = CHART_VIEW_TABS[0];
+const TABLE_TAB: TabItem<ViewMode> = {
+  value: "table",
+  label: "Table",
+  tabId: "ehd-tab-table",
+  panelId: "ehd-panel-table",
+};
+
+const VIEW_TABS: readonly TabItem<ViewMode>[] = [CHART_TAB, TABLE_TAB];
 
 /** Per-variable "About" and "How to interpret" copy, authored in MDX so
  *  `[@key]` citations resolve against `public/references.bib` at build time. */
@@ -122,29 +126,41 @@ export default function ExtremeHeatDays() {
   );
   const isLoading = seriesResult.status === "loading";
 
-  // Chart export plumbing; the button lives in the tabs row here but the
-  // SVG it exports is rendered by `ChartView`.
+  // Download plumbing; the menu lives in the tabs row here, but what it
+  // exports is rendered by `ChartView` or `TableView` into this container.
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const canExportChart = hasRenderableChartData(seriesResult.data);
-  const handleExportChart = useCallback(() => {
-    const svg = chartContainerRef.current?.querySelector<SVGSVGElement>("svg");
-    if (!svg) return;
-    exportSvgAsPng(svg, formatChartExportFilename(selections), { footnote: CHART_SOURCE }).catch(
-      (error) => {
-        console.error("[extreme-heat-days] chart export failed:", error);
-      }
-    );
-  }, [selections]);
+  const handleExportFigure = useCallback(() => {
+    const container = chartContainerRef.current;
+    if (!container) return;
+    const filename = formatChartExportFilename(selections);
+    let exported: Promise<void>;
+    if (view === "table") {
+      exported = exportElementAsPng(container, filename);
+    } else {
+      const svg = container.querySelector<SVGSVGElement>("svg");
+      if (!svg) return;
+      exported = exportSvgAsPng(svg, filename, { footnote: CHART_SOURCE });
+    }
+    exported.catch((error) => {
+      console.error("[extreme-heat-days] figure export failed:", error);
+    });
+  }, [view, selections]);
 
   const chartData = seriesResult.data;
   const handleDownloadData = useCallback(() => {
     if (!chartData) return;
-    downloadUrlAsFile(sourceCsvUrlOf(chartData), formatDataExportFilename(selections)).catch(
-      (error) => {
-        console.error("[extreme-heat-days] data download failed:", error);
-      }
-    );
-  }, [chartData, selections]);
+    const filename = formatDataExportFilename(selections);
+    // The table view downloads the table as shown; the chart view, its source CSV.
+    if (view === "table") {
+      const csv = formatHeatTableCsv(chartData, selections.climateVariable);
+      downloadFile(URL.createObjectURL(new Blob([csv], { type: "text/csv" })), filename);
+      return;
+    }
+    downloadUrlAsFile(sourceCsvUrlOf(chartData), filename).catch((error) => {
+      console.error("[extreme-heat-days] data download failed:", error);
+    });
+  }, [view, chartData, selections]);
 
   return (
     <PageLayout
@@ -171,27 +187,35 @@ export default function ExtremeHeatDays() {
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
           <div className={styles.tabsRow}>
-            <Tabs value={view} onChange={setView} tabs={CHART_VIEW_TABS} label="Chart view" />
-            {view === "chart" && (
-              <div className={styles.tabsRowActions}>
-                <DownloadMenu
-                  items={[
-                    { id: "chart", label: "Figure", onSelect: handleExportChart },
-                    { id: "data", label: "Data", onSelect: handleDownloadData },
-                  ]}
-                  disabled={isLoading || !canExportChart}
-                  disabledTitle="Download is available once the chart data loads"
-                />
-              </div>
-            )}
+            <Tabs value={view} onChange={setView} tabs={VIEW_TABS} label="View" />
+            <div className={styles.tabsRowActions}>
+              <DownloadMenu
+                items={[
+                  { id: "chart", label: "Figure", onSelect: handleExportFigure },
+                  { id: "data", label: "Data", onSelect: handleDownloadData },
+                ]}
+                disabled={isLoading || !canExportChart}
+                disabledTitle="Download is available once the chart data loads"
+              />
+            </div>
           </div>
-          <ChartView
-            id={CHART_TAB.panelId}
-            labelledBy={CHART_TAB.tabId}
-            selections={selections}
-            series={seriesResult}
-            chartContainerRef={chartContainerRef}
-          />
+          {view === "chart" ? (
+            <ChartView
+              id={CHART_TAB.panelId}
+              labelledBy={CHART_TAB.tabId}
+              selections={selections}
+              series={seriesResult}
+              chartContainerRef={chartContainerRef}
+            />
+          ) : (
+            <TableView
+              id={TABLE_TAB.panelId}
+              labelledBy={TABLE_TAB.tabId}
+              selections={selections}
+              series={seriesResult}
+              chartContainerRef={chartContainerRef}
+            />
+          )}
         </div>
         <aside className={styles.controlsArea} aria-label="Chart controls">
           <Controls

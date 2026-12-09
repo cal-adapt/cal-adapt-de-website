@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { formatThresholdLabel } from "@/lib/extreme-heat-days/format";
+import { formatOrdinal, formatThresholdLabel } from "@/lib/extreme-heat-days/format";
 import {
   parseThresholdNumber,
   type ThresholdKind,
@@ -60,7 +60,9 @@ export default function ThresholdInput({
   const sliderValue = Number.isFinite(draft) ? draft : numeric;
   const progress = ((clamp(sliderValue, min, max) - min) / (max - min)) * 100;
   const valueText =
-    kind === "relative" ? `${sliderValue}th percentile` : `${sliderValue} degrees Fahrenheit`;
+    kind === "relative"
+      ? `${formatOrdinal(sliderValue)} percentile`
+      : `${sliderValue} degrees Fahrenheit`;
 
   return (
     <div className={styles.root} style={{ ["--slider-progress" as string]: `${progress}%` }}>

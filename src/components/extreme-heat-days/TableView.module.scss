@@ -1,0 +1,65 @@
+@use "@/styles/abstracts" as *;
+
+.scroller {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  @include type-item(small);
+
+  th,
+  td {
+    padding: spacer(2) spacer(3);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  // The column tints separate the levels; only the header gets a rule.
+  thead th {
+    font-weight: 600;
+    vertical-align: bottom;
+    border-bottom: 1px solid color(grey-4);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  // Each level's values line up on the right, like a spreadsheet.
+  // Values never break ("Sep 14"); the measure labels wrap instead.
+  .value {
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Secondary line under a header or value, e.g. the median's percentile range.
+.detail {
+  display: block;
+  color: color(grey-4);
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.heading {
+  margin-bottom: spacer(3);
+  @include type-item(small);
+}
+
+.title,
+.subtitle {
+  display: block;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: color(grey-4);
+}
