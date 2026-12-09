@@ -46,7 +46,7 @@ export function monthOfHour(hour: number): number {
 }
 
 /** Hourly values (length 8760) per variable, in display units. NaN where missing. */
-export type HourlyProfile = Partial<Record<VariableId, number[]>>;
+type HourlyProfile = Partial<Record<VariableId, number[]>>;
 
 export interface ProfileSet {
   profiles: Record<ProfileId, HourlyProfile>;

@@ -5,6 +5,28 @@
   margin-left: spacer(3);
 }
 
+.intro {
+  @include flex(column, flex-start, stretch, spacer(3));
+  width: 100%;
+  max-width: max-w(global);
+}
+
+.introCopy {
+  margin: 0;
+  color: color(black);
+  @include type-item(body);
+}
+
+.introList {
+  @include flex(column, flex-start, stretch, spacer(2));
+  margin: 0;
+  padding-left: spacer(6);
+  // The base reset removes list markers.
+  list-style: disc;
+  color: color(black);
+  @include type-item(body);
+}
+
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -18,11 +40,68 @@
   min-width: 0;
 }
 
-.chartActions {
-  @include flex(row, flex-end, center);
+// Same layout as the Extreme Heat tool's tab row.
+.tabsRow {
+  @include flex(column, flex-start, stretch, spacer(3));
   width: 100%;
+  min-width: 0;
+  border-bottom: 1px solid color(grey-2);
+
+  @include breakpoint(large) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+
+.tabsRowActions {
+  align-self: flex-end;
+  padding-bottom: spacer(2);
 }
 
 .controlsArea {
   width: 100%;
+}
+
+// Same citation formatting as the Extreme Heat tool's variable copy.
+.profileCopy {
+  @include flex(column, flex-start, stretch, spacer(8));
+  width: 100%;
+
+  // The base reset removes list markers.
+  ul {
+    @include flex(column, flex-start, stretch, spacer(1));
+    margin: 0;
+    padding-left: spacer(6);
+    list-style: disc;
+  }
+
+  :global(.csl-bib-body) {
+    @extend %citation-list;
+  }
+
+  :global(.csl-entry) {
+    @extend %citation-entry;
+  }
+
+  :global(.csl-left-margin) {
+    @extend %citation-number;
+  }
+
+  :global(.csl-right-inline) {
+    @extend %citation-text;
+    overflow-wrap: anywhere;
+
+    a {
+      @extend %citation-link;
+    }
+  }
+
+  :global(sup) {
+    @extend %citation-sup;
+  }
+
+  :global(sup a[href^="#bib-"]) {
+    @extend %citation-link;
+  }
 }

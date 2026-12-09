@@ -1,13 +1,19 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import type { MDXComponents, MDXContent } from "mdx/types";
+
 import ChartFrame from "@/components/common/charts/ChartFrame";
+import Callout from "@/components/common/content/Callout";
+import CitationLinks from "@/components/common/content/CitationLinks";
+import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
-import Button from "@/components/common/ui/Button";
-import Icon from "@/components/common/ui/Icon";
+import DownloadMenu from "@/components/common/ui/DownloadMenu";
+import Tabs, { type TabItem } from "@/components/common/ui/Tabs";
 import PageLayout from "@/components/dashboard/PageLayout";
+import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { navLinks } from "@/config/navigation";
 import { useStacSeries } from "@/hooks/use-stac-series";
 import {
@@ -22,6 +28,8 @@ import {
   type ProfileId,
   profileLabel,
   STATIONS_COLLECTION,
+  TAB_OPTIONS,
+  type TabId,
   usesAdvancedSelections,
   withDefaultAdvanced,
 } from "@/lib/climate-profiles/options";
@@ -32,7 +40,11 @@ import {
 } from "@/lib/climate-profiles/search-params";
 import { fetchStationOptions, stationLabelFor } from "@/lib/climate-profiles/stations";
 import { exportSvgAsPng } from "@/utils/export-chart";
+import { downloadUrlAsFile } from "@/utils/file";
 
+import PersistenceXmyCopy from "./copy/persistence-xmy.mdx";
+import ShockXmyCopy from "./copy/shock-xmy.mdx";
+import TmyCopy from "./copy/tmy.mdx";
 import Controls from "./Controls";
 import ProfileChart, { type ChartSeries } from "./ProfileChart";
 
@@ -50,10 +62,76 @@ function toSeries(
   return { id, label: profileLabel(id, selections), color: profileColor(id), values };
 }
 
-/** TMY first so the XMY draws on top, like the white paper's figures. */
+/** Closes the XMY "About" sections. */
+function ModelsNote() {
+  return (
+    <Callout kind="note" label="Note on models">
+      <p>
+        While averaging the data across simulations is okay for TMYs, it should be avoided for XMYs.
+        Each simulation places its heat waves and cold snaps at different times, so an average
+        smooths out the very events an XMY is built to capture.
+      </p>
+    </Callout>
+  );
+}
+
+/**
+ * "How to interpret this figure" for the viewer tab: a shared description of the chart, then
+ * profile-specific content passed in from each profile's MDX copy.
+ */
+function ViewerInterpret({ children }: { children?: ReactNode }) {
+  return (
+    <InterpretSection title="How to interpret this figure">
+      <p>
+        Each line shows one year of hourly values for the selected profile, model and warming level.
+        Profiles are stitched together from different years, so the x-axis shows the time of year,
+        not a specific year.
+      </p>
+      {children}
+    </InterpretSection>
+  );
+}
+
+/** "About" and "How to interpret" copy for the selected profile, based on the Analytics Engine guidance. */
+const COPY_BY_PROFILE: Record<ProfileId, MDXContent> = {
+  tmy: TmyCopy,
+  "hot-shock": ShockXmyCopy,
+  "cold-shock": ShockXmyCopy,
+  "hot-persistence": PersistenceXmyCopy,
+  "cold-persistence": PersistenceXmyCopy,
+};
+
+// Render the copy inline: skip the site-wide MDX wrapper (page container + article).
+const COPY_MDX_COMPONENTS: MDXComponents = {
+  wrapper: ({ children }) => <>{children}</>,
+  InterpretSection,
+  Callout,
+  GlossaryTerm,
+  ViewerInterpret,
+  ModelsNote,
+};
+
+const COPY_ID = "cp-profile-copy";
+
+const TABS: readonly TabItem<TabId>[] = TAB_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+  tabId: `cp-tab-${value}`,
+  panelId: `cp-panel-${value}`,
+  // Built one at a time; the viewer is first.
+  disabled: value !== "viewer",
+  hint: value !== "viewer" ? "Soon" : undefined,
+}));
+
+/** Viewer: the selected profile, with the TMY behind it when "Compare with TMY" is on. */
+function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
+  const { profile, compareTmy } = selections;
+  return compareTmy && profile !== "tmy" ? ["tmy", profile] : [profile];
+}
+
 function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelections): ChartSeries[] {
   if (!set) return [];
-  return (["tmy", selections.xmy] as const)
+  return viewerProfileIds(selections)
     .map((id) => toSeries(set, id, selections))
     .filter((s): s is ChartSeries => s != null);
 }
@@ -94,18 +172,32 @@ export default function ClimateProfiles() {
   const stationOptions = stations.data ?? [];
   const stationLabel = stationLabelFor(selections.station, stationOptions);
   const title = formatChartTitle(selections, stationLabel);
+  const ProfileCopy = COPY_BY_PROFILE[selections.profile];
 
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const canExportChart = result.status === "success" && series.length > 0;
   const handleExportChart = useCallback(() => {
     const svg = chartContainerRef.current?.querySelector<SVGSVGElement>("svg");
     if (!svg) return;
-    exportSvgAsPng(svg, formatChartExportFilename(selections, stationLabel), {
+    const ids = viewerProfileIds(selections);
+    exportSvgAsPng(svg, formatChartExportFilename(selections, ids, stationLabel), {
       footnote: CHART_SOURCE,
     }).catch((error) => {
       console.error("[climate-profiles] chart export failed:", error);
     });
   }, [selections, stationLabel]);
+
+  // "Data" downloads the source CSV of each profile on the chart.
+  const handleDownloadData = useCallback(() => {
+    const urls = result.data?.sourceUrls;
+    if (!urls) return;
+    for (const id of viewerProfileIds(selections)) {
+      const url = urls[id];
+      downloadUrlAsFile(url, url.split("/").pop() ?? `${id}.csv`).catch((error) => {
+        console.error("[climate-profiles] data download failed:", error);
+      });
+    }
+  }, [result.data, selections]);
 
   return (
     <PageLayout
@@ -119,24 +211,54 @@ export default function ClimateProfiles() {
       }
       citationTitle={navLinks.climateProfiles.label}
     >
+      <div className={styles.intro}>
+        <p className={styles.introCopy}>
+          Explore climate profile data and their energy-sector applications using this tool.
+        </p>
+        <p className={styles.introCopy}>
+          An annualized hourly climate profile is a dataset that contains hourly weather conditions
+          at a given location for an entire year. This type of data is often used in energy system
+          modeling and other planning processes to capture short-term fluctuations in conditions
+          that affect power supply and demand.
+        </p>
+        <p className={styles.introCopy}>Cal-Adapt offers two kinds of climate profiles:</p>
+        <ul className={styles.introList}>
+          <li>
+            <GlossaryTerm id="typical-meteorological-year">
+              Typical meteorological years (TMYs)
+            </GlossaryTerm>{" "}
+            represent median conditions and are widely used for energy modeling, simulating solar
+            energy conversion systems, and evaluating building standards and energy efficiency.
+          </li>
+          <li>
+            <GlossaryTerm id="extreme-meteorological-year">
+              Extreme meteorological years (XMYs)
+            </GlossaryTerm>{" "}
+            provide the same weather variables but intentionally preserve extreme weather events,
+            such as heat waves and cold snaps, within a one-year climate profile.
+          </li>
+        </ul>
+      </div>
+
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
-          <div className={styles.chartActions}>
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              prefix={<Icon variant="download" aria-hidden />}
-              onClick={handleExportChart}
-              disabled={!canExportChart}
-              title={
-                canExportChart
-                  ? "Download chart as PNG"
-                  : "Download is available once the chart data loads"
-              }
-            >
-              Download
-            </Button>
+          <div className={styles.tabsRow}>
+            <Tabs
+              value={selections.tab}
+              onChange={(tab) => handleSelectionsChange({ ...selections, tab })}
+              tabs={TABS}
+              label="Climate profile views"
+            />
+            <div className={styles.tabsRowActions}>
+              <DownloadMenu
+                items={[
+                  { id: "chart", label: "Figure", onSelect: handleExportChart },
+                  { id: "data", label: "Data", onSelect: handleDownloadData },
+                ]}
+                disabled={!canExportChart}
+                disabledTitle="Download is available once the chart data loads"
+              />
+            </div>
           </div>
           <ChartFrame
             status={result.status}
@@ -152,7 +274,8 @@ export default function ClimateProfiles() {
             noDataContent={`No ${variable.label.toLowerCase()} data is available for these selections.`}
             source={CHART_SOURCE}
             chartContainerRef={chartContainerRef}
-            ariaLabel={title}
+            id={TABS[0].panelId}
+            labelledBy={TABS[0].tabId}
           >
             <ProfileChart
               series={series}
@@ -175,6 +298,16 @@ export default function ClimateProfiles() {
           />
         </aside>
       </div>
+
+      {selections.tab === "viewer" && (
+        <>
+          <div id={COPY_ID} className={styles.profileCopy}>
+            <ProfileCopy components={COPY_MDX_COMPONENTS} />
+          </div>
+          {/* Keyed so it re-linkifies bibliography URLs after each profile switch. */}
+          <CitationLinks key={selections.profile} articleId={COPY_ID} />
+        </>
+      )}
     </PageLayout>
   );
 }

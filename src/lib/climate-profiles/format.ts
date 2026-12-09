@@ -7,6 +7,7 @@ import {
   modelLabel,
   MONTH_LABELS,
   periodLabel,
+  type ProfileId,
 } from "./options";
 import { hourOfYear, monthOfHour } from "./profiles";
 
@@ -48,14 +49,15 @@ export function formatChartSubtitle(selections: ClimateProfilesSelections): stri
 
 /**
  * File name for the chart PNG:
- * `<variable>_tmy-vs-<xmy>_<station-slug>_<YYYY-MM-DD>.png`
- * (e.g. `temperature_tmy-vs-hot-shock_sacramento-executive-airport-ksac_2026-11-25.png`).
+ * `<variable>_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.png`
+ * (e.g. `temperature_tmy-vs-hot-shock_sacramento-executive-airport-ksac_2026-12-09.png`).
  */
 export function formatChartExportFilename(
   selections: ClimateProfilesSelections,
+  profiles: readonly ProfileId[],
   stationLabel: string,
   date: Date = new Date()
 ): string {
   const station = toKebabCase(stationLabel) || "unknown";
-  return `${selections.variable}_tmy-vs-${selections.xmy}_${station}_${formatLocalIsoDate(date)}.png`;
+  return `${selections.variable}_${profiles.join("-vs-")}_${station}_${formatLocalIsoDate(date)}.png`;
 }

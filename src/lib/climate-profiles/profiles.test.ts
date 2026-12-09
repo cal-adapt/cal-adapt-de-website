@@ -129,7 +129,7 @@ describe("search params", () => {
   it("round-trips selections and keeps defaults out of the URL", () => {
     expect(selectionsToSearchParams(DEFAULT_SELECTIONS).toString()).toBe("");
     const params = selectionsToSearchParams(persistence);
-    expect(params.get("compare")).toBe("cold-persistence");
+    expect(params.get("xmy")).toBe("cold-persistence");
     expect(selectionsFromSearchParams(params)).toEqual(persistence);
   });
 
@@ -139,7 +139,19 @@ describe("search params", () => {
   });
 
   it("ignores an unknown comparison", () => {
-    expect(selectionsFromSearchParams(new URLSearchParams("compare=tmy")).xmy).toBe("hot-shock");
+    expect(selectionsFromSearchParams(new URLSearchParams("xmy=tmy")).xmy).toBe("hot-shock");
+  });
+
+  it("stores the viewer's profile, tab and TMY comparison", () => {
+    const viewer = {
+      ...DEFAULT_SELECTIONS,
+      tab: "distribution" as const,
+      profile: "hot-shock" as const,
+      compareTmy: true,
+    };
+    const params = selectionsToSearchParams(viewer);
+    expect(params.toString()).toBe("tab=distribution&profile=hot-shock&tmy=on");
+    expect(selectionsFromSearchParams(params)).toEqual(viewer);
   });
 });
 
@@ -156,6 +168,7 @@ describe("formatChartExportFilename", () => {
     expect(
       formatChartExportFilename(
         persistence,
+        ["tmy", "cold-persistence"],
         "Sacramento Executive Airport (KSAC)",
         new Date(2026, 10, 25)
       )

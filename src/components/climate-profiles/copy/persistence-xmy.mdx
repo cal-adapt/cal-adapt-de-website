@@ -1,0 +1,28 @@
+{/* Based on the Cal-Adapt: Analytics Engine guidance, "Extreme Meteorological Year 8760s". */}
+
+<InterpretSection title="About persistence XMYs">
+
+A persistence XMY represents a sustained extreme year, such as a warmer-than-average summer, rather than a single event. Each hour of the year is set to a chosen percentile of the 30 years of data for that hour, so the intensity can be tuned, like “turning a dial”, for system stress tests.
+
+Because each hour is chosen on its own, the profile doesn’t follow real day-to-day weather. That makes it less suited to analyses that need realistic event timing, but useful for setting extreme thresholds in resource adequacy planning.
+
+There are two types of persistence XMY:
+
+- **Hot persistence:** uses a percentile above the median, the 90th by default (or the 60th or 95th)
+- **Cold persistence:** uses a percentile below the median, the 10th by default (or the 5th or 40th)
+
+You can change the percentile by toggling on “Advanced view” and selecting a different percentile from the dropdown.
+
+<ModelsNote />
+
+</InterpretSection>
+
+<ViewerInterpret>
+
+<Callout kind="example" label="Example interpretation">
+
+Toggle on “Compare with TMY” to see how the persistence XMY departs from typical conditions. A hot persistence XMY (90th percentile) sits above the TMY for most of the year, with persistently warmer days that sustain cooling demand into the fall. A cold persistence XMY (10th percentile) sits below the TMY, with persistently cooler nights that sustain heating demand into the spring.
+
+</Callout>
+
+</ViewerInterpret>

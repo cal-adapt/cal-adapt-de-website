@@ -2,7 +2,7 @@ import type { SelectOption } from "@/components/common/form";
 
 export type ProfileId = "tmy" | "hot-shock" | "cold-shock" | "hot-persistence" | "cold-persistence";
 
-export interface ProfileConfig {
+interface ProfileConfig {
   value: ProfileId;
   label: string;
   description: string;
@@ -20,7 +20,7 @@ export interface ProfileConfig {
  * persistence XMYs take a percentile hour by hour (hot above the median,
  * cold below).
  */
-export const PROFILES: readonly ProfileConfig[] = [
+const PROFILES: readonly ProfileConfig[] = [
   {
     value: "tmy",
     label: "TMY",
@@ -59,10 +59,25 @@ export const PROFILES: readonly ProfileConfig[] = [
 
 export const PROFILE_IDS: readonly ProfileId[] = PROFILES.map((p) => p.value);
 
+export const PROFILE_OPTIONS = PROFILES.map(({ value, label, description }) => ({
+  value,
+  label,
+  description,
+}));
+
+/** The tool's views. */
+export const TAB_OPTIONS = [
+  { value: "viewer", label: "Profile viewer" },
+  { value: "degree-days", label: "Degree days" },
+  { value: "distribution", label: "Temperature distribution" },
+] as const satisfies readonly SelectOption[];
+
+export type TabId = (typeof TAB_OPTIONS)[number]["value"];
+
 export type XmyId = Exclude<ProfileId, "tmy">;
 
 /** The extreme profiles, one of which is drawn over the TMY. */
-export const XMY_PROFILES = PROFILES.filter(
+const XMY_PROFILES = PROFILES.filter(
   (p): p is ProfileConfig & { value: XmyId } => p.value !== "tmy"
 );
 
@@ -238,9 +253,14 @@ export const MONTH_LABELS = [
 ] as const;
 
 export interface ClimateProfilesSelections {
+  tab: TabId;
   /** STAC `location` id of a HadISD station. */
   station: string;
-  /** The extreme profile drawn over the TMY. */
+  /** Viewer tab: the profile shown. */
+  profile: ProfileId;
+  /** Viewer tab: also draw the TMY behind an XMY. */
+  compareTmy: boolean;
+  /** Distribution tab: the extreme profile compared with the TMY. */
   xmy: XmyId;
   period: PeriodId;
   variable: VariableId;
@@ -255,7 +275,10 @@ export interface ClimateProfilesSelections {
  * MPI-ESM1-2-HR, persistence at the 90th and 10th percentiles.
  */
 export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
+  tab: "viewer",
   station: "sacramento_executive_airport_ksac",
+  profile: "tmy",
+  compareTmy: false,
   xmy: "hot-shock",
   period: "mid-century",
   variable: "temperature",
@@ -265,7 +288,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
 };
 
 /** Selections that live under Advanced view. */
-export const ADVANCED_KEYS = ["model", "hotPercentile", "coldPercentile"] as const;
+const ADVANCED_KEYS = ["model", "hotPercentile", "coldPercentile"] as const;
 
 export function usesAdvancedSelections(selections: ClimateProfilesSelections): boolean {
   return ADVANCED_KEYS.some((key) => selections[key] !== DEFAULT_SELECTIONS[key]);
