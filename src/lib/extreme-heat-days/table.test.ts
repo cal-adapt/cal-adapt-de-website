@@ -111,7 +111,7 @@ describe("buildSeasonTable", () => {
       "Nov",
       "Dec",
       "Total (days per year)",
-      "Change from historical (days)",
+      "Change from historical (days per year)",
     ]);
     const zeros = (n: number) => Array(n).fill({ value: "0", shade: 0 });
     const days = (n: number) => ({ value: String(n), shade: n / 16 });
@@ -132,7 +132,7 @@ describe("buildSeasonTable", () => {
 describe("formatSeasonTableCsv", () => {
   it("writes every month to one decimal, with the total and its change", () => {
     expect(formatSeasonTableCsv(SEASON).split("\n")).toEqual([
-      "Global warming level (°C),Period,Jan (days),Feb (days),Mar (days),Apr (days),May (days),Jun (days),Jul (days),Aug (days),Sep (days),Oct (days),Nov (days),Dec (days),Total (days per year),Change from historical (days)",
+      "Global warming level (°C),Period,Jan (days),Feb (days),Mar (days),Apr (days),May (days),Jun (days),Jul (days),Aug (days),Sep (days),Oct (days),Nov (days),Dec (days),Total (days per year),Change from historical (days per year)",
       "0.8,Historical,0.0,0.0,0.0,0.0,0.0,0.0,15.5,0.0,0.0,0.0,0.0,0.0,15.5,",
       "1.5,Near-future,0.0,0.0,0.0,0.0,0.0,15.0,15.5,15.5,0.0,0.4,0.0,0.0,46.4,30.9",
       "2.0,Mid-century" + ",".repeat(14),

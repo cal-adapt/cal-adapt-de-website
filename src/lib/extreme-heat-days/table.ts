@@ -145,7 +145,7 @@ export function buildSeasonTable(season: ExtremeHeatSeason): HeatTable {
     measures: [
       ...MONTHS.map((month) => ({ label: month.name })),
       { label: "Total (days per year)" },
-      { label: "Change from historical (days)" },
+      { label: "Change from historical (days per year)" },
     ],
     rows: season.globalWarmingLevels.map((globalWarmingLevel, i) => {
       const months = roundedMonths[i];
@@ -221,7 +221,7 @@ export function formatSeasonTableCsv(season: ExtremeHeatSeason): string {
     ...CSV_LEVEL_HEADER,
     ...MONTHS.map((month) => `${month.name} (days)`),
     "Total (days per year)",
-    "Change from historical (days)",
+    "Change from historical (days per year)",
   ];
   const totals = season.globalWarmingLevels.map((_, i) => {
     const months = daysPerMonth(season.frequencyPercent[i] ?? []);
