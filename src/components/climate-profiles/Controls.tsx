@@ -65,15 +65,6 @@ export default function Controls({
           options={PROFILE_OPTIONS}
         />
       </FormField>
-      {selections.profile !== "tmy" && (
-        <Switch
-          label="Compare with TMY"
-          hint={CONTROL_TOOLTIPS.compareTmy}
-          checked={selections.compareTmy}
-          onChange={(compareTmy) => set({ compareTmy })}
-          subtle
-        />
-      )}
       <FormField label="Global warming level" hint={CONTROL_TOOLTIPS.period} hintVariant="tooltip">
         <Select
           value={selections.period}
@@ -104,6 +95,15 @@ export default function Controls({
 
         {advanced && (
           <>
+            {selections.profile !== "tmy" && (
+              <Switch
+                label="Compare with TMY"
+                hint={CONTROL_TOOLTIPS.compareTmy}
+                checked={selections.compareTmy}
+                onChange={(compareTmy) => set({ compareTmy })}
+                subtle
+              />
+            )}
             <FormField label="Model" hint={CONTROL_TOOLTIPS.model} hintVariant="tooltip">
               <Select
                 value={selections.model}

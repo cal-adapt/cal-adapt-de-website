@@ -235,7 +235,7 @@ export interface ClimateProfilesSelections {
   station: string;
   /** The profile shown. */
   profile: ProfileId;
-  /** Also draw the TMY behind an XMY. */
+  /** Advanced view: also draw the TMY behind an XMY. */
   compareTmy: boolean;
   period: PeriodId;
   variable: VariableId;
@@ -261,7 +261,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
 };
 
 /** Selections that live under Advanced view. */
-const ADVANCED_KEYS = ["model", "hotPercentile", "coldPercentile"] as const;
+const ADVANCED_KEYS = ["compareTmy", "model", "hotPercentile", "coldPercentile"] as const;
 
 export function usesAdvancedSelections(selections: ClimateProfilesSelections): boolean {
   return ADVANCED_KEYS.some((key) => selections[key] !== DEFAULT_SELECTIONS[key]);
