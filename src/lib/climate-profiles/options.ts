@@ -65,28 +65,6 @@ export const PROFILE_OPTIONS = PROFILES.map(({ value, label, description }) => (
   description,
 }));
 
-/** The tool's views. */
-export const TAB_OPTIONS = [
-  { value: "viewer", label: "Profile viewer" },
-  { value: "degree-days", label: "Degree days" },
-  { value: "distribution", label: "Temperature distribution" },
-] as const satisfies readonly SelectOption[];
-
-export type TabId = (typeof TAB_OPTIONS)[number]["value"];
-
-export type XmyId = Exclude<ProfileId, "tmy">;
-
-/** The extreme profiles, one of which is drawn over the TMY. */
-const XMY_PROFILES = PROFILES.filter(
-  (p): p is ProfileConfig & { value: XmyId } => p.value !== "tmy"
-);
-
-export const XMY_OPTIONS = XMY_PROFILES.map(({ value, label, description }) => ({
-  value,
-  label,
-  description,
-}));
-
 export function getProfile(id: ProfileId): ProfileConfig {
   return PROFILES.find((p) => p.value === id) ?? PROFILES[0];
 }
@@ -253,15 +231,12 @@ export const MONTH_LABELS = [
 ] as const;
 
 export interface ClimateProfilesSelections {
-  tab: TabId;
   /** STAC `location` id of a HadISD station. */
   station: string;
-  /** Viewer tab: the profile shown. */
+  /** The profile shown. */
   profile: ProfileId;
-  /** Viewer tab: also draw the TMY behind an XMY. */
+  /** Also draw the TMY behind an XMY. */
   compareTmy: boolean;
-  /** Distribution tab: the extreme profile compared with the TMY. */
-  xmy: XmyId;
   period: PeriodId;
   variable: VariableId;
   /** Advanced view. */
@@ -275,11 +250,9 @@ export interface ClimateProfilesSelections {
  * MPI-ESM1-2-HR, persistence at the 90th and 10th percentiles.
  */
 export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
-  tab: "viewer",
   station: "sacramento_executive_airport_ksac",
   profile: "tmy",
   compareTmy: false,
-  xmy: "hot-shock",
   period: "mid-century",
   variable: "temperature",
   model: "mpi-esm1-2-hr",

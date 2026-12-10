@@ -17,8 +17,6 @@ import {
   type ProfileId,
   VARIABLE_OPTIONS,
   type VariableId,
-  XMY_OPTIONS,
-  type XmyId,
 } from "@/lib/climate-profiles/options";
 import { CONTROL_TOOLTIPS } from "@/lib/climate-profiles/tooltips";
 
@@ -47,12 +45,9 @@ export default function Controls({
   disabled = false,
 }: ControlsProps) {
   const set = (patch: Partial<ClimateProfilesSelections>) => onChange({ ...selections, ...patch });
-  const { tab } = selections;
-  // Percentiles only apply to persistence XMYs, so show each one only when its
-  // profile is on screen. The degree-days tab plots every profile.
-  const shownProfile = tab === "viewer" ? selections.profile : selections.xmy;
-  const showHotPercentile = tab === "degree-days" || shownProfile === "hot-persistence";
-  const showColdPercentile = tab === "degree-days" || shownProfile === "cold-persistence";
+  // Percentiles only apply to persistence XMYs, so show each one only for its profile.
+  const showHotPercentile = selections.profile === "hot-persistence";
+  const showColdPercentile = selections.profile === "cold-persistence";
 
   return (
     <div className={styles.root}>
@@ -63,16 +58,14 @@ export default function Controls({
           options={VARIABLE_OPTIONS}
         />
       </FormField>
-      {tab === "viewer" && (
-        <FormField label="Climate profile" hint={CONTROL_TOOLTIPS.profile} hintVariant="tooltip">
-          <Select
-            value={selections.profile}
-            onChange={(profile) => set({ profile: profile as ProfileId })}
-            options={PROFILE_OPTIONS}
-          />
-        </FormField>
-      )}
-      {tab === "viewer" && selections.profile !== "tmy" && (
+      <FormField label="Climate profile" hint={CONTROL_TOOLTIPS.profile} hintVariant="tooltip">
+        <Select
+          value={selections.profile}
+          onChange={(profile) => set({ profile: profile as ProfileId })}
+          options={PROFILE_OPTIONS}
+        />
+      </FormField>
+      {selections.profile !== "tmy" && (
         <Switch
           label="Compare with TMY"
           hint={CONTROL_TOOLTIPS.compareTmy}
@@ -81,29 +74,14 @@ export default function Controls({
           subtle
         />
       )}
-      {tab === "distribution" && (
-        <FormField label="Extreme profile" hint={CONTROL_TOOLTIPS.xmy} hintVariant="tooltip">
-          <Select
-            value={selections.xmy}
-            onChange={(xmy) => set({ xmy: xmy as XmyId })}
-            options={XMY_OPTIONS}
-          />
-        </FormField>
-      )}
-      {tab === "viewer" && (
-        <FormField
-          label="Global warming level"
-          hint={CONTROL_TOOLTIPS.period}
-          hintVariant="tooltip"
-        >
-          <Select
-            value={selections.period}
-            onChange={(period) => set({ period: period as PeriodId })}
-            options={PERIOD_OPTIONS}
-            disabled={disabled}
-          />
-        </FormField>
-      )}
+      <FormField label="Global warming level" hint={CONTROL_TOOLTIPS.period} hintVariant="tooltip">
+        <Select
+          value={selections.period}
+          onChange={(period) => set({ period: period as PeriodId })}
+          options={PERIOD_OPTIONS}
+          disabled={disabled}
+        />
+      </FormField>
 
       <FormField label="Location" hint={CONTROL_TOOLTIPS.location} hintVariant="tooltip">
         <Select

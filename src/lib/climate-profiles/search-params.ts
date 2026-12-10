@@ -8,19 +8,15 @@ import {
   MODEL_OPTIONS,
   PERIOD_OPTIONS,
   PROFILE_OPTIONS,
-  TAB_OPTIONS,
   VARIABLE_OPTIONS,
   type VariableId,
-  XMY_OPTIONS,
 } from "./options";
 import { isStationId } from "./stations";
 
 const PARAM_KEYS = {
-  tab: "tab",
   station: "station",
   profile: "profile",
   compareTmy: "tmy",
-  xmy: "xmy",
   hotPercentile: "hot",
   coldPercentile: "cold",
   period: "period",
@@ -40,11 +36,9 @@ export function selectionsFromSearchParams(
   ) => readEnumParam(params, PARAM_KEYS[key], values(options), DEFAULT_SELECTIONS[key] as T);
 
   return {
-    tab: read("tab", TAB_OPTIONS),
     station: rawStation && isStationId(rawStation) ? rawStation : DEFAULT_SELECTIONS.station,
     profile: read("profile", PROFILE_OPTIONS),
     compareTmy: params.get(PARAM_KEYS.compareTmy) === "on",
-    xmy: read("xmy", XMY_OPTIONS),
     hotPercentile: read("hotPercentile", HOT_PERCENTILE_OPTIONS),
     coldPercentile: read("coldPercentile", COLD_PERCENTILE_OPTIONS),
     period: read("period", PERIOD_OPTIONS),

@@ -11,7 +11,6 @@ import CitationLinks from "@/components/common/content/CitationLinks";
 import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
 import DownloadMenu from "@/components/common/ui/DownloadMenu";
-import Tabs, { type TabItem } from "@/components/common/ui/Tabs";
 import PageLayout from "@/components/dashboard/PageLayout";
 import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { navLinks } from "@/config/navigation";
@@ -28,8 +27,6 @@ import {
   type ProfileId,
   profileLabel,
   STATIONS_COLLECTION,
-  TAB_OPTIONS,
-  type TabId,
   usesAdvancedSelections,
   withDefaultAdvanced,
 } from "@/lib/climate-profiles/options";
@@ -76,7 +73,7 @@ function ModelsNote() {
 }
 
 /**
- * "How to interpret this figure" for the viewer tab: a shared description of the chart, then
+ * "How to interpret this figure": a shared description of the chart, then
  * profile-specific content passed in from each profile's MDX copy.
  */
 function ViewerInterpret({ children }: { children?: ReactNode }) {
@@ -113,17 +110,7 @@ const COPY_MDX_COMPONENTS: MDXComponents = {
 
 const COPY_ID = "cp-profile-copy";
 
-const TABS: readonly TabItem<TabId>[] = TAB_OPTIONS.map(({ value, label }) => ({
-  value,
-  label,
-  tabId: `cp-tab-${value}`,
-  panelId: `cp-panel-${value}`,
-  // Built one at a time; the viewer is first.
-  disabled: value !== "viewer",
-  hint: value !== "viewer" ? "Soon" : undefined,
-}));
-
-/** Viewer: the selected profile, with the TMY behind it when "Compare with TMY" is on. */
+/** The selected profile, with the TMY behind it when "Compare with TMY" is on. */
 function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
   const { profile, compareTmy } = selections;
   return compareTmy && profile !== "tmy" ? ["tmy", profile] : [profile];
@@ -242,23 +229,15 @@ export default function ClimateProfiles() {
 
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
-          <div className={styles.tabsRow}>
-            <Tabs
-              value={selections.tab}
-              onChange={(tab) => handleSelectionsChange({ ...selections, tab })}
-              tabs={TABS}
-              label="Climate profile views"
+          <div className={styles.chartActions}>
+            <DownloadMenu
+              items={[
+                { id: "chart", label: "Figure", onSelect: handleExportChart },
+                { id: "data", label: "Data", onSelect: handleDownloadData },
+              ]}
+              disabled={!canExportChart}
+              disabledTitle="Download is available once the chart data loads"
             />
-            <div className={styles.tabsRowActions}>
-              <DownloadMenu
-                items={[
-                  { id: "chart", label: "Figure", onSelect: handleExportChart },
-                  { id: "data", label: "Data", onSelect: handleDownloadData },
-                ]}
-                disabled={!canExportChart}
-                disabledTitle="Download is available once the chart data loads"
-              />
-            </div>
           </div>
           <ChartFrame
             status={result.status}
@@ -274,8 +253,7 @@ export default function ClimateProfiles() {
             noDataContent={`No ${variable.label.toLowerCase()} data is available for these selections.`}
             source={CHART_SOURCE}
             chartContainerRef={chartContainerRef}
-            id={TABS[0].panelId}
-            labelledBy={TABS[0].tabId}
+            ariaLabel={title}
           >
             <ProfileChart
               series={series}
@@ -299,15 +277,11 @@ export default function ClimateProfiles() {
         </aside>
       </div>
 
-      {selections.tab === "viewer" && (
-        <>
-          <div id={COPY_ID} className={styles.profileCopy}>
-            <ProfileCopy components={COPY_MDX_COMPONENTS} />
-          </div>
-          {/* Keyed so it re-linkifies bibliography URLs after each profile switch. */}
-          <CitationLinks key={selections.profile} articleId={COPY_ID} />
-        </>
-      )}
+      <div id={COPY_ID} className={styles.profileCopy}>
+        <ProfileCopy components={COPY_MDX_COMPONENTS} />
+      </div>
+      {/* Keyed so it re-linkifies bibliography URLs after each profile switch. */}
+      <CitationLinks key={selections.profile} articleId={COPY_ID} />
     </PageLayout>
   );
 }

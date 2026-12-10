@@ -40,23 +40,9 @@
   min-width: 0;
 }
 
-// Same layout as the Extreme Heat tool's tab row.
-.tabsRow {
-  @include flex(column, flex-start, stretch, spacer(3));
+.chartActions {
+  @include flex(row, flex-end, center);
   width: 100%;
-  min-width: 0;
-  border-bottom: 1px solid color(grey-2);
-
-  @include breakpoint(large) {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-}
-
-.tabsRowActions {
-  align-self: flex-end;
-  padding-bottom: spacer(2);
 }
 
 .controlsArea {

@@ -2,7 +2,6 @@
 export const CONTROL_TOOLTIPS = {
   location: "Weather stations in California",
   profile: "One year of hourly weather data for a weather station.",
-  xmy: "The extreme meteorological year (XMY) compared with the typical meteorological year (TMY).",
   compareTmy: "Draw the typical meteorological year (TMY) behind the selected extreme profile.",
   hotPercentile:
     "Hourly air temperature percentile across each model's 30 years. Other variables are from the same hours.",

@@ -22,7 +22,7 @@ import { isStationId } from "./stations";
 
 const persistence: ClimateProfilesSelections = {
   ...DEFAULT_SELECTIONS,
-  xmy: "cold-persistence",
+  profile: "cold-persistence",
   hotPercentile: "95ptile",
   coldPercentile: "5ptile",
 };
@@ -121,7 +121,7 @@ describe("profile labels and advanced view", () => {
     expect(usesAdvancedSelections(persistence)).toBe(true);
     const reset = withDefaultAdvanced({ ...persistence, model: "miroc6" });
     expect(usesAdvancedSelections(reset)).toBe(false);
-    expect(reset.xmy).toBe(persistence.xmy);
+    expect(reset.profile).toBe(persistence.profile);
   });
 });
 
@@ -129,7 +129,7 @@ describe("search params", () => {
   it("round-trips selections and keeps defaults out of the URL", () => {
     expect(selectionsToSearchParams(DEFAULT_SELECTIONS).toString()).toBe("");
     const params = selectionsToSearchParams(persistence);
-    expect(params.get("xmy")).toBe("cold-persistence");
+    expect(params.get("profile")).toBe("cold-persistence");
     expect(selectionsFromSearchParams(params)).toEqual(persistence);
   });
 
@@ -138,20 +138,15 @@ describe("search params", () => {
     expect(selectionsFromSearchParams(params)).toEqual(DEFAULT_SELECTIONS);
   });
 
-  it("ignores an unknown comparison", () => {
-    expect(selectionsFromSearchParams(new URLSearchParams("xmy=tmy")).xmy).toBe("hot-shock");
+  it("ignores an unknown profile", () => {
+    expect(selectionsFromSearchParams(new URLSearchParams("profile=nope")).profile).toBe("tmy");
   });
 
-  it("stores the viewer's profile, tab and TMY comparison", () => {
-    const viewer = {
-      ...DEFAULT_SELECTIONS,
-      tab: "distribution" as const,
-      profile: "hot-shock" as const,
-      compareTmy: true,
-    };
-    const params = selectionsToSearchParams(viewer);
-    expect(params.toString()).toBe("tab=distribution&profile=hot-shock&tmy=on");
-    expect(selectionsFromSearchParams(params)).toEqual(viewer);
+  it("stores the TMY comparison", () => {
+    const compare = { ...DEFAULT_SELECTIONS, profile: "hot-shock" as const, compareTmy: true };
+    const params = selectionsToSearchParams(compare);
+    expect(params.toString()).toBe("profile=hot-shock&tmy=on");
+    expect(selectionsFromSearchParams(params)).toEqual(compare);
   });
 });
 
