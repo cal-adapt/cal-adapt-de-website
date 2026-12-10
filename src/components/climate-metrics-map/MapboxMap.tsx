@@ -35,9 +35,9 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 
 const INITIAL_VIEW_STATE = {
-  longitude: -120,
-  latitude: 37.4,
-  zoom: 5,
+  longitude: -118.3,
+  latitude: 35.8,
+  zoom: 4.5,
 } as const;
 
 const CALIFORNIA_BOUNDS: LngLatBoundsLike = [
