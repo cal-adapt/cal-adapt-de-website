@@ -150,6 +150,12 @@ export const navLinks = {
     href: "/dashboard/annual-climate-projections",
     featureFlag: "__FF_ANNUAL_CLIMATE_PROJECTIONS__",
   },
+  climateProfiles: {
+    id: "climate-profiles",
+    label: "Climate Profiles",
+    href: "/dashboard/climate-profiles",
+    featureFlag: "__FF_CLIMATE_PROFILES__",
+  },
   renewablesVisualizer: {
     id: "renewables-visualizer",
     label: "Renewables Visualizer",
@@ -237,6 +243,7 @@ export const navSections = {
       navLinks.annualClimateProjections,
       navLinks.extremeHeatDays,
       navLinks.hddCdd,
+      navLinks.climateProfiles,
       navLinks.renewablesVisualizer,
     ].filter(isNavLinkEnabled),
   },

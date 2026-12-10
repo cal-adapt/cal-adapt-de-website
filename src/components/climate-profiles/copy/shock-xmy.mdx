@@ -1,0 +1,37 @@
+{/* Based on the Cal-Adapt: Analytics Engine guidance, "Extreme Meteorological Year 8760s". */}
+
+<InterpretSection title="About shock XMYs">
+
+The Shock Event XMY is an extreme climate profile that is representative of _short-term event-wise pulses_ that increase peak demand, such as a 4-day heatwave or a 5-day coldsnap [@fordPreparing2026]. It represents localized weather conditions that strain peak demand by emphasizing the range of variability within a distribution.
+
+This method identifies the weather year distribution that differs the greatest from long-term climatology. Where the TMY approach minimizes the error between a candidate year and the long-term conditions, the Shock XMY approach maximizes the difference. The Shock XMY methodology offers the advantage of being an understandable extension of the existing TMY methodology and preserving the temporal consistency of day-to-day variability and natural diurnal cycles.
+
+There are two types of shock XMY:
+
+- **Hot shock:** representative of extreme heat conditions and heatwaves.
+- **Cold shock:** representative of extreme cold conditions such as a cold snap.
+
+<ModelsNote />
+
+For more in-depth information on the data, see the <Link href="https://analytics.cal-adapt.org/scientific-guidance/climate_profiles/extreme-met-year.html">Cal-Adapt: Analytics Engine guidance</Link> on shock XMYs.
+
+</InterpretSection>
+
+<ViewerInterpret>
+
+<Callout kind="example" label="Example interpretation">
+
+Toggle on “Advanced view” and then “Compare with TMY” to see where the shock XMY departs from typical conditions. For example, with the default settings (Sacramento Executive Airport, mid-century, MPI-ESM1-2-HR):
+
+- **Hot shock XMY:** daily highs in spring and early summer run about 10°F above the TMY, and nights in late summer stay a few degrees warmer. With less nighttime cooling, air conditioning runs longer and peak cooling demand rises.
+- **Cold shock XMY:** daily lows in winter run about 5–10°F below the TMY, with the coldest stretches in February, which increases heating demand.
+
+</Callout>
+
+</ViewerInterpret>
+
+<InterpretSection title="References">
+
+[^ref]
+
+</InterpretSection>

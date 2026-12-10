@@ -1,0 +1,152 @@
+"use client";
+
+import { FormField, Select, type SelectOption } from "@/components/common/form";
+import Divider from "@/components/common/ui/Divider";
+import Switch from "@/components/common/ui/Switch";
+import {
+  type ClimateProfilesSelections,
+  COLD_PERCENTILE_OPTIONS,
+  type ColdPercentile,
+  HOT_PERCENTILE_OPTIONS,
+  type HotPercentile,
+  MODEL_OPTIONS,
+  type ModelId,
+  PERIOD_OPTIONS,
+  type PeriodId,
+  PROFILE_OPTIONS,
+  type ProfileId,
+  VARIABLE_OPTIONS,
+  type VariableId,
+} from "@/lib/climate-profiles/options";
+import { CONTROL_TOOLTIPS } from "@/lib/climate-profiles/tooltips";
+
+import styles from "./Controls.module.scss";
+
+export interface ControlsProps {
+  selections: ClimateProfilesSelections;
+  onChange: (next: ClimateProfilesSelections) => void;
+  /** Stations from STAC; empty while loading. */
+  stationOptions: readonly SelectOption[];
+  /** True when the station list request failed. */
+  stationsFailed?: boolean;
+  advanced: boolean;
+  onAdvancedChange: (advanced: boolean) => void;
+  /** Disables the controls that trigger a new download while data is loading. */
+  disabled?: boolean;
+}
+
+export default function Controls({
+  selections,
+  onChange,
+  stationOptions,
+  stationsFailed = false,
+  advanced,
+  onAdvancedChange,
+  disabled = false,
+}: ControlsProps) {
+  const set = (patch: Partial<ClimateProfilesSelections>) => onChange({ ...selections, ...patch });
+  // Percentiles only apply to persistence XMYs, so show each one only for its profile.
+  const showHotPercentile = selections.profile === "hot-persistence";
+  const showColdPercentile = selections.profile === "cold-persistence";
+
+  return (
+    <div className={styles.root}>
+      <FormField label="Climate variable" hint={CONTROL_TOOLTIPS.variable} hintVariant="tooltip">
+        <Select
+          value={selections.variable}
+          onChange={(variable) => set({ variable: variable as VariableId })}
+          options={VARIABLE_OPTIONS}
+        />
+      </FormField>
+      <FormField label="Climate profile" hint={CONTROL_TOOLTIPS.profile} hintVariant="tooltip">
+        <Select
+          value={selections.profile}
+          onChange={(value) => {
+            const profile = value as ProfileId;
+            // TMY has nothing to compare with, so drop the comparison (and `tmy=on` from the URL).
+            set({ profile, compareTmy: profile !== "tmy" && selections.compareTmy });
+          }}
+          options={PROFILE_OPTIONS}
+        />
+      </FormField>
+      <FormField label="Global warming level" hint={CONTROL_TOOLTIPS.period} hintVariant="tooltip">
+        <Select
+          value={selections.period}
+          onChange={(period) => set({ period: period as PeriodId })}
+          options={PERIOD_OPTIONS}
+          disabled={disabled}
+        />
+      </FormField>
+
+      <FormField label="Location" hint={CONTROL_TOOLTIPS.location} hintVariant="tooltip">
+        <Select
+          value={selections.station}
+          onChange={(station) => set({ station })}
+          options={stationOptions}
+          placeholder={stationsFailed ? "Couldn't load stations" : "Loading stations…"}
+          disabled={disabled || stationOptions.length === 0}
+        />
+      </FormField>
+      <Divider className={styles.divider} />
+
+      <div className={styles.advanced}>
+        <Switch
+          label="Advanced view"
+          hint={CONTROL_TOOLTIPS.advancedView}
+          checked={advanced}
+          onChange={onAdvancedChange}
+        />
+
+        {advanced && (
+          <>
+            {selections.profile !== "tmy" && (
+              <Switch
+                label="Compare with TMY"
+                hint={CONTROL_TOOLTIPS.compareTmy}
+                checked={selections.compareTmy}
+                onChange={(compareTmy) => set({ compareTmy })}
+                subtle
+              />
+            )}
+            <FormField label="Model" hint={CONTROL_TOOLTIPS.model} hintVariant="tooltip">
+              <Select
+                value={selections.model}
+                onChange={(model) => set({ model: model as ModelId })}
+                options={MODEL_OPTIONS}
+                disabled={disabled}
+              />
+            </FormField>
+            {showHotPercentile && (
+              <FormField
+                label="Hot percentile"
+                hint={CONTROL_TOOLTIPS.hotPercentile}
+                hintVariant="tooltip"
+              >
+                <Select
+                  value={selections.hotPercentile}
+                  onChange={(p) => set({ hotPercentile: p as HotPercentile })}
+                  options={HOT_PERCENTILE_OPTIONS}
+                  disabled={disabled}
+                />
+              </FormField>
+            )}
+            {showColdPercentile && (
+              <FormField
+                label="Cold percentile"
+                hint={CONTROL_TOOLTIPS.coldPercentile}
+                hintVariant="tooltip"
+              >
+                <Select
+                  value={selections.coldPercentile}
+                  onChange={(p) => set({ coldPercentile: p as ColdPercentile })}
+                  options={COLD_PERCENTILE_OPTIONS}
+                  disabled={disabled}
+                />
+              </FormField>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
