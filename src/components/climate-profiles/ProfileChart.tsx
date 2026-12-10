@@ -42,6 +42,8 @@ export interface ChartSeries {
   color: string;
   /** 8760 hourly values, indexed by hour of year. Drawn in array order, so the last is on top. */
   values: number[];
+  /** Line width in pixels. Defaults to LINE_WIDTH. */
+  width?: number;
 }
 
 export interface ProfileChartProps {
@@ -178,7 +180,7 @@ export default function ProfileChart({
                   y={(v) => yScale(v)}
                   defined={(v) => Number.isFinite(v)}
                   stroke={s.color}
-                  strokeWidth={LINE_WIDTH}
+                  strokeWidth={s.width ?? LINE_WIDTH}
                   className={styles.line}
                 />
               ))}

@@ -116,11 +116,21 @@ function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
   return compareTmy && profile !== "tmy" ? ["tmy", profile] : [profile];
 }
 
+// When comparing, follow the white paper's figures: a thicker TMY underneath and a thinner XMY on
+// top, so the TMY shows as a dark band wherever the XMY doesn't cover it.
+const COMPARED_TMY_WIDTH = 1;
+const COMPARED_XMY_WIDTH = 0.5;
+
 function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelections): ChartSeries[] {
   if (!set) return [];
-  return viewerProfileIds(selections)
+  const ids = viewerProfileIds(selections);
+  const comparing = ids.length > 1;
+  return ids
     .map((id) => toSeries(set, id, selections))
-    .filter((s): s is ChartSeries => s != null);
+    .filter((s): s is ChartSeries => s != null)
+    .map((s) =>
+      comparing ? { ...s, width: s.id === "tmy" ? COMPARED_TMY_WIDTH : COMPARED_XMY_WIDTH } : s
+    );
 }
 
 export default function ClimateProfiles() {
