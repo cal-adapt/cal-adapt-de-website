@@ -25,7 +25,7 @@ type StatLabels = {
 
 const DEFAULT_STAT_LABELS: StatLabels = {
   min: "Min*",
-  mean: "Mean*",
+  mean: "Average*",
   max: "Max*",
 };
 
