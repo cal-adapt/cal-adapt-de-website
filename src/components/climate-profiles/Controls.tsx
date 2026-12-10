@@ -61,7 +61,11 @@ export default function Controls({
       <FormField label="Climate profile" hint={CONTROL_TOOLTIPS.profile} hintVariant="tooltip">
         <Select
           value={selections.profile}
-          onChange={(profile) => set({ profile: profile as ProfileId })}
+          onChange={(value) => {
+            const profile = value as ProfileId;
+            // TMY has nothing to compare with, so drop the comparison (and `tmy=on` from the URL).
+            set({ profile, compareTmy: profile !== "tmy" && selections.compareTmy });
+          }}
           options={PROFILE_OPTIONS}
         />
       </FormField>

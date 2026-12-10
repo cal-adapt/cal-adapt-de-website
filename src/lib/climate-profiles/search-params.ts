@@ -35,10 +35,13 @@ export function selectionsFromSearchParams(
     options: readonly { value: T }[]
   ) => readEnumParam(params, PARAM_KEYS[key], values(options), DEFAULT_SELECTIONS[key] as T);
 
+  const profile = read("profile", PROFILE_OPTIONS);
+
   return {
     station: rawStation && isStationId(rawStation) ? rawStation : DEFAULT_SELECTIONS.station,
-    profile: read("profile", PROFILE_OPTIONS),
-    compareTmy: params.get(PARAM_KEYS.compareTmy) === "on",
+    profile,
+    // Only an XMY can be compared with the TMY.
+    compareTmy: profile !== "tmy" && params.get(PARAM_KEYS.compareTmy) === "on",
     hotPercentile: read("hotPercentile", HOT_PERCENTILE_OPTIONS),
     coldPercentile: read("coldPercentile", COLD_PERCENTILE_OPTIONS),
     period: read("period", PERIOD_OPTIONS),

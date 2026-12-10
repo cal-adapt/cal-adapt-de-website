@@ -38,7 +38,7 @@ import {
 } from "@/lib/climate-profiles/search-params";
 import { fetchStationOptions, stationLabelFor } from "@/lib/climate-profiles/stations";
 import { exportSvgAsPng } from "@/utils/export-chart";
-import { downloadUrlAsFile } from "@/utils/file";
+import { downloadUrlAsFile, downloadUrlsAsZip } from "@/utils/file";
 
 import PersistenceXmyCopy from "./copy/persistence-xmy.mdx";
 import ShockXmyCopy from "./copy/shock-xmy.mdx";
@@ -186,17 +186,22 @@ export default function ClimateProfiles() {
     });
   }, [selections, stationLabel]);
 
-  // "Data" downloads the source CSV of each profile on the chart.
+  // "Data" downloads the source CSV of each profile on the chart, zipped when comparing.
   const handleDownloadData = useCallback(() => {
     const urls = result.data?.sourceUrls;
     if (!urls) return;
-    for (const id of viewerProfileIds(selections)) {
-      const url = urls[id];
-      downloadUrlAsFile(url, url.split("/").pop() ?? `${id}.csv`).catch((error) => {
-        console.error("[climate-profiles] data download failed:", error);
-      });
-    }
-  }, [result.data, selections]);
+    const ids = viewerProfileIds(selections);
+    const download =
+      ids.length > 1
+        ? downloadUrlsAsZip(
+            ids.map((id) => urls[id]),
+            formatChartExportFilename(selections, ids, stationLabel, new Date(), "zip")
+          )
+        : downloadUrlAsFile(urls[ids[0]], urls[ids[0]].split("/").pop() ?? `${ids[0]}.csv`);
+    download.catch((error) => {
+      console.error("[climate-profiles] data download failed:", error);
+    });
+  }, [result.data, selections, stationLabel]);
 
   return (
     <PageLayout

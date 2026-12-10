@@ -142,6 +142,10 @@ describe("search params", () => {
     expect(selectionsFromSearchParams(new URLSearchParams("profile=nope")).profile).toBe("tmy");
   });
 
+  it("ignores the TMY comparison when TMY itself is shown", () => {
+    expect(selectionsFromSearchParams(new URLSearchParams("tmy=on")).compareTmy).toBe(false);
+  });
+
   it("stores the TMY comparison", () => {
     const compare = { ...DEFAULT_SELECTIONS, profile: "hot-shock" as const, compareTmy: true };
     const params = selectionsToSearchParams(compare);

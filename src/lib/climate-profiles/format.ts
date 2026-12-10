@@ -48,16 +48,18 @@ export function formatChartSubtitle(selections: ClimateProfilesSelections): stri
 }
 
 /**
- * File name for the chart PNG:
- * `<variable>_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.png`
+ * File name for a download (the chart PNG, or a zip of the profile CSVs):
+ * `<variable>_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.<extension>`
  * (e.g. `temperature_tmy-vs-hot-shock_sacramento-executive-airport-ksac_2026-12-09.png`).
  */
 export function formatChartExportFilename(
   selections: ClimateProfilesSelections,
   profiles: readonly ProfileId[],
   stationLabel: string,
-  date: Date = new Date()
+  date: Date = new Date(),
+  extension = "png"
 ): string {
   const station = toKebabCase(stationLabel) || "unknown";
-  return `${selections.variable}_${profiles.join("-vs-")}_${station}_${formatLocalIsoDate(date)}.png`;
+  const profilePart = profiles.join("-vs-");
+  return `${selections.variable}_${profilePart}_${station}_${formatLocalIsoDate(date)}.${extension}`;
 }
