@@ -15,7 +15,7 @@ export type MetricVariant = {
 };
 
 // Labels shown next to the min/mean/max values in the map click popup.
-// Defaults to "Min*"/"Mean*"/"Max*" (true min/mean/max across models) when omitted.
+// Defaults to "Min*"/"Average*"/"Max*" (true min/mean/max across models) when omitted.
 // Metrics whose min_path/max_path point at ensemble quantiles rather than the
 // literal min/max across models (e.g. q25/q75) must set this so the popup
 // doesn't misrepresent the quantile range as a min/max.
@@ -61,7 +61,8 @@ export const metrics: Metric[] = [
       mean: `${EXTREME_HEAT_BASE}/eh_days/mm4mean/ssp370/gwl/t2max_ge95F/d03`,
       min_path: `${EXTREME_HEAT_BASE}/eh_days/mm4min/ssp370/gwl/t2max_ge95F/d03`,
       max_path: `${EXTREME_HEAT_BASE}/eh_days/mm4max/ssp370/gwl/t2max_ge95F/d03`,
-      description: "Mean number of days per year with maximum temperature above 95°F (# of days)",
+      description:
+        "Average number of days per year with maximum temperature above 95°F (# of days)",
       short_desc: "How many days during the year are expected to reach 95°F or hotter (# of days)",
       variable: "t2max_ge95F",
       rescale: "0,120",
@@ -73,7 +74,7 @@ export const metrics: Metric[] = [
       min_path: `${EXTREME_HEAT_BASE}/eh_days/mm4min/ssp370/gwl_delta/t2max_ge95F/d03`,
       max_path: `${EXTREME_HEAT_BASE}/eh_days/mm4max/ssp370/gwl_delta/t2max_ge95F/d03`,
       description:
-        "Mean change in number of extreme heat days relative to a 0.8°C world (# of days)",
+        "Average change in number of extreme heat days relative to a 0.8°C world (# of days)",
       short_desc:
         "Change in how many days during the year are expected to reach 95°F or hotter (# of days)",
       variable: "t2max_ge95F",
@@ -93,7 +94,7 @@ export const metrics: Metric[] = [
       min_path: `${EXTREME_HEAT_BASE}/warm_nights/mm4min/ssp370/gwl/t2min_ge70F/d03`,
       max_path: `${EXTREME_HEAT_BASE}/warm_nights/mm4max/ssp370/gwl/t2min_ge70F/d03`,
       description:
-        "Mean number of nights per year with minimum temperature above 70°F (# of nights)",
+        "Average number of nights per year with minimum temperature above 70°F (# of nights)",
       short_desc:
         "How many nights during the year are expected to stay at 70°F or warmer (# of nights)",
       variable: "t2min_ge70F",
@@ -105,7 +106,8 @@ export const metrics: Metric[] = [
       mean: `${EXTREME_HEAT_BASE}/warm_nights/mm4mean/ssp370/gwl_delta/t2min_ge70F/d03`,
       min_path: `${EXTREME_HEAT_BASE}/warm_nights/mm4min/ssp370/gwl_delta/t2min_ge70F/d03`,
       max_path: `${EXTREME_HEAT_BASE}/warm_nights/mm4max/ssp370/gwl_delta/t2min_ge70F/d03`,
-      description: "Mean change in number of warm nights relative to a 0.8°C world (# of nights)",
+      description:
+        "Average change in number of warm nights relative to a 0.8°C world (# of nights)",
       short_desc:
         "Change in how many nights during the year are expected to stay at 70°F or warmer (# of nights)",
       variable: "t2min_ge70F",
@@ -153,7 +155,7 @@ export const metrics: Metric[] = [
       min_path: "s3://cadcat/wrf/climate-metrics-map/mm4min/ssp370/gwl/ffwige50/d03",
       max_path: "s3://cadcat/wrf/climate-metrics-map/mm4max/ssp370/gwl/ffwige50/d03",
       description:
-        "Absolute mean annual number of days with Fosberg Fire Weather Index (FFWI) value of 50 or higher (# of days)",
+        "Absolute average annual number of days with Fosberg Fire Weather Index (FFWI) value of 50 or higher (# of days)",
       short_desc: "How often the weather is conducive for fires in this area (# of days)",
       variable: "ffwige50",
       rescale: "0,365",
@@ -164,7 +166,7 @@ export const metrics: Metric[] = [
       min_path: "s3://cadcat/wrf/climate-metrics-map/mm4min/ssp370/gwl/ffwige50d/d03",
       max_path: "s3://cadcat/wrf/climate-metrics-map/mm4max/ssp370/gwl/ffwige50d/d03",
       description:
-        "Change in mean annual number of days with Fosberg Fire Weather Index (FFWI) value of 50 or higher (# of days)",
+        "Change in average annual number of days with Fosberg Fire Weather Index (FFWI) value of 50 or higher (# of days)",
       short_desc: "Change in how often the weather is conducive for fires in this area (# of days)",
       variable: "ffwige50d",
       rescale: "-2,2",
