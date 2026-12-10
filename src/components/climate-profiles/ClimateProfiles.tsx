@@ -11,6 +11,7 @@ import CitationLinks from "@/components/common/content/CitationLinks";
 import InterpretSection from "@/components/common/content/InterpretSection";
 import Badge from "@/components/common/ui/Badge";
 import DownloadMenu from "@/components/common/ui/DownloadMenu";
+import Link from "@/components/common/ui/Link";
 import PageLayout from "@/components/dashboard/PageLayout";
 import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { navLinks } from "@/config/navigation";
@@ -104,6 +105,7 @@ const COPY_MDX_COMPONENTS: MDXComponents = {
   InterpretSection,
   Callout,
   GlossaryTerm,
+  Link,
   ViewerInterpret,
   ModelsNote,
 };
