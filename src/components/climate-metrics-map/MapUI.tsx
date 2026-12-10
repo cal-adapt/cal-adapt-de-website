@@ -4,12 +4,8 @@
 
 "use client";
 
-import { type ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-
-import LocalFireDepartmentOutlinedIcon from "@mui/icons-material/LocalFireDepartmentOutlined";
-import ThermostatOutlinedIcon from "@mui/icons-material/ThermostatOutlined";
-import WaterDropOutlinedIcon from "@mui/icons-material/WaterDropOutlined";
 
 import { FormField, Select } from "@/components/common/form";
 import LabelValue from "@/components/common/ui/LabelValue";
@@ -36,15 +32,6 @@ const VALUE_TYPE_OPTIONS = [
 ];
 
 const VALUE_TYPE_HINT = "Show projected values or the change from the historical period.";
-
-/** Icon shown next to each metric in the dropdown, keyed by metric slug. The heat
- *  metrics share the thermometer used for the Extreme Heat tool in the side nav. */
-const METRIC_ICONS: Record<string, ReactNode> = {
-  "extreme-heat": <ThermostatOutlinedIcon />,
-  "warm-nights": <ThermostatOutlinedIcon />,
-  "extreme-precipitation": <WaterDropOutlinedIcon />,
-  "fire-weather": <LocalFireDepartmentOutlinedIcon />,
-};
 
 type MapUIProps = {
   metricSelected: number;
@@ -123,7 +110,6 @@ export default function MapUI({
     value: String(index),
     label: metric.title,
     description: metric.summary,
-    icon: METRIC_ICONS[metric.slug],
   }));
 
   return (
