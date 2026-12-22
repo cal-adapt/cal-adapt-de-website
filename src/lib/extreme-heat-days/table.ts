@@ -1,21 +1,16 @@
-// The table view: one entry per global warming level, each with a cell per
-// measure, where the measures depend on the variable. Per-level series (bar
-// chart) show the median, with its 10th to 90th percentile range below it, and
-// the median's change from the first (historical) level. Extreme Heat Season
-// (heatmap) shows the average days above the threshold in each month, with the
-// yearly total. Units live in the measure labels, so cells are plain numbers,
-// and numbers are whole. The page shows the levels as columns; the CSV keeps
-// one row per level.
+// The table view for per-warming-level series (the bar chart variables): one
+// entry per level, with the median, its 10th to 90th percentile range below it,
+// and the median's change from the first (historical) level. Units live in the
+// measure labels, so cells are plain numbers, and numbers are whole. The page
+// shows the levels as columns; the CSV keeps one row per level.
 
 import { csvFormatRows } from "d3";
 
-import type { HeatChartData } from "./chart-data";
-import { formatGlobalWarmingLevelName, MONTHS } from "./format";
+import { formatGlobalWarmingLevelName } from "./format";
 import { getHeatMetric } from "./options";
-import type { ExtremeHeatSeason } from "./season";
 import type { ExtremeHeatSeries } from "./series";
 
-/** What a table row shows, e.g. the median or the season start. */
+/** What a table row shows, e.g. the median. */
 export interface HeatTableMeasure {
   label: string;
   /** Secondary line under the label, describing each cell's `detail`. */
@@ -26,8 +21,6 @@ export interface HeatTableCell {
   value: string;
   /** Secondary line under the value, e.g. the median's percentile range. */
   detail?: string;
-  /** 0-1, how strongly to shade the cell, relative to the table's largest value. */
-  shade?: number;
 }
 
 export interface HeatTableRow {
@@ -74,10 +67,8 @@ function seriesLabelsFor(climateVariable: string): SeriesLabels {
   return { unit: metric.valueUnit, rangeAcross: metric.rangeAcross };
 }
 
-export function buildHeatTable(data: HeatChartData, climateVariable: string): HeatTable {
-  return data.kind === "bar"
-    ? buildSeriesTable(data.series, seriesLabelsFor(climateVariable))
-    : buildSeasonTable(data.season);
+export function buildHeatTable(series: ExtremeHeatSeries, climateVariable: string): HeatTable {
+  return buildSeriesTable(series, seriesLabelsFor(climateVariable));
 }
 
 export function buildSeriesTable(
@@ -115,62 +106,6 @@ export function buildSeriesTable(
   };
 }
 
-/** Average days above the threshold in each month, or null when the level has
- *  no data. A day above the threshold in 30% of years adds 0.3 days. */
-function daysPerMonth(frequencyPercent: readonly number[]): number[] | null {
-  if (!frequencyPercent.some(Number.isFinite)) return null;
-  let day = 0;
-  return MONTHS.map((month) => {
-    let total = 0;
-    for (let i = 0; i < month.days; i++, day++) {
-      const value = frequencyPercent[day];
-      if (Number.isFinite(value)) total += value / 100;
-    }
-    return total;
-  });
-}
-
-/** Extreme Heat Season as the average days above the threshold in each month,
- *  all twelve, so every table has the same rows. Month cells are shaded by
- *  their share of the table's largest month, like a small heat map. The total adds up the rounded
- *  months, so each column adds up as shown. */
-export function buildSeasonTable(season: ExtremeHeatSeason): HeatTable {
-  const roundedMonths = season.globalWarmingLevels.map((_, i) =>
-    daysPerMonth(season.frequencyPercent[i] ?? [])?.map(roundWhole)
-  );
-  const totals = roundedMonths.map((months) => months?.reduce((sum, days) => sum + days, 0));
-  const baseline = totals[0];
-  const maxMonth = Math.max(0, ...roundedMonths.flatMap((months) => months ?? []));
-  return {
-    measures: [
-      ...MONTHS.map((month) => ({ label: month.name })),
-      { label: "Total (# of days per year)" },
-      { label: "Change from historical (# of days per year)" },
-    ],
-    rows: season.globalWarmingLevels.map((globalWarmingLevel, i) => {
-      const months = roundedMonths[i];
-      const total = totals[i];
-      return {
-        globalWarmingLevel,
-        cells: [
-          ...MONTHS.map((_, m) =>
-            months
-              ? { value: String(months[m]), shade: maxMonth > 0 ? months[m] / maxMonth : 0 }
-              : { value: NO_VALUE }
-          ),
-          { value: total === undefined ? NO_VALUE : String(total) },
-          {
-            value:
-              i === 0 || total === undefined || baseline === undefined
-                ? NO_VALUE
-                : formatSigned(total - baseline),
-          },
-        ],
-      };
-    }),
-  };
-}
-
 /** A spreadsheet-friendly number: one decimal, empty when missing. */
 function csvNumber(value: number): string {
   return Number.isFinite(value) ? value.toFixed(1) : "";
@@ -184,10 +119,8 @@ function csvLevelCells(level: number): string[] {
 }
 
 /** The table as a CSV, as shown on screen. */
-export function formatHeatTableCsv(data: HeatChartData, climateVariable: string): string {
-  return data.kind === "bar"
-    ? formatSeriesTableCsv(data.series, seriesLabelsFor(climateVariable))
-    : formatSeasonTableCsv(data.season);
+export function formatHeatTableCsv(series: ExtremeHeatSeries, climateVariable: string): string {
+  return formatSeriesTableCsv(series, seriesLabelsFor(climateVariable));
 }
 
 /** Series CSV: the range is split into its 10th and 90th percentile columns
@@ -211,30 +144,5 @@ export function formatSeriesTableCsv(
     csvNumber(series.p10[i]),
     csvNumber(series.p90[i]),
   ]);
-  return csvFormatRows([header, ...rows]);
-}
-
-/** Season CSV: average days above the threshold in every month, one decimal,
- *  with the yearly total and its change from historical. */
-export function formatSeasonTableCsv(season: ExtremeHeatSeason): string {
-  const header = [
-    ...CSV_LEVEL_HEADER,
-    ...MONTHS.map((month) => `${month.name} (days)`),
-    "Total (days per year)",
-    "Change from historical (days per year)",
-  ];
-  const totals = season.globalWarmingLevels.map((_, i) => {
-    const months = daysPerMonth(season.frequencyPercent[i] ?? []);
-    return months ? months.reduce((sum, days) => sum + days, 0) : NaN;
-  });
-  const rows = season.globalWarmingLevels.map((level, i) => {
-    const months = daysPerMonth(season.frequencyPercent[i] ?? []);
-    return [
-      ...csvLevelCells(level),
-      ...MONTHS.map((_, m) => (months ? csvNumber(months[m]) : "")),
-      csvNumber(totals[i]),
-      i === 0 ? "" : csvNumber(totals[i] - totals[0]),
-    ];
-  });
   return csvFormatRows([header, ...rows]);
 }

@@ -27,7 +27,7 @@ import {
   formatChartExportFilename,
   formatDataExportFilename,
 } from "@/lib/extreme-heat-days/format";
-import type { ExtremeHeatDaysSelections } from "@/lib/extreme-heat-days/options";
+import { type ExtremeHeatDaysSelections, hasTableView } from "@/lib/extreme-heat-days/options";
 import {
   selectionsFromSearchParams,
   selectionsToSearchParams,
@@ -66,6 +66,12 @@ const TABLE_TAB: TabItem<ViewMode> = {
 };
 
 const VIEW_TABS: readonly TabItem<ViewMode>[] = [CHART_TAB, TABLE_TAB];
+
+/** Tabs for a variable that can't be shown as a table. */
+const CHART_ONLY_TABS: readonly TabItem<ViewMode>[] = [
+  CHART_TAB,
+  { ...TABLE_TAB, disabled: true, hint: "Not available" },
+];
 
 /** Per-variable "About" and "How to interpret" copy, authored in MDX so
  *  `[@key]` citations resolve against `public/references.bib` at build time. */
@@ -119,7 +125,9 @@ export default function ExtremeHeatDays() {
     [pathname, router]
   );
 
-  const [view, setView] = useState<ViewMode>("chart");
+  const [selectedView, setSelectedView] = useState<ViewMode>("chart");
+  const canShowTable = hasTableView(selections.climateVariable);
+  const view = canShowTable ? selectedView : "chart";
 
   const seriesResult = useStacSeries(searchFiltersKey(selections), (signal) =>
     fetchHeatChartData(selections, { signal })
@@ -152,8 +160,8 @@ export default function ExtremeHeatDays() {
     if (!chartData) return;
     const filename = formatDataExportFilename(selections);
     // The table view downloads the table as shown; the chart view, its source CSV.
-    if (view === "table") {
-      const csv = formatHeatTableCsv(chartData, selections.climateVariable);
+    if (view === "table" && chartData.kind === "bar") {
+      const csv = formatHeatTableCsv(chartData.series, selections.climateVariable);
       downloadFile(URL.createObjectURL(new Blob([csv], { type: "text/csv" })), filename);
       return;
     }
@@ -187,7 +195,12 @@ export default function ExtremeHeatDays() {
       <div className={styles.workspace}>
         <div className={styles.viewArea}>
           <div className={styles.tabsRow}>
-            <Tabs value={view} onChange={setView} tabs={VIEW_TABS} label="View" />
+            <Tabs
+              value={view}
+              onChange={setSelectedView}
+              tabs={canShowTable ? VIEW_TABS : CHART_ONLY_TABS}
+              label="View"
+            />
             <div className={styles.tabsRowActions}>
               <DownloadMenu
                 items={[
@@ -222,6 +235,7 @@ export default function ExtremeHeatDays() {
             selections={selections}
             onChange={handleSelectionsChange}
             disabled={isLoading}
+            isTableView={view === "table"}
           />
         </aside>
       </div>

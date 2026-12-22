@@ -8,7 +8,6 @@ import {
   formatGlobalWarmingLevel,
   formatGlobalWarmingLevelName,
   formatOrdinal,
-  formatSeasonTableSubtitle,
   formatThresholdLabel,
   formatViewSubtitle,
   formatViewTitle,
@@ -197,20 +196,6 @@ describe("formatViewTitle for heat wave frequency", () => {
         location: "Imperial",
       })
     ).toBe("Heat Wave Frequency by Global Warming Level: Imperial County");
-  });
-});
-
-describe("formatSeasonTableSubtitle", () => {
-  const EHS = { ...SELECTIONS, climateVariable: "extreme-heat-season", threshold: "90F" };
-
-  it("names the threshold", () => {
-    expect(formatSeasonTableSubtitle(EHS)).toBe("Average number of days above 90°F in each month");
-  });
-
-  it("names a percentile threshold", () => {
-    expect(formatSeasonTableSubtitle({ ...EHS, threshold: "98pctl" })).toBe(
-      "Average number of days above the 98th percentile in each month"
-    );
   });
 });
 

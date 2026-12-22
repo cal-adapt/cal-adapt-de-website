@@ -259,6 +259,12 @@ export function getHeatMetric(climateVariable: string): HeatMetricConfig {
   return HEAT_METRICS[climateVariable] ?? DEFAULT_METRIC;
 }
 
+/** Whether a variable can be shown as a table. The heatmap's 365 days per
+ *  warming level don't fit in one, so Extreme Heat Season is chart only. */
+export function hasTableView(climateVariable: string): boolean {
+  return getHeatMetric(climateVariable).chartKind === "bar";
+}
+
 export type ThresholdKind = "absolute" | "relative";
 
 export const THRESHOLD_KIND_OPTIONS: readonly SelectOption[] = [
