@@ -115,20 +115,20 @@ describe("extreme heat season chart text", () => {
     expect(description).toContain("Heatmap for Imperial County.");
     expect(description).toContain("global warming level (0.8°C, 3.0°C)");
     expect(description).toContain(
-      "At 0.8°C, the threshold is exceeded in at least half of years on 92 days of the year, between Jun 1 and Aug 31."
+      "At 0.8°C, the threshold is exceeded in at least 50% of years on 92 days of the year, between Jun 1 and Aug 31."
     );
     expect(description).toContain(
-      "At 3.0°C, the threshold is exceeded in at least half of years on 153 days of the year, between May 1 and Sep 30."
+      "At 3.0°C, the threshold is exceeded in at least 50% of years on 153 days of the year, between May 1 and Sep 30."
     );
   });
 
-  it("says so when no day reaches half of years", () => {
+  it("says so when no day reaches 50% of years", () => {
     const description = formatSeasonDescription(
       SELECTIONS,
       makeSeason({ frequencyPercent: [yearWith(1, 365, 0), yearWith(1, 365, 10)] })
     );
     expect(description).toContain(
-      "At 0.8°C, no day of the year exceeds the threshold in at least half of years."
+      "At 0.8°C, no day of the year exceeds the threshold in at least 50% of years."
     );
   });
 });

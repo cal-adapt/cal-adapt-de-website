@@ -7,6 +7,7 @@ import {
   formatDaysPerYear,
   formatGlobalWarmingLevel,
   formatGlobalWarmingLevelName,
+  formatOrdinal,
   formatThresholdLabel,
   formatViewSubtitle,
   formatViewTitle,
@@ -195,5 +196,28 @@ describe("formatViewTitle for heat wave frequency", () => {
         location: "Imperial",
       })
     ).toBe("Heat Wave Frequency by Global Warming Level: Imperial County");
+  });
+});
+
+describe("formatOrdinal", () => {
+  it("uses st, nd and rd where English does", () => {
+    expect([90, 91, 92, 93, 94, 99].map(formatOrdinal)).toEqual([
+      "90th",
+      "91st",
+      "92nd",
+      "93rd",
+      "94th",
+      "99th",
+    ]);
+  });
+
+  it("uses th for the teens", () => {
+    expect([11, 12, 13, 111, 112].map(formatOrdinal)).toEqual([
+      "11th",
+      "12th",
+      "13th",
+      "111th",
+      "112th",
+    ]);
   });
 });

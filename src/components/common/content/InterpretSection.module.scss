@@ -12,6 +12,14 @@
     color: color(black);
     @include type-item(body);
   }
+
+  // Subheadings within a section, e.g. "Chart" and "Table".
+  > h3 {
+    margin: spacer(2) 0 0;
+    color: color(black);
+    @include type-item(body);
+    font-weight: font-weight(bold);
+  }
 }
 
 .title {

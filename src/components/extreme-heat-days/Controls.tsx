@@ -9,6 +9,7 @@ import {
   DURATION_OPTIONS,
   type ExtremeHeatDaysSelections,
   getHeatMetric,
+  hasTableView,
   isAllowedThreshold,
   locationOptionsFor,
   SPATIAL_AGGREGATION_OPTIONS,
@@ -26,10 +27,22 @@ export interface ControlsProps {
   onChange: (next: ExtremeHeatDaysSelections) => void;
   /** When true, all controls are disabled (e.g. while data is loading). */
   disabled?: boolean;
+  /** When true, variables without a table view can't be picked. */
+  isTableView?: boolean;
 }
 
-export default function Controls({ selections, onChange, disabled = false }: ControlsProps) {
+export default function Controls({
+  selections,
+  onChange,
+  disabled = false,
+  isTableView = false,
+}: ControlsProps) {
   const thresholdKind = thresholdKindFor(selections.threshold);
+  const climateVariableOptions = CLIMATE_VARIABLE_SELECT_OPTIONS.map((option) =>
+    isTableView && !hasTableView(option.value)
+      ? { ...option, disabled: true, hint: "Not available" }
+      : option
+  );
 
   return (
     <div className={styles.root}>
@@ -49,7 +62,7 @@ export default function Controls({ selections, onChange, disabled = false }: Con
                 : defaultThresholdFor(climateVariable),
             })
           }
-          options={CLIMATE_VARIABLE_SELECT_OPTIONS}
+          options={climateVariableOptions}
           disabled={disabled}
         />
       </FormField>

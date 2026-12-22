@@ -81,20 +81,23 @@ export async function fetchExtremeHeatSeason(
   };
 }
 
-/** The part of the year in which a day exceeds the threshold in at least half
- *  of years. */
+/** The part of the year in which a day exceeds the threshold in at least
+ *  `FREQUENT_PERCENT` of years. */
 export interface FrequentSeason {
-  /** Number of days at or above 50%. */
+  /** Number of days at or above the cutoff. */
   dayCount: number;
   /** First and last such day of year (1-365). Days between them may fall
-   *  below 50%. */
+   *  below the cutoff. */
   firstDay: number;
   lastDay: number;
 }
 
-const FREQUENT_PERCENT = 50;
+/** Season cutoff: a day is in the season when it exceeds the threshold in at
+ *  least this percentage of years. 50% matches the Extreme Heat climate story,
+ *  which describes the season as when heat is "likely". */
+export const FREQUENT_PERCENT = 50;
 
-/** Summarize one warming level's days, or null when no day reaches 50%. */
+/** Summarize one warming level's days, or null when no day reaches the cutoff. */
 export function summarizeFrequentSeason(days: readonly number[]): FrequentSeason | null {
   let dayCount = 0;
   let firstDay = 0;

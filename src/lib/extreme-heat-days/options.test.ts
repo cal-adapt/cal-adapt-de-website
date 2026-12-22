@@ -8,6 +8,7 @@ import {
   EH_METRICS_STAC_COLLECTION_ID,
   EHS_METRICS_STAC_COLLECTION_ID,
   getHeatMetric,
+  hasTableView,
   HEAT_METRICS,
   HWL_METRICS_STAC_COLLECTION_ID,
   isAllowedThreshold,
@@ -203,5 +204,12 @@ describe("extreme heat season", () => {
     expect(metric.chartKind).toBe("heatmap");
     expect(metric.usesDuration).toBe(false);
     expect(metric.collectionId).toBe(EHS_METRICS_STAC_COLLECTION_ID);
+  });
+});
+
+describe("hasTableView", () => {
+  it("is true for every variable except extreme heat season", () => {
+    const chartOnly = Object.keys(HEAT_METRICS).filter((variable) => !hasTableView(variable));
+    expect(chartOnly).toEqual(["extreme-heat-season"]);
   });
 });

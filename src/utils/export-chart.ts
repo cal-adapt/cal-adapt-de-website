@@ -203,3 +203,30 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
     }, type);
   });
 }
+
+/**
+ * Rasterize an HTML element (e.g. a data table) to PNG and trigger a browser
+ * download. The library is loaded on first use so it stays out of page load.
+ * Only safe to call client-side.
+ */
+export async function exportElementAsPng(
+  element: HTMLElement,
+  filename: string,
+  // 3x: table text is small, and 2x looks soft when pasted into slides.
+  {
+    pixelRatio = 3,
+    background = "#ffffff",
+  }: Pick<ExportSvgAsPngOptions, "pixelRatio" | "background"> = {}
+): Promise<void> {
+  const { toBlob } = await import("html-to-image");
+  const blob = await toBlob(element, {
+    pixelRatio,
+    backgroundColor: background,
+    // The on-screen frame (border, rounded corners) isn't part of the figure.
+    style: { border: "none", borderRadius: "0" },
+  });
+  if (!blob) {
+    throw new Error("Failed to render element for PNG export");
+  }
+  downloadFile(URL.createObjectURL(blob), filename);
+}
