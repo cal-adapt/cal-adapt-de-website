@@ -40,6 +40,7 @@
 // Secondary line under a header or value, e.g. the median's percentile range.
 .detail {
   display: block;
+  white-space: pre; // break only at a "\n" in the text
   color: color(grey-4);
   font-size: 0.9em;
   font-weight: 400;

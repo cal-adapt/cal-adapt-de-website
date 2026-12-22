@@ -42,8 +42,8 @@ describe("buildSeriesTable", () => {
   it("gives each warming level its median, range and change, which adds up as rounded", () => {
     const table = buildSeriesTable(SERIES, { unit: "days", rangeAcross: "models" });
     expect(table.measures).toEqual([
-      { label: "Median (days)", detail: "Range across models" },
-      { label: "Change from historical (days)" },
+      { label: "Median (# of days)", detail: "Range across models\n[10th, 90th percentile]" },
+      { label: "Change from historical (# of days)" },
     ]);
     expect(table.rows).toEqual([
       {
@@ -110,8 +110,8 @@ describe("buildSeasonTable", () => {
       "Oct",
       "Nov",
       "Dec",
-      "Total (days per year)",
-      "Change from historical (days per year)",
+      "Total (# of days per year)",
+      "Change from historical (# of days per year)",
     ]);
     const zeros = (n: number) => Array(n).fill({ value: "0", shade: 0 });
     const days = (n: number) => ({ value: String(n), shade: n / 16 });

@@ -90,10 +90,10 @@ export function buildSeriesTable(
   return {
     measures: [
       {
-        label: `Median (${unit})`,
-        detail: `Range across ${rangeAcross}`,
+        label: `Median (# of ${unit})`,
+        detail: `Range across ${rangeAcross}\n[10th, 90th percentile]`,
       },
-      { label: `Change from historical (${unit})` },
+      { label: `Change from historical (# of ${unit})` },
     ],
     rows: series.globalWarmingLevels.map((globalWarmingLevel, i) => {
       const p10 = series.p10[i];
@@ -144,8 +144,8 @@ export function buildSeasonTable(season: ExtremeHeatSeason): HeatTable {
   return {
     measures: [
       ...MONTHS.map((month) => ({ label: month.name })),
-      { label: "Total (days per year)" },
-      { label: "Change from historical (days per year)" },
+      { label: "Total (# of days per year)" },
+      { label: "Change from historical (# of days per year)" },
     ],
     rows: season.globalWarmingLevels.map((globalWarmingLevel, i) => {
       const months = roundedMonths[i];
