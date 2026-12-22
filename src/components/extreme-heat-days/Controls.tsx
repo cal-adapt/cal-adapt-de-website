@@ -40,7 +40,7 @@ export default function Controls({
   const thresholdKind = thresholdKindFor(selections.threshold);
   const climateVariableOptions = CLIMATE_VARIABLE_SELECT_OPTIONS.map((option) =>
     isTableView && !hasTableView(option.value)
-      ? { ...option, disabled: true, hint: "Chart only" }
+      ? { ...option, disabled: true, hint: "Not available" }
       : option
   );
 
