@@ -25,12 +25,9 @@ export function formatHour(hour: number): string {
 
 export function formatValue(value: number, units: string): string {
   if (!Number.isFinite(value)) return "No data";
-  const digits = Math.abs(value) >= 1000 ? 0 : 1;
   const separator = units === "%" || units.startsWith("°") ? "" : " ";
-  const number = value.toLocaleString("en-US", {
-    maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
-  });
+  // `|| 0` turns -0 (from rounding e.g. -0.4) into 0.
+  const number = (Math.round(value) || 0).toLocaleString("en-US");
   return `${number}${separator}${units}`;
 }
 

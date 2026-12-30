@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatChartExportFilename } from "./format";
+import { formatChartExportFilename, formatValue } from "./format";
 import {
   type ClimateProfilesSelections,
   DEFAULT_SELECTIONS,
@@ -57,6 +57,13 @@ describe("parseHourlyCsv", () => {
     expect(values.temperature![hourOfYear(3, 1, 5)]).toBe(32);
     expect(values.relativeHumidity![hourOfYear(3, 1, 5)]).toBeNaN();
     expect(values.temperature![1]).toBeNaN();
+  });
+
+  it("converts surface pressure from Pa to hPa", () => {
+    const values = parseHourlyCsv(
+      ["metadata", "time,Surface pressure (Pa)", "2021-01-01 00:00,101325"].join("\n")
+    );
+    expect(values.pressure![0]).toBe(1013.25);
   });
 
   it("only returns variables the tool shows", () => {
@@ -159,6 +166,18 @@ describe("isStationId", () => {
     expect(isStationId("burbank-glendale-pasadena_airport_kbur")).toBe(true);
     expect(isStationId("x' OR '1'='1")).toBe(false);
     expect(isStationId("")).toBe(false);
+  });
+});
+
+describe("formatValue", () => {
+  it("rounds to whole numbers", () => {
+    expect(formatValue(998.46, "hPa")).toBe("998 hPa");
+    expect(formatValue(1009.24, "hPa")).toBe("1,009 hPa");
+    expect(formatValue(-0.4, "°F")).toBe("0°F");
+  });
+
+  it("labels missing values", () => {
+    expect(formatValue(NaN, "hPa")).toBe("No data");
   });
 });
 

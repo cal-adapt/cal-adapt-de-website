@@ -128,7 +128,7 @@ export interface VariableConfig {
   label: string;
   /** Shown under the option in the variable dropdown. Shortened from climakitae `variable_descriptions.csv`. */
   description: string;
-  /** Display units. Temperatures are shown in °F like the site's other tools. */
+  /** Display units. Temperatures are shown in °F like the site's other tools, and pressure in hPa. */
   units: string;
   /** Column header in the TMY/XMY CSVs. */
   column: string;
@@ -137,6 +137,7 @@ export interface VariableConfig {
 }
 
 const celsiusToFahrenheit = (c: number) => (c * 9) / 5 + 32;
+const pascalsToHectopascals = (pa: number) => pa / 100;
 
 // Wind direction is left out: a line chart of angles that wrap at 360° is misleading.
 export const VARIABLES: readonly VariableConfig[] = [
@@ -202,8 +203,9 @@ export const VARIABLES: readonly VariableConfig[] = [
     value: "pressure",
     label: "Surface pressure",
     description: "Air pressure at Earth's surface.",
-    units: "Pa",
+    units: "hPa",
     column: "Surface pressure (Pa)",
+    convert: pascalsToHectopascals,
   },
 ];
 
