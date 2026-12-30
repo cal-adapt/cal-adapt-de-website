@@ -38,6 +38,12 @@
 .viewArea {
   @include flex(column, flex-start, stretch, spacer(4));
   min-width: 0;
+
+  // Keeps the chart in view while scrolling to the lower controls.
+  @include breakpoint(large) {
+    position: sticky;
+    top: spacer(5);
+  }
 }
 
 .chartActions {
