@@ -28,7 +28,7 @@ const TITLE_TEXT_STYLE = {
   fontSize: "18px",
   fontWeight: 600,
 };
-const X_AXIS_HEIGHT = 32;
+const X_AXIS_HEIGHT = 44;
 const KEY_HEIGHT = 28;
 const MARGIN = {
   right: 24,
