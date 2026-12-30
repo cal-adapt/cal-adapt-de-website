@@ -290,13 +290,13 @@ export function percentileFor(
   return key ? selections[key] : undefined;
 }
 
-/** Colors follow the white paper's Figure 4. */
+/** The white paper's Figure 4 hues, adjusted to stand out from both the black TMY and white background. */
 const PROFILE_COLORS: Record<ProfileId, string> = {
   tmy: "#000000",
-  "hot-shock": "#d62728",
-  "cold-shock": "#1f4fd8",
-  "hot-persistence": "#f28e2b",
-  "cold-persistence": "#7b3fa0",
+  "hot-shock": "#ff3b30",
+  "cold-shock": "#1890f0",
+  "hot-persistence": "#d97a00",
+  "cold-persistence": "#c44dff",
 };
 
 export function profileColor(id: ProfileId): string {
