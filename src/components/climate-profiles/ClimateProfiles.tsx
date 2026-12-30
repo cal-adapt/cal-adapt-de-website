@@ -31,7 +31,12 @@ import {
   usesAdvancedSelections,
   withDefaultAdvanced,
 } from "@/lib/climate-profiles/options";
-import { fetchProfiles, type ProfileSet, searchFiltersKey } from "@/lib/climate-profiles/profiles";
+import {
+  dailyValues,
+  fetchProfiles,
+  type ProfileSet,
+  searchFiltersKey,
+} from "@/lib/climate-profiles/profiles";
 import {
   selectionsFromSearchParams,
   selectionsToSearchParams,
@@ -55,8 +60,10 @@ function toSeries(
   id: ProfileId,
   selections: ClimateProfilesSelections
 ): ChartSeries | null {
-  const values = set.profiles[id]?.[selections.variable];
-  if (!values) return null;
+  const hourly = set.profiles[id]?.[selections.variable];
+  if (!hourly) return null;
+  const { timeStep } = selections;
+  const values = timeStep === "hourly" ? hourly : dailyValues(hourly, timeStep);
   return { id, label: profileLabel(id, selections), color: profileColor(id), values };
 }
 
@@ -81,9 +88,9 @@ function ViewerInterpret({ children }: { children?: ReactNode }) {
   return (
     <InterpretSection title="How to interpret this figure">
       <p>
-        Each line shows one year of hourly values for the selected profile, model and warming level.
-        Profiles are stitched together from different years, so the x-axis shows the time of year,
-        not a specific year.
+        Each line shows one year of hourly or daily values for the selected profile, model and
+        warming level. Profiles are stitched together from different years, so the x-axis shows the
+        time of year, not a specific year.
       </p>
       {children}
     </InterpretSection>
@@ -120,15 +127,19 @@ function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
 
 // Thinner lines when comparing, so the TMY shows through the XMY drawn on top of it.
 const COMPARED_LINE_WIDTH = 0.5;
+// Daily values don't overlap as densely, so they can use a thicker line.
+const DAILY_LINE_WIDTH = 1.5;
 
 function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelections): ChartSeries[] {
   if (!set) return [];
   const ids = viewerProfileIds(selections);
   const comparing = ids.length > 1;
+  const daily = selections.timeStep !== "hourly";
+  const width = daily ? DAILY_LINE_WIDTH : comparing ? COMPARED_LINE_WIDTH : undefined;
   return ids
     .map((id) => toSeries(set, id, selections))
     .filter((s): s is ChartSeries => s != null)
-    .map((s) => (comparing ? { ...s, width: COMPARED_LINE_WIDTH } : s));
+    .map((s) => ({ ...s, width }));
 }
 
 export default function ClimateProfiles() {

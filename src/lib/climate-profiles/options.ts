@@ -89,6 +89,16 @@ export const COLD_PERCENTILE_OPTIONS = [
 export type HotPercentile = (typeof HOT_PERCENTILE_OPTIONS)[number]["value"];
 export type ColdPercentile = (typeof COLD_PERCENTILE_OPTIONS)[number]["value"];
 
+/** How the hourly values are drawn: as is, or one value per day. */
+export const TIME_STEP_OPTIONS = [
+  { value: "hourly", label: "Hourly" },
+  { value: "daily-max", label: "Daily maximum" },
+  { value: "daily-mean", label: "Daily mean" },
+  { value: "daily-min", label: "Daily minimum" },
+] as const satisfies readonly SelectOption[];
+
+export type TimeStep = (typeof TIME_STEP_OPTIONS)[number]["value"];
+
 /** STAC `time_period` values shared by the TMY and XMY collections. */
 export const PERIOD_OPTIONS = [
   { value: "present-day", label: "Present day (1.2°C)" },
@@ -242,6 +252,7 @@ export interface ClimateProfilesSelections {
   period: PeriodId;
   variable: VariableId;
   /** Advanced view. */
+  timeStep: TimeStep;
   model: ModelId;
   hotPercentile: HotPercentile;
   coldPercentile: ColdPercentile;
@@ -257,13 +268,20 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
   compareTmy: false,
   period: "mid-century",
   variable: "temperature",
+  timeStep: "hourly",
   model: "mpi-esm1-2-hr",
   hotPercentile: "90ptile",
   coldPercentile: "10ptile",
 };
 
 /** Selections that live under Advanced view. */
-const ADVANCED_KEYS = ["compareTmy", "model", "hotPercentile", "coldPercentile"] as const;
+const ADVANCED_KEYS = [
+  "compareTmy",
+  "timeStep",
+  "model",
+  "hotPercentile",
+  "coldPercentile",
+] as const;
 
 export function usesAdvancedSelections(selections: ClimateProfilesSelections): boolean {
   return ADVANCED_KEYS.some((key) => selections[key] !== DEFAULT_SELECTIONS[key]);
@@ -314,6 +332,10 @@ export function profileLabel(id: ProfileId, selections: ClimateProfilesSelection
 
 export function modelLabel(model: ModelId): string {
   return labelFor(MODEL_OPTIONS, model);
+}
+
+export function timeStepLabel(timeStep: TimeStep): string {
+  return labelFor(TIME_STEP_OPTIONS, timeStep);
 }
 
 export function periodLabel(period: PeriodId): string {

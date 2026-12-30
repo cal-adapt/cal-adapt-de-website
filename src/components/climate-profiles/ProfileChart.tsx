@@ -12,7 +12,7 @@ import { getStringWidth, Text, useText } from "@visx/text";
 
 import { extent } from "d3";
 
-import { formatHour, formatMonth, formatValue } from "@/lib/climate-profiles/format";
+import { formatDay, formatHour, formatMonth, formatValue } from "@/lib/climate-profiles/format";
 import { MONTH_LABELS } from "@/lib/climate-profiles/options";
 import { hourOfYear, HOURS_PER_YEAR } from "@/lib/climate-profiles/profiles";
 
@@ -46,7 +46,7 @@ export interface ChartSeries {
   id: string;
   label: string;
   color: string;
-  /** 8760 hourly values, indexed by hour of year. Drawn in array order, so the last is on top. */
+  /** One year of values: 8760 hourly or 365 daily. Drawn in array order, so the last is on top. */
   values: number[];
   /** Line width in pixels. Defaults to LINE_WIDTH. */
   width?: number;
@@ -69,7 +69,12 @@ export default function ProfileChart({
 }: ProfileChartProps) {
   const titleId = useId();
   const { parentRef, width, height } = useParentSize({ debounceTime: 0 });
-  const [hoverHour, setHoverHour] = useState<number | null>(null);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+
+  // The x-axis is in hours of the year, so daily values are 24 apart.
+  const pointCount = series[0]?.values.length ?? HOURS_PER_YEAR;
+  const hoursPerPoint = HOURS_PER_YEAR / pointCount;
+  const isDaily = hoursPerPoint === 24;
 
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const titleWidth = Math.max(0, width - 2 * TITLE_PADDING_X);
@@ -96,10 +101,11 @@ export default function ProfileChart({
 
   const handlePointerMove = (event: React.PointerEvent<SVGRectElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const hour = Math.round(xScale.invert(event.clientX - rect.left));
-    setHoverHour(Math.min(Math.max(hour, 0), HOURS_PER_YEAR - 1));
+    const index = Math.round(xScale.invert(event.clientX - rect.left) / hoursPerPoint);
+    setHoverIndex(Math.min(Math.max(index, 0), pointCount - 1));
   };
 
+  const hoverHour = hoverIndex != null ? hoverIndex * hoursPerPoint : null;
   const hoverX = hoverHour != null ? xScale(hoverHour) : 0;
   // Left edge of each key item (swatch, gap, label, gap), centered under the plot.
   const keyOffsets = useMemo(() => {
@@ -194,7 +200,7 @@ export default function ProfileChart({
                 <LinePath
                   key={s.id}
                   data={s.values}
-                  x={(_, h) => xScale(h)}
+                  x={(_, i) => xScale(i * hoursPerPoint)}
                   y={(v) => yScale(v)}
                   defined={(v) => Number.isFinite(v)}
                   stroke={s.color}
@@ -217,13 +223,13 @@ export default function ProfileChart({
                 height={plotHeight}
                 fill="transparent"
                 onPointerMove={handlePointerMove}
-                onPointerLeave={() => setHoverHour(null)}
+                onPointerLeave={() => setHoverIndex(null)}
               />
             </Group>
           </svg>
         )}
 
-        {hoverHour != null && (
+        {hoverIndex != null && hoverHour != null && (
           <div
             className={styles.tooltip}
             style={{
@@ -233,13 +239,15 @@ export default function ProfileChart({
                 hoverX > plotWidth / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
             }}
           >
-            <div className={styles.tooltipTitle}>{formatHour(hoverHour)}</div>
+            <div className={styles.tooltipTitle}>
+              {isDaily ? formatDay(hoverHour) : formatHour(hoverHour)}
+            </div>
             {series.map((s) => (
               <div key={s.id} className={styles.tooltipRow}>
                 <span className={styles.swatch} style={{ background: s.color }} aria-hidden />
                 <span className={styles.tooltipLabel}>{s.label}</span>
                 <span className={styles.tooltipValue}>
-                  {formatValue(s.values[hoverHour] ?? NaN, units)}
+                  {formatValue(s.values[hoverIndex] ?? NaN, units)}
                 </span>
               </div>
             ))}

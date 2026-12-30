@@ -12,7 +12,7 @@
 //  2. Each collection publishes separate CSV and EPW items; keep the CSVs.
 //  3. Fetch and parse the five CSVs in parallel.
 
-import { csvParse } from "d3";
+import { csvParse, max, mean, min } from "d3";
 
 import { calAdaptApi, type ItemSearchFilters, type StacItem } from "@/lib/cal-adapt-api";
 import { normalizeDownloadUrl } from "@/utils/url";
@@ -23,6 +23,7 @@ import {
   percentileFor,
   PROFILE_IDS,
   type ProfileId,
+  type TimeStep,
   type VariableId,
   VARIABLES,
 } from "./options";
@@ -82,6 +83,23 @@ export function parseHourlyCsv(text: string): HourlyProfile {
     }
   }
   return values;
+}
+
+type DailyTimeStep = Exclude<TimeStep, "hourly">;
+
+const DAILY_STATISTICS: Record<DailyTimeStep, (values: number[]) => number | undefined> = {
+  "daily-max": (values) => max(values),
+  "daily-mean": (values) => mean(values),
+  "daily-min": (values) => min(values),
+};
+
+/** One value per day (length 365) from hourly values. Missing hours are skipped. */
+export function dailyValues(hourly: number[], timeStep: DailyTimeStep): number[] {
+  const statistic = DAILY_STATISTICS[timeStep];
+  return Array.from(
+    { length: HOURS_PER_YEAR / 24 },
+    (_, day) => statistic(hourly.slice(day * 24, (day + 1) * 24)) ?? NaN
+  );
 }
 
 /** CQL2 clause matching one profile's items, e.g. `(collection='xmy-shock' AND shock_type='hot')`. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatChartExportFilename, formatValue } from "./format";
+import { formatChartExportFilename, formatChartSubtitle, formatDay, formatValue } from "./format";
 import {
   type ClimateProfilesSelections,
   DEFAULT_SELECTIONS,
@@ -10,6 +10,7 @@ import {
 } from "./options";
 import {
   buildSearchFilters,
+  dailyValues,
   hourOfYear,
   HOURS_PER_YEAR,
   monthOfHour,
@@ -68,6 +69,30 @@ describe("parseHourlyCsv", () => {
 
   it("only returns variables the tool shows", () => {
     expect(Object.keys(parseHourlyCsv(csv)).sort()).toEqual(["relativeHumidity", "temperature"]);
+  });
+});
+
+describe("dailyValues", () => {
+  const hourly = new Array<number>(HOURS_PER_YEAR).fill(0).map((_, hour) => hour % 24);
+
+  it("returns one maximum, mean or minimum per day", () => {
+    expect(dailyValues(hourly, "daily-max")).toEqual(new Array(365).fill(23));
+    expect(dailyValues(hourly, "daily-mean")).toEqual(new Array(365).fill(11.5));
+    expect(dailyValues(hourly, "daily-min")).toEqual(new Array(365).fill(0));
+  });
+
+  it("splits days at midnight", () => {
+    const values = [...hourly];
+    values[23] = 50;
+    values[24] = 60;
+    expect(dailyValues(values, "daily-max").slice(0, 3)).toEqual([50, 60, 23]);
+  });
+
+  it("skips missing hours and leaves a day with no data missing", () => {
+    const values = [...hourly];
+    values[23] = NaN;
+    values.fill(NaN, 24, 48);
+    expect(dailyValues(values, "daily-max").slice(0, 3)).toEqual([22, NaN, 23]);
   });
 });
 
@@ -158,6 +183,41 @@ describe("search params", () => {
     const params = selectionsToSearchParams(compare);
     expect(params.toString()).toBe("profile=hot-shock&tmy=on");
     expect(selectionsFromSearchParams(params)).toEqual(compare);
+  });
+});
+
+describe("time step", () => {
+  const daily = { ...DEFAULT_SELECTIONS, timeStep: "daily-max" as const };
+
+  it("round-trips through the URL as an advanced selection", () => {
+    const params = selectionsToSearchParams(daily);
+    expect(params.toString()).toBe("step=daily-max");
+    expect(selectionsFromSearchParams(params)).toEqual(daily);
+    expect(usesAdvancedSelections(daily)).toBe(true);
+    expect(withDefaultAdvanced(daily)).toEqual(DEFAULT_SELECTIONS);
+  });
+
+  it("doesn't refetch data", () => {
+    expect(searchFiltersKey(daily)).toBe(searchFiltersKey(DEFAULT_SELECTIONS));
+  });
+
+  it("names daily values in the subtitle, and hourly values not at all", () => {
+    expect(formatChartSubtitle(daily)).toBe("Daily maximum, MPI-ESM1-2-HR, Mid-century (2.0°C)");
+    expect(formatChartSubtitle(DEFAULT_SELECTIONS)).toBe("MPI-ESM1-2-HR, Mid-century (2.0°C)");
+  });
+
+  it("formats a day", () => {
+    expect(formatDay(hourOfYear(7, 16, 0))).toBe("Jul 16");
+  });
+
+  it("names the figure's time step, but not the data's, which is always hourly", () => {
+    const date = new Date(2026, 10, 25);
+    expect(formatChartExportFilename(daily, ["tmy"], "KSAC", date)).toBe(
+      "temperature-daily-max_tmy_ksac_2026-11-25.png"
+    );
+    expect(formatChartExportFilename(daily, ["tmy"], "KSAC", date, "zip")).toBe(
+      "temperature_tmy_ksac_2026-11-25.zip"
+    );
   });
 });
 

@@ -8,6 +8,7 @@ import {
   MODEL_OPTIONS,
   PERIOD_OPTIONS,
   PROFILE_OPTIONS,
+  TIME_STEP_OPTIONS,
   VARIABLE_OPTIONS,
   type VariableId,
 } from "./options";
@@ -20,6 +21,7 @@ const PARAM_KEYS = {
   hotPercentile: "hot",
   coldPercentile: "cold",
   period: "period",
+  timeStep: "step",
   model: "model",
   variable: "variable",
 } as const satisfies Record<keyof ClimateProfilesSelections, string>;
@@ -45,6 +47,7 @@ export function selectionsFromSearchParams(
     hotPercentile: read("hotPercentile", HOT_PERCENTILE_OPTIONS),
     coldPercentile: read("coldPercentile", COLD_PERCENTILE_OPTIONS),
     period: read("period", PERIOD_OPTIONS),
+    timeStep: read("timeStep", TIME_STEP_OPTIONS),
     model: read("model", MODEL_OPTIONS),
     variable: read("variable", VARIABLE_OPTIONS as readonly { value: VariableId }[]),
   };
