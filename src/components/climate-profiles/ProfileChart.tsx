@@ -8,7 +8,7 @@ import { Group } from "@visx/group";
 import { useParentSize } from "@visx/responsive";
 import { scaleLinear } from "@visx/scale";
 import { LinePath } from "@visx/shape";
-import { getStringWidth, Text } from "@visx/text";
+import { getStringWidth, Text, useText } from "@visx/text";
 
 import { extent } from "d3";
 
@@ -19,15 +19,21 @@ import { hourOfYear, HOURS_PER_YEAR } from "@/lib/climate-profiles/profiles";
 import styles from "./ProfileChart.module.scss";
 
 // Title, subtitle and key are drawn inside the SVG so the PNG export includes them.
-const TITLE_BAND = 52;
+const TITLE_BAND = 64; // with a one-line title; each extra line adds TITLE_LINE_HEIGHT
+const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING_X = 24;
+// Used to measure where the title wraps, so it must match the rendered font.
+const TITLE_TEXT_STYLE = {
+  fontFamily: "var(--font-family-base)",
+  fontSize: "18px",
+  fontWeight: 600,
+};
 const X_AXIS_HEIGHT = 32;
 const KEY_HEIGHT = 28;
 const MARGIN = {
-  top: TITLE_BAND,
   right: 24,
   bottom: X_AXIS_HEIGHT + KEY_HEIGHT,
-  left: 64,
+  left: 76,
 } as const;
 const Y_TICK_COUNT = 6;
 const LINE_WIDTH = 0.75;
@@ -66,7 +72,12 @@ export default function ProfileChart({
   const [hoverHour, setHoverHour] = useState<number | null>(null);
 
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
-  const plotHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
+  const titleWidth = Math.max(0, width - 2 * TITLE_PADDING_X);
+  const titleLines = useText({ children: title, width: titleWidth, style: TITLE_TEXT_STYLE })
+    .wordsByLines.length;
+  const extraTitleHeight = Math.max(0, titleLines - 1) * TITLE_LINE_HEIGHT;
+  const marginTop = TITLE_BAND + extraTitleHeight;
+  const plotHeight = Math.max(0, height - marginTop - MARGIN.bottom);
 
   const { xScale, yScale } = useMemo(() => {
     const values = extent(series.flatMap((s) => s.values).filter(Number.isFinite)) as [
@@ -110,17 +121,24 @@ export default function ProfileChart({
             <Text
               className={styles.title}
               x={width / 2}
-              y={18}
-              width={Math.max(0, width - 2 * TITLE_PADDING_X)}
+              y={12}
+              width={titleWidth}
+              lineHeight={TITLE_LINE_HEIGHT}
               textAnchor="middle"
-              verticalAnchor="middle"
+              verticalAnchor="start"
+              style={TITLE_TEXT_STYLE}
             >
               {title}
             </Text>
-            <text className={styles.subtitle} x={width / 2} y={40} textAnchor="middle">
+            <text
+              className={styles.subtitle}
+              x={width / 2}
+              y={46 + extraTitleHeight}
+              textAnchor="middle"
+            >
               {subtitle}
             </text>
-            <Group left={MARGIN.left} top={MARGIN.top}>
+            <Group left={MARGIN.left} top={marginTop}>
               {series.map((s, i) => {
                 return (
                   <g key={s.id} transform={`translate(${keyOffsets[i]}, ${keyY})`}>
@@ -150,7 +168,7 @@ export default function ProfileChart({
                 hideTicks
                 label={yAxisLabel}
                 labelClassName={styles.axisLabel}
-                labelOffset={36}
+                labelOffset={48}
                 tickLabelProps={() => ({
                   className: styles.tickLabel,
                   dx: -6,
@@ -209,7 +227,7 @@ export default function ProfileChart({
           <div
             className={styles.tooltip}
             style={{
-              top: MARGIN.top,
+              top: marginTop,
               left: MARGIN.left + hoverX,
               transform:
                 hoverX > plotWidth / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
