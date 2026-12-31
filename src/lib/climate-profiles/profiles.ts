@@ -12,7 +12,7 @@
 //  2. Each collection publishes separate CSV and EPW items; keep the CSVs.
 //  3. Fetch and parse the five CSVs in parallel.
 
-import { csvParse, max, mean, min } from "d3";
+import { csvParse, max, mean, min, quantile } from "d3";
 
 import { calAdaptApi, type ItemSearchFilters, type StacItem } from "@/lib/cal-adapt-api";
 import { normalizeDownloadUrl } from "@/utils/url";
@@ -100,6 +100,45 @@ export function dailyValues(hourly: number[], timeStep: DailyTimeStep): number[]
     { length: HOURS_PER_YEAR / 24 },
     (_, day) => statistic(hourly.slice(day * 24, (day + 1) * 24)) ?? NaN
   );
+}
+
+export interface ExtremeEvent {
+  /** Day of year the event starts on, from 0. */
+  startDay: number;
+  days: number;
+}
+
+export const MIN_EVENT_DAYS = 3;
+const EVENT_PERCENTILE = 0.95;
+
+/**
+ * Heat waves or cold snaps in a profile: at least MIN_EVENT_DAYS days in a row with a high above
+ * the TMY's 95th percentile daily high, or a low below its 5th percentile daily low. The threshold
+ * is a whole number, so the one shown on the chart is exactly the one used.
+ */
+export function findEvents(
+  hourly: number[],
+  tmyHourly: number[],
+  extreme: "hot" | "cold"
+): { threshold: number; events: ExtremeEvent[] } {
+  const hot = extreme === "hot";
+  const timeStep = hot ? "daily-max" : "daily-min";
+  const threshold = Math.round(
+    quantile(dailyValues(tmyHourly, timeStep), hot ? EVENT_PERCENTILE : 1 - EVENT_PERCENTILE) ?? NaN
+  );
+
+  const events: ExtremeEvent[] = [];
+  let days = 0;
+  // The extra NaN day ends an event that runs through December 31.
+  [...dailyValues(hourly, timeStep), NaN].forEach((value, day) => {
+    if (hot ? value > threshold : value < threshold) {
+      days += 1;
+      return;
+    }
+    if (days >= MIN_EVENT_DAYS) events.push({ startDay: day - days, days });
+    days = 0;
+  });
+  return { threshold, events };
 }
 
 /** CQL2 clause matching one profile's items, e.g. `(collection='xmy-shock' AND shock_type='hot')`. */

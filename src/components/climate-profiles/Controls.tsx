@@ -7,6 +7,7 @@ import {
   type ClimateProfilesSelections,
   COLD_PERCENTILE_OPTIONS,
   type ColdPercentile,
+  eventType,
   HOT_PERCENTILE_OPTIONS,
   type HotPercentile,
   MODEL_OPTIONS,
@@ -50,6 +51,7 @@ export default function Controls({
   // Percentiles only apply to persistence XMYs, so show each one only for its profile.
   const showHotPercentile = selections.profile === "hot-persistence";
   const showColdPercentile = selections.profile === "cold-persistence";
+  const event = eventType(selections);
 
   return (
     <div className={styles.root}>
@@ -150,6 +152,15 @@ export default function Controls({
                 hint={CONTROL_TOOLTIPS.compareTmy}
                 checked={selections.compareTmy}
                 onChange={(compareTmy) => set({ compareTmy })}
+                subtle
+              />
+            )}
+            {event && (
+              <Switch
+                label={`Show ${event.plural}`}
+                hint={CONTROL_TOOLTIPS.showEvents}
+                checked={selections.showEvents}
+                onChange={(showEvents) => set({ showEvents })}
                 subtle
               />
             )}
