@@ -88,9 +88,9 @@ function ViewerInterpret({ children }: { children?: ReactNode }) {
   return (
     <InterpretSection title="How to interpret this figure">
       <p>
-        Each line shows one year of hourly or daily values for the selected profile, model and
+        Each chart line shows one year of hourly or daily values for the selected profile, model and
         warming level. Profiles are stitched together from different years, so the x-axis shows the
-        time of year, not a specific year.
+        time of year, not a specific year. Hover over the chart to see the value at a given time.
       </p>
       {children}
     </InterpretSection>
@@ -227,10 +227,12 @@ export default function ClimateProfiles() {
           Explore climate profile data and their energy-sector applications using this tool.
         </p>
         <p className={styles.introCopy}>
-          An annualized hourly climate profile is a dataset that contains hourly weather conditions
-          at a given location for an entire year. This type of data is often used in energy system
-          modeling and other planning processes to capture short-term fluctuations in conditions
-          that affect power supply and demand.{" "}
+          A climate profile is one year of hour-by-hour weather (temperature, sunlight, wind, and
+          more) for a single location. Energy planners use profiles to see how conditions change
+          through the day and across seasons, which affects how much power people use and produce.
+          These profiles are computer-simulated weather, not observations or forecasts. They show
+          what a typical or extreme year could look like at different levels of global warming, from
+          today&apos;s climate to mid-to-late century.{" "}
           <strong>
             To save the chart as an image or get the underlying data, select Download above the
             chart.
