@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 
 import { AxisBottom, AxisLeft } from "@visx/axis";
-import { GridRows } from "@visx/grid";
+import { GridColumns, GridRows } from "@visx/grid";
 import { Group } from "@visx/group";
 import { useParentSize } from "@visx/responsive";
 import { scaleLinear } from "@visx/scale";
@@ -166,6 +166,13 @@ export default function ProfileChart({
                 scale={yScale}
                 width={plotWidth}
                 numTicks={Y_TICK_COUNT}
+              />
+              {/* One line between each pair of months. The y-axis already marks the start of January. */}
+              <GridColumns
+                className={styles.grid}
+                scale={xScale}
+                height={plotHeight}
+                tickValues={MONTH_STARTS.slice(1)}
               />
               <AxisLeft
                 scale={yScale}
