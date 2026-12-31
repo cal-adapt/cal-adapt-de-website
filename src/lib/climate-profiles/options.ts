@@ -249,8 +249,6 @@ export interface ClimateProfilesSelections {
   profile: ProfileId;
   /** Advanced view: also draw the TMY behind an XMY. */
   compareTmy: boolean;
-  /** Shade the hovered month and say how far it is from the TMY. See `monthDifferencesShock`. */
-  monthDifferences: boolean;
   period: PeriodId;
   variable: VariableId;
   /** Advanced view. */
@@ -268,7 +266,6 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
   station: "sacramento_executive_airport_ksac",
   profile: "tmy",
   compareTmy: false,
-  monthDifferences: false,
   period: "mid-century",
   variable: "temperature",
   timeStep: "hourly",
@@ -280,7 +277,6 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
 /** Selections that live under Advanced view. */
 const ADVANCED_KEYS = [
   "compareTmy",
-  "monthDifferences",
   "timeStep",
   "model",
   "hotPercentile",
@@ -344,19 +340,4 @@ export function timeStepLabel(timeStep: TimeStep): string {
 
 export function periodLabel(period: PeriodId): string {
   return labelFor(PERIOD_OPTIONS, period);
-}
-
-/**
- * Which shock type the monthly differences describe, or null when they don't apply. They need
- * the TMY, and air temperature because that's what a shock XMY's months are chosen on.
- */
-export function monthDifferencesShock({
-  profile,
-  compareTmy,
-  variable,
-}: ClimateProfilesSelections): "hot" | "cold" | null {
-  if (!compareTmy || variable !== "temperature") return null;
-  if (profile === "hot-shock") return "hot";
-  if (profile === "cold-shock") return "cold";
-  return null;
 }

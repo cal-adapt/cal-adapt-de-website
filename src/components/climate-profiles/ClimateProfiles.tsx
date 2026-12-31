@@ -3,7 +3,6 @@
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { maxIndex, minIndex } from "d3";
 import type { MDXComponents, MDXContent } from "mdx/types";
 
 import ChartFrame from "@/components/common/charts/ChartFrame";
@@ -21,12 +20,10 @@ import {
   formatChartExportFilename,
   formatChartSubtitle,
   formatChartTitle,
-  formatMonthDifference,
 } from "@/lib/climate-profiles/format";
 import {
   type ClimateProfilesSelections,
   getVariable,
-  monthDifferencesShock,
   profileColor,
   type ProfileId,
   profileLabel,
@@ -37,7 +34,6 @@ import {
 import {
   dailyValues,
   fetchProfiles,
-  monthlyDifferences,
   type ProfileSet,
   searchFiltersKey,
 } from "@/lib/climate-profiles/profiles";
@@ -53,7 +49,7 @@ import PersistenceXmyCopy from "./copy/persistence-xmy.mdx";
 import ShockXmyCopy from "./copy/shock-xmy.mdx";
 import TmyCopy from "./copy/tmy.mdx";
 import Controls from "./Controls";
-import ProfileChart, { type ChartSeries, type MonthNotes } from "./ProfileChart";
+import ProfileChart, { type ChartSeries } from "./ProfileChart";
 
 import styles from "./ClimateProfiles.module.scss";
 
@@ -146,27 +142,6 @@ function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelectio
     .map((s) => ({ ...s, width }));
 }
 
-/** How far a shock XMY is from the TMY in each month, for the hovered month's tooltip. */
-function buildMonthNotes(
-  set: ProfileSet | null,
-  selections: ClimateProfilesSelections
-): MonthNotes | null {
-  const { profile, monthDifferences } = selections;
-  const shock = monthDifferencesShock(selections);
-  if (!shock || !monthDifferences) return null;
-  const xmy = set?.profiles[profile]?.temperature;
-  const tmy = set?.profiles.tmy?.temperature;
-  if (!xmy || !tmy) return null;
-
-  const differences = monthlyDifferences(xmy, tmy, shock === "hot" ? "daily-max" : "daily-min");
-  return {
-    color: profileColor(profile),
-    // Start on the biggest difference, so turning this on shows something right away.
-    initialMonth: (shock === "hot" ? maxIndex(differences) : minIndex(differences)) + 1,
-    notes: differences.map((difference, i) => formatMonthDifference(i + 1, difference, shock)),
-  };
-}
-
 export default function ClimateProfiles() {
   const router = useRouter();
   const pathname = usePathname();
@@ -196,10 +171,6 @@ export default function ClimateProfiles() {
     fetchProfiles(selections, { signal })
   );
   const series = useMemo(() => buildSeries(result.data, selections), [result.data, selections]);
-  const monthNotes = useMemo(
-    () => buildMonthNotes(result.data, selections),
-    [result.data, selections]
-  );
   const variable = getVariable(selections.variable);
   const stations = useStacSeries(STATIONS_COLLECTION, () =>
     fetchStationOptions(STATIONS_COLLECTION)
@@ -215,9 +186,8 @@ export default function ClimateProfiles() {
     const svg = chartContainerRef.current?.querySelector<SVGSVGElement>("svg");
     if (!svg) return;
     const ids = viewerProfileIds(selections);
-    const monthNote = svg.querySelector("desc")?.textContent;
     exportSvgAsPng(svg, formatChartExportFilename(selections, ids, stationLabel), {
-      footnote: monthNote ? `${monthNote}\n${CHART_SOURCE}` : CHART_SOURCE,
+      footnote: CHART_SOURCE,
     }).catch((error) => {
       console.error("[climate-profiles] chart export failed:", error);
     });
@@ -321,7 +291,6 @@ export default function ClimateProfiles() {
           >
             <ProfileChart
               series={series}
-              monthNotes={monthNotes}
               units={variable.units}
               yAxisLabel={`${variable.label} (${variable.units})`}
               title={title}

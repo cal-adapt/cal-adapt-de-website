@@ -12,7 +12,7 @@
 //  2. Each collection publishes separate CSV and EPW items; keep the CSVs.
 //  3. Fetch and parse the five CSVs in parallel.
 
-import { csvParse, max, mean, median, min } from "d3";
+import { csvParse, max, mean, min } from "d3";
 
 import { calAdaptApi, type ItemSearchFilters, type StacItem } from "@/lib/cal-adapt-api";
 import { normalizeDownloadUrl } from "@/utils/url";
@@ -100,26 +100,6 @@ export function dailyValues(hourly: number[], timeStep: DailyTimeStep): number[]
     { length: HOURS_PER_YEAR / 24 },
     (_, day) => statistic(hourly.slice(day * 24, (day + 1) * 24)) ?? NaN
   );
-}
-
-/**
- * How far a shock XMY's typical day is from the TMY's in each month (January first).
- * Compares medians of daily highs (hot shock) or daily lows (cold shock), because that's how the
- * XMY's months are chosen. With averages, a few cool days can put a hot shock month below the TMY.
- */
-export function monthlyDifferences(
-  xmyHourly: number[],
-  tmyHourly: number[],
-  timeStep: "daily-max" | "daily-min"
-): number[] {
-  const monthlyMedians = (hourly: number[]) => {
-    const days = dailyValues(hourly, timeStep);
-    return DAYS_BEFORE_MONTH.map(
-      (start, i) => median(days.slice(start, DAYS_BEFORE_MONTH[i + 1])) ?? NaN
-    );
-  };
-  const tmy = monthlyMedians(tmyHourly);
-  return monthlyMedians(xmyHourly).map((value, i) => value - tmy[i]);
 }
 
 /** CQL2 clause matching one profile's items, e.g. `(collection='xmy-shock' AND shock_type='hot')`. */
