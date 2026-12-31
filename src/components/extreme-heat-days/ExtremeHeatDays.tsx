@@ -118,14 +118,12 @@ export default function ExtremeHeatDays() {
   const VariableCopy =
     COPY_BY_VARIABLE[selections.climateVariable] ?? COPY_BY_VARIABLE["extreme-heat-days"];
 
-  const updateUrl = useCallback(
-    (nextSelections: ExtremeHeatDaysSelections, nextView: ViewMode) => {
-      const qs = selectionsToSearchParams(nextSelections, nextView).toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    },
-    [pathname, router]
-  );
+  const updateUrl = (nextSelections: ExtremeHeatDaysSelections, nextView: ViewMode) => {
+    const qs = selectionsToSearchParams(nextSelections, nextView).toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
+  // A chart-only variable keeps `view=table` in the URL, so the table comes back with the next one.
   const canShowTable = hasTableView(selections.climateVariable);
   const view = canShowTable ? selectedView : "chart";
 
