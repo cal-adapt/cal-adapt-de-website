@@ -232,11 +232,7 @@ export default function ClimateProfiles() {
           through the day and across seasons, which affects how much power people use and produce.
           These profiles are computer-simulated weather, not observations or forecasts. They show
           what a typical or extreme year could look like at different levels of global warming, from
-          today&apos;s climate to mid-to-late century.{" "}
-          <strong>
-            To save the chart as an image or get the underlying data, select Download above the
-            chart.
-          </strong>
+          today&apos;s climate to mid-to-late century.
         </p>
         <p className={styles.introCopy}>Cal-Adapt offers two kinds of climate profiles:</p>
         <ul className={styles.introList}>
