@@ -11,6 +11,7 @@ import {
   type HotPercentile,
   MODEL_OPTIONS,
   type ModelId,
+  monthDifferencesShock,
   PERIOD_OPTIONS,
   type PeriodId,
   PROFILE_OPTIONS,
@@ -150,6 +151,15 @@ export default function Controls({
                 hint={CONTROL_TOOLTIPS.compareTmy}
                 checked={selections.compareTmy}
                 onChange={(compareTmy) => set({ compareTmy })}
+                subtle
+              />
+            )}
+            {monthDifferencesShock(selections) && (
+              <Switch
+                label="Monthly differences"
+                hint={CONTROL_TOOLTIPS.monthDifferences}
+                checked={selections.monthDifferences}
+                onChange={(monthDifferences) => set({ monthDifferences })}
                 subtle
               />
             )}

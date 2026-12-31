@@ -14,7 +14,7 @@ import { extent } from "d3";
 
 import { formatDay, formatHour, formatMonth, formatValue } from "@/lib/climate-profiles/format";
 import { MONTH_LABELS } from "@/lib/climate-profiles/options";
-import { hourOfYear, HOURS_PER_YEAR } from "@/lib/climate-profiles/profiles";
+import { hourOfYear, HOURS_PER_YEAR, monthOfHour } from "@/lib/climate-profiles/profiles";
 
 import styles from "./ProfileChart.module.scss";
 
@@ -52,8 +52,18 @@ export interface ChartSeries {
   width?: number;
 }
 
+/** Hovering shades a month and shows its note, instead of the values at one time. */
+export interface MonthNotes {
+  color: string;
+  /** One note per month, January first. */
+  notes: string[];
+  /** Month (1-12) shown until one is hovered or clicked. */
+  initialMonth: number;
+}
+
 export interface ProfileChartProps {
   series: ChartSeries[];
+  monthNotes?: MonthNotes | null;
   units: string;
   yAxisLabel: string;
   title: string;
@@ -62,6 +72,7 @@ export interface ProfileChartProps {
 
 export default function ProfileChart({
   series,
+  monthNotes,
   units,
   yAxisLabel,
   title,
@@ -70,6 +81,7 @@ export default function ProfileChart({
   const titleId = useId();
   const { parentRef, width, height } = useParentSize({ debounceTime: 0 });
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [pinnedMonth, setPinnedMonth] = useState<number | null>(null);
 
   // The x-axis is in hours of the year, so daily values are 24 apart.
   const pointCount = series[0]?.values.length ?? HOURS_PER_YEAR;
@@ -99,14 +111,31 @@ export default function ProfileChart({
     };
   }, [series, plotWidth, plotHeight]);
 
-  const handlePointerMove = (event: React.PointerEvent<SVGRectElement>) => {
+  const indexAtPointer = (event: React.MouseEvent<SVGRectElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const index = Math.round(xScale.invert(event.clientX - rect.left) / hoursPerPoint);
-    setHoverIndex(Math.min(Math.max(index, 0), pointCount - 1));
+    return Math.min(Math.max(index, 0), pointCount - 1);
+  };
+
+  // Click a month to pin it, click it again to release it, or click another to move the pin.
+  const handleClick = (event: React.MouseEvent<SVGRectElement>) => {
+    const month = monthOfHour(indexAtPointer(event) * hoursPerPoint);
+    setPinnedMonth((pinned) => (pinned === month ? null : month));
   };
 
   const hoverHour = hoverIndex != null ? hoverIndex * hoursPerPoint : null;
   const hoverX = hoverHour != null ? xScale(hoverHour) : 0;
+  // With month notes, hovering describes the whole month instead of one hour or day.
+  const hoverMonth = hoverHour != null ? monthOfHour(hoverHour) : null;
+  const activeMonth = monthNotes ? (pinnedMonth ?? hoverMonth ?? monthNotes.initialMonth) : null;
+  const monthStartX = activeMonth != null ? xScale(MONTH_STARTS[activeMonth - 1]) : 0;
+  const monthEndX =
+    activeMonth != null ? xScale(MONTH_STARTS[activeMonth] ?? HOURS_PER_YEAR - 1) : 0;
+  // The hover box goes right of what it describes, or left in the second half of the year.
+  const tooltipPosition = (startX: number, endX: number) =>
+    startX > plotWidth / 2
+      ? { left: MARGIN.left + startX, transform: "translateX(calc(-100% - 12px))" }
+      : { left: MARGIN.left + endX, transform: "translateX(12px)" };
   // Left edge of each key item (swatch, gap, label, gap), centered under the plot.
   const keyOffsets = useMemo(() => {
     const widths = series.map(
@@ -124,6 +153,8 @@ export default function ProfileChart({
         {width > 0 && height > 0 && (
           <svg width={width} height={height} role="img" aria-labelledby={titleId}>
             <title id={titleId}>{`${title}. ${subtitle}`}</title>
+            {/* Describes the shaded month to screen readers. The PNG prints it under the chart. */}
+            {monthNotes && activeMonth != null && <desc>{monthNotes.notes[activeMonth - 1]}</desc>}
             <Text
               className={styles.title}
               x={width / 2}
@@ -161,6 +192,15 @@ export default function ProfileChart({
                 );
               })}
 
+              {monthNotes && activeMonth != null && (
+                <rect
+                  x={monthStartX}
+                  width={monthEndX - monthStartX}
+                  height={plotHeight}
+                  fill={monthNotes.color}
+                  fillOpacity={0.14}
+                />
+              )}
               <GridRows
                 className={styles.grid}
                 scale={yScale}
@@ -216,7 +256,7 @@ export default function ProfileChart({
                 />
               ))}
 
-              {hoverHour != null && (
+              {!monthNotes && hoverHour != null && (
                 <line
                   className={styles.hoverGuide}
                   x1={hoverX}
@@ -229,22 +269,32 @@ export default function ProfileChart({
                 width={plotWidth}
                 height={plotHeight}
                 fill="transparent"
-                onPointerMove={handlePointerMove}
+                onPointerMove={(event) => setHoverIndex(indexAtPointer(event))}
                 onPointerLeave={() => setHoverIndex(null)}
+                onClick={monthNotes ? handleClick : undefined}
+                cursor={monthNotes ? "pointer" : undefined}
               />
             </Group>
           </svg>
         )}
 
-        {hoverIndex != null && hoverHour != null && (
+        {monthNotes && activeMonth != null && (
           <div
             className={styles.tooltip}
             style={{
               top: marginTop,
-              left: MARGIN.left + hoverX,
-              transform:
-                hoverX > plotWidth / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
+              // Beside the shaded month, so it doesn't cover it.
+              ...tooltipPosition(monthStartX, monthEndX),
             }}
+          >
+            {monthNotes.notes[activeMonth - 1]}
+          </div>
+        )}
+
+        {!monthNotes && hoverIndex != null && hoverHour != null && (
+          <div
+            className={styles.tooltip}
+            style={{ top: marginTop, ...tooltipPosition(hoverX, hoverX) }}
           >
             <div className={styles.tooltipTitle}>
               {isDaily ? formatDay(hoverHour) : formatHour(hoverHour)}

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatChartExportFilename, formatChartSubtitle, formatDay, formatValue } from "./format";
+import {
+  formatChartExportFilename,
+  formatChartSubtitle,
+  formatDay,
+  formatMonthDifference,
+  formatValue,
+} from "./format";
 import {
   type ClimateProfilesSelections,
   DEFAULT_SELECTIONS,
@@ -13,6 +19,7 @@ import {
   dailyValues,
   hourOfYear,
   HOURS_PER_YEAR,
+  monthlyDifferences,
   monthOfHour,
   parseHourlyCsv,
   profileForItem,
@@ -93,6 +100,43 @@ describe("dailyValues", () => {
     values[23] = NaN;
     values.fill(NaN, 24, 48);
     expect(dailyValues(values, "daily-max").slice(0, 3)).toEqual([22, NaN, 23]);
+  });
+});
+
+describe("monthlyDifferences", () => {
+  const tmy = new Array<number>(HOURS_PER_YEAR).fill(0).map((_, hour) => hour % 24);
+
+  it("compares the median daily high or low in each month", () => {
+    const xmy = [...tmy];
+    // Every hour of March is 10 warmer.
+    for (let h = hourOfYear(3, 1, 0); h < hourOfYear(4, 1, 0); h++) xmy[h] += 10;
+    const expected = [0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    expect(monthlyDifferences(xmy, tmy, "daily-max")).toEqual(expected);
+    expect(monthlyDifferences(xmy, tmy, "daily-min")).toEqual(expected);
+  });
+
+  it("isn't pulled down by a few cool days", () => {
+    const xmy = tmy.map((v) => v + 1);
+    for (let h = hourOfYear(5, 1, 0); h < hourOfYear(5, 11, 0); h++) xmy[h] -= 30;
+    expect(monthlyDifferences(xmy, tmy, "daily-max")[4]).toBe(1);
+  });
+
+  it("skips days with no data", () => {
+    const xmy = tmy.map((v) => v + 5);
+    xmy.fill(NaN, 0, 48);
+    expect(monthlyDifferences(xmy, tmy, "daily-max")[0]).toBe(5);
+  });
+
+  it("describes a difference in words", () => {
+    expect(formatMonthDifference(3, 12.4, "hot")).toBe(
+      "Typical March highs are 12°F above the TMY"
+    );
+    expect(formatMonthDifference(2, -9.8, "cold")).toBe(
+      "Typical February lows are 10°F below the TMY"
+    );
+    expect(formatMonthDifference(4, -0.2, "hot")).toBe(
+      "Typical April highs are about the same as the TMY"
+    );
   });
 });
 
@@ -179,6 +223,10 @@ describe("search params", () => {
   });
 
   it("stores the TMY comparison", () => {
+    const months = { ...DEFAULT_SELECTIONS, monthDifferences: true };
+    expect(selectionsToSearchParams(months).toString()).toBe("months=on");
+    expect(selectionsFromSearchParams(new URLSearchParams("months=on"))).toEqual(months);
+
     const compare = { ...DEFAULT_SELECTIONS, profile: "hot-shock" as const, compareTmy: true };
     const params = selectionsToSearchParams(compare);
     expect(params.toString()).toBe("profile=hot-shock&tmy=on");

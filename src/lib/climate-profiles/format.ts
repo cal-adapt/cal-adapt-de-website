@@ -17,6 +17,19 @@ export function formatMonth(hour: number): string {
   return MONTH_LABELS[monthOfHour(hour) - 1];
 }
 
+/** e.g. "Typical March highs are 12°F above the TMY". `month` is 1-12. */
+export function formatMonthDifference(
+  month: number,
+  difference: number,
+  shock: "hot" | "cold"
+): string {
+  const name = new Date(2001, month - 1, 1).toLocaleString("en-US", { month: "long" });
+  const subject = `Typical ${name} ${shock === "hot" ? "highs" : "lows"} are`;
+  const degrees = Math.round(Math.abs(difference));
+  if (degrees === 0) return `${subject} about the same as the TMY`;
+  return `${subject} ${degrees}°F ${difference > 0 ? "above" : "below"} the TMY`;
+}
+
 /** "Jul 16" for an hour of year. */
 export function formatDay(hour: number): string {
   const month = monthOfHour(hour);
