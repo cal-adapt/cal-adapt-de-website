@@ -37,6 +37,7 @@ const DETAILS_BY_PAGE: Record<DataMethodsPageId, DataMethodsDetails> = {
     variable: "annual-temperature-and-precipitation",
     tags: ["Precipitation", "Temperature"],
   },
+  "data-methods-climate-profiles": { variable: "climate-profiles", tags: ["Energy demand"] },
   "data-methods-extreme-heat-days": {
     variable: "extreme-heat-days-and-warm-nights",
     tags: ["Extreme heat"],

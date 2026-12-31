@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import clsx from "clsx";
+import { ExternalLink } from "lucide-react";
 
 import Badge from "@/components/common/ui/Badge";
 import Icon from "@/components/common/ui/Icon";
@@ -87,7 +88,15 @@ export default function DataMethodsList({ entries }: DataMethodsListProps) {
             <li key={entry.page.id}>
               <Link className={styles.item} href={entry.page.href}>
                 <div className={styles.itemHeader}>
-                  <h2 className={styles.title}>{entry.page.label}</h2>
+                  <h2 className={styles.title}>
+                    {entry.page.label}
+                    {entry.page.external ? (
+                      <>
+                        <ExternalLink className={styles.externalIcon} size={14} aria-hidden />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </>
+                    ) : null}
+                  </h2>
                   <div className={styles.itemTags}>
                     {entry.tags.map((tag) => (
                       <Badge key={tag}>{tag}</Badge>
