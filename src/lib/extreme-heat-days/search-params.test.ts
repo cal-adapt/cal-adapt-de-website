@@ -11,7 +11,11 @@ import {
   thresholdTokenFor,
   thresholdValuesFor,
 } from "./options";
-import { selectionsFromSearchParams, selectionsToSearchParams } from "./search-params";
+import {
+  selectionsFromSearchParams,
+  selectionsToSearchParams,
+  viewFromSearchParams,
+} from "./search-params";
 
 describe("selectionsFromSearchParams", () => {
   it("returns the defaults for empty params", () => {
@@ -173,6 +177,25 @@ describe("duration", () => {
         threshold: "100F",
       }).has("duration")
     ).toBe(false);
+  });
+});
+
+describe("view", () => {
+  it("reads the table view from a shared link", () => {
+    expect(viewFromSearchParams(new URLSearchParams("view=table"))).toBe("table");
+  });
+
+  it("falls back to the chart when the view is missing or unknown", () => {
+    expect(viewFromSearchParams(new URLSearchParams())).toBe("chart");
+    expect(viewFromSearchParams(new URLSearchParams("view=pie"))).toBe("chart");
+  });
+
+  it("writes the table view next to the selections, and leaves out the default chart", () => {
+    const selections = { ...DEFAULT_SELECTIONS, location: "Fresno" };
+    expect(selectionsToSearchParams(selections, "table").toString()).toBe(
+      "location=Fresno&view=table"
+    );
+    expect(selectionsToSearchParams(selections, "chart").toString()).toBe("location=Fresno");
   });
 });
 
