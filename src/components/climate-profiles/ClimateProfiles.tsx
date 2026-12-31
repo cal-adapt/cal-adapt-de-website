@@ -230,7 +230,11 @@ export default function ClimateProfiles() {
           An annualized hourly climate profile is a dataset that contains hourly weather conditions
           at a given location for an entire year. This type of data is often used in energy system
           modeling and other planning processes to capture short-term fluctuations in conditions
-          that affect power supply and demand.
+          that affect power supply and demand.{" "}
+          <strong>
+            To save the chart as an image or get the underlying data, select Download above the
+            chart.
+          </strong>
         </p>
         <p className={styles.introCopy}>Cal-Adapt offers two kinds of climate profiles:</p>
         <ul className={styles.introList}>
