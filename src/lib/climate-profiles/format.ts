@@ -8,6 +8,7 @@ import {
   MONTH_LABELS,
   periodLabel,
   type ProfileId,
+  profileLabel,
   timeStepLabel,
 } from "./options";
 import { hourOfYear, monthOfHour } from "./profiles";
@@ -45,10 +46,15 @@ export function formatChartTitle(
   return `${getVariable(selections.variable).label} at ${stationLabel}`;
 }
 
-/** e.g. "MPI-ESM1-2-HR, Mid-century (2.0°C)", starting with "Daily maximum" etc. for daily values. */
+/**
+ * e.g. "MPI-ESM1-2-HR, Mid-century (2.0°C)", starting with "Daily maximum" etc. for daily values.
+ * With all models the key lists the models, so the profile is named here instead.
+ */
 export function formatChartSubtitle(selections: ClimateProfilesSelections): string {
-  const parts = [modelLabel(selections.model), periodLabel(selections.period)];
+  const parts = [periodLabel(selections.period)];
+  if (selections.model !== "all") parts.unshift(modelLabel(selections.model));
   if (selections.timeStep !== "hourly") parts.unshift(timeStepLabel(selections.timeStep));
+  if (selections.model === "all") parts.unshift(profileLabel(selections.profile, selections));
   return parts.join(", ");
 }
 
@@ -56,7 +62,7 @@ export function formatChartSubtitle(selections: ClimateProfilesSelections): stri
  * File name for a download (the chart PNG, or a zip of the profile CSVs):
  * `<variable>[-<daily statistic>]_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.<extension>`
  * (e.g. `temperature_tmy-vs-hot-shock_sacramento-executive-airport-ksac_2026-12-09.png`).
- * Only the PNG names the daily statistic, because the CSVs are always hourly.
+ * `-all-models` follows the profile when showing all models. Only the PNG names the daily statistic, because the CSVs are always hourly.
  */
 export function formatChartExportFilename(
   selections: ClimateProfilesSelections,
@@ -66,8 +72,8 @@ export function formatChartExportFilename(
   extension = "png"
 ): string {
   const station = toKebabCase(stationLabel) || "unknown";
-  const profilePart = profiles.join("-vs-");
-  const { variable, timeStep } = selections;
+  const { variable, timeStep, model } = selections;
+  const profilePart = profiles.join("-vs-") + (model === "all" ? "-all-models" : "");
   const variablePart =
     extension === "png" && timeStep !== "hourly" ? `${variable}-${timeStep}` : variable;
   return `${variablePart}_${profilePart}_${station}_${formatLocalIsoDate(date)}.${extension}`;
