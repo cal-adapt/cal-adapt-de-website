@@ -260,8 +260,12 @@ export default function ClimateProfiles() {
           <div className={styles.chartActions}>
             <DownloadMenu
               items={[
-                { id: "chart", label: "Figure", onSelect: handleExportChart },
-                { id: "data", label: "Data", onSelect: handleDownloadData },
+                { id: "chart", label: "Figure (.png)", onSelect: handleExportChart },
+                {
+                  id: "data",
+                  label: viewerProfileIds(selections).length > 1 ? "Data (.zip)" : "Data (.csv)",
+                  onSelect: handleDownloadData,
+                },
               ]}
               disabled={!canExportChart}
               disabledTitle="Download is available once the chart data loads"
