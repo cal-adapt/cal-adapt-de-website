@@ -31,6 +31,16 @@ function toSearchParams<T extends Record<keyof T, string>>(
   return params;
 }
 
+const VIEW_MODES = ["chart", "table"] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
+
+const DEFAULT_VIEW: ViewMode = "chart";
+const VIEW_PARAM_KEY = "view";
+
+export function viewFromSearchParams(params: ReadableSearchParams): ViewMode {
+  return readEnumParam(params, VIEW_PARAM_KEY, VIEW_MODES, DEFAULT_VIEW);
+}
+
 const PARAM_KEYS = {
   climateVariable: "variable",
   threshold: "threshold",
@@ -84,12 +94,17 @@ export function selectionsFromSearchParams(
   return { climateVariable, threshold, duration, spatialAggregation, location };
 }
 
-export function selectionsToSearchParams(selections: ExtremeHeatDaysSelections): URLSearchParams {
+export function selectionsToSearchParams(
+  selections: ExtremeHeatDaysSelections,
+  view: ViewMode = DEFAULT_VIEW
+): URLSearchParams {
   const defaults = defaultSelectionsFor(selections.climateVariable, selections.spatialAggregation);
   // Duration only means something for metrics keyed by it; drop it elsewhere
   // so it doesn't linger in the URL after switching variables.
   const values = getHeatMetric(selections.climateVariable).usesDuration
     ? selections
     : { ...selections, duration: defaults.duration };
-  return toSearchParams(values, defaults, PARAM_KEYS);
+  const params = toSearchParams(values, defaults, PARAM_KEYS);
+  if (view !== DEFAULT_VIEW) params.set(VIEW_PARAM_KEY, view);
+  return params;
 }

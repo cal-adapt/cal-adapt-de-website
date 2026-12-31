@@ -31,6 +31,8 @@ import { type ExtremeHeatDaysSelections, hasTableView } from "@/lib/extreme-heat
 import {
   selectionsFromSearchParams,
   selectionsToSearchParams,
+  viewFromSearchParams,
+  type ViewMode,
 } from "@/lib/extreme-heat-days/search-params";
 import { searchFiltersKey } from "@/lib/extreme-heat-days/series";
 import { formatHeatTableCsv } from "@/lib/extreme-heat-days/table";
@@ -48,8 +50,6 @@ import Controls from "./Controls";
 import TableView from "./TableView";
 
 import styles from "./ExtremeHeatDays.module.scss";
-
-type ViewMode = "chart" | "table";
 
 const CHART_TAB: TabItem<ViewMode> = {
   value: "chart",
@@ -114,18 +114,18 @@ export default function ExtremeHeatDays() {
   const searchParams = useSearchParams();
 
   const selections = useMemo(() => selectionsFromSearchParams(searchParams), [searchParams]);
+  const selectedView = viewFromSearchParams(searchParams);
   const VariableCopy =
     COPY_BY_VARIABLE[selections.climateVariable] ?? COPY_BY_VARIABLE["extreme-heat-days"];
 
-  const handleSelectionsChange = useCallback(
-    (next: ExtremeHeatDaysSelections) => {
-      const qs = selectionsToSearchParams(next).toString();
+  const updateUrl = useCallback(
+    (nextSelections: ExtremeHeatDaysSelections, nextView: ViewMode) => {
+      const qs = selectionsToSearchParams(nextSelections, nextView).toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [pathname, router]
   );
 
-  const [selectedView, setSelectedView] = useState<ViewMode>("chart");
   const canShowTable = hasTableView(selections.climateVariable);
   const view = canShowTable ? selectedView : "chart";
 
@@ -197,7 +197,7 @@ export default function ExtremeHeatDays() {
           <div className={styles.tabsRow}>
             <Tabs
               value={view}
-              onChange={setSelectedView}
+              onChange={(nextView) => updateUrl(selections, nextView)}
               tabs={canShowTable ? VIEW_TABS : CHART_ONLY_TABS}
               label="View"
             />
@@ -233,7 +233,7 @@ export default function ExtremeHeatDays() {
         <aside className={styles.controlsArea} aria-label="Chart controls">
           <Controls
             selections={selections}
-            onChange={handleSelectionsChange}
+            onChange={(next) => updateUrl(next, selectedView)}
             disabled={isLoading}
             isTableView={view === "table"}
           />
