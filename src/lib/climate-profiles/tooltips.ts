@@ -4,6 +4,7 @@ export const CONTROL_TOOLTIPS = {
   profile: "One year of hourly weather data for a weather station.",
   compareTmy: "Draw the typical meteorological year (TMY) behind the selected extreme profile.",
   timeStep: "Show every hour of the year, or one value per day.",
+  month: "Zoom in on one month to see individual days and hours.",
   hotPercentile:
     "Hourly air temperature percentile across each model's 30 years. Other variables are from the same hours.",
   coldPercentile:

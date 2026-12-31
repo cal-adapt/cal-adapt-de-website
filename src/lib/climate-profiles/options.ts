@@ -242,6 +242,35 @@ export const MONTH_LABELS = [
   "Dec",
 ] as const;
 
+/** The part of the year on the chart: all of it, or zoomed in on one month. */
+export const MONTH_OPTIONS = [
+  { value: "all", label: "All year" },
+  { value: "jan", label: "January" },
+  { value: "feb", label: "February" },
+  { value: "mar", label: "March" },
+  { value: "apr", label: "April" },
+  { value: "may", label: "May" },
+  { value: "jun", label: "June" },
+  { value: "jul", label: "July" },
+  { value: "aug", label: "August" },
+  { value: "sep", label: "September" },
+  { value: "oct", label: "October" },
+  { value: "nov", label: "November" },
+  { value: "dec", label: "December" },
+] as const satisfies readonly SelectOption[];
+
+export type MonthId = (typeof MONTH_OPTIONS)[number]["value"];
+
+/** 1-12, or undefined for the whole year. */
+export function monthNumber(month: MonthId): number | undefined {
+  // "All year" is first, so January is at index 1.
+  return MONTH_OPTIONS.findIndex((o) => o.value === month) || undefined;
+}
+
+export function monthLabel(month: MonthId): string {
+  return labelFor(MONTH_OPTIONS, month);
+}
+
 export interface ClimateProfilesSelections {
   /** STAC `location` id of a HadISD station. */
   station: string;
@@ -253,6 +282,7 @@ export interface ClimateProfilesSelections {
   variable: VariableId;
   /** Advanced view. */
   timeStep: TimeStep;
+  month: MonthId;
   model: ModelId;
   hotPercentile: HotPercentile;
   coldPercentile: ColdPercentile;
@@ -269,6 +299,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
   period: "mid-century",
   variable: "temperature",
   timeStep: "hourly",
+  month: "all",
   model: "mpi-esm1-2-hr",
   hotPercentile: "90ptile",
   coldPercentile: "10ptile",
@@ -278,6 +309,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
 const ADVANCED_KEYS = [
   "compareTmy",
   "timeStep",
+  "month",
   "model",
   "hotPercentile",
   "coldPercentile",

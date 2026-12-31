@@ -11,6 +11,8 @@ import {
   type HotPercentile,
   MODEL_OPTIONS,
   type ModelId,
+  MONTH_OPTIONS,
+  type MonthId,
   PERIOD_OPTIONS,
   type PeriodId,
   PROFILE_OPTIONS,
@@ -106,6 +108,13 @@ export default function Controls({
                 value={selections.timeStep}
                 onChange={(timeStep) => set({ timeStep: timeStep as TimeStep })}
                 options={TIME_STEP_OPTIONS}
+              />
+            </FormField>
+            <FormField label="Month" hint={CONTROL_TOOLTIPS.month} hintVariant="tooltip">
+              <Select
+                value={selections.month}
+                onChange={(month) => set({ month: month as MonthId })}
+                options={MONTH_OPTIONS}
               />
             </FormField>
             <FormField label="Model" hint={CONTROL_TOOLTIPS.model} hintVariant="tooltip">

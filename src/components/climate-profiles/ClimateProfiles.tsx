@@ -24,6 +24,7 @@ import {
 import {
   type ClimateProfilesSelections,
   getVariable,
+  monthNumber,
   profileColor,
   type ProfileId,
   profileLabel,
@@ -127,15 +128,15 @@ function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
 
 // Thinner lines when comparing, so the TMY shows through the XMY drawn on top of it.
 const COMPARED_LINE_WIDTH = 0.5;
-// Daily values don't overlap as densely, so they can use a thicker line.
-const DAILY_LINE_WIDTH = 1.5;
+// Daily values and single months don't overlap as densely, so they can use a thicker line.
+const SPARSE_LINE_WIDTH = 1.5;
 
 function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelections): ChartSeries[] {
   if (!set) return [];
   const ids = viewerProfileIds(selections);
   const comparing = ids.length > 1;
-  const daily = selections.timeStep !== "hourly";
-  const width = daily ? DAILY_LINE_WIDTH : comparing ? COMPARED_LINE_WIDTH : undefined;
+  const sparse = selections.timeStep !== "hourly" || selections.month !== "all";
+  const width = sparse ? SPARSE_LINE_WIDTH : comparing ? COMPARED_LINE_WIDTH : undefined;
   return ids
     .map((id) => toSeries(set, id, selections))
     .filter((s): s is ChartSeries => s != null)
@@ -287,6 +288,7 @@ export default function ClimateProfiles() {
           >
             <ProfileChart
               series={series}
+              month={monthNumber(selections.month)}
               units={variable.units}
               yAxisLabel={`${variable.label} (${variable.units})`}
               title={title}

@@ -6,6 +6,7 @@ import {
   getVariable,
   modelLabel,
   MONTH_LABELS,
+  monthLabel,
   periodLabel,
   type ProfileId,
   timeStepLabel,
@@ -45,18 +46,22 @@ export function formatChartTitle(
   return `${getVariable(selections.variable).label} at ${stationLabel}`;
 }
 
-/** e.g. "MPI-ESM1-2-HR, Mid-century (2.0°C)", starting with "Daily maximum" etc. for daily values. */
+/**
+ * e.g. "MPI-ESM1-2-HR, Mid-century (2.0°C)", starting with "Daily maximum" etc. for daily values
+ * and ending with the month when zoomed in on one.
+ */
 export function formatChartSubtitle(selections: ClimateProfilesSelections): string {
   const parts = [modelLabel(selections.model), periodLabel(selections.period)];
   if (selections.timeStep !== "hourly") parts.unshift(timeStepLabel(selections.timeStep));
+  if (selections.month !== "all") parts.push(monthLabel(selections.month));
   return parts.join(", ");
 }
 
 /**
  * File name for a download (the chart PNG, or a zip of the profile CSVs):
- * `<variable>[-<daily statistic>]_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.<extension>`
+ * `<variable>[-<daily statistic>][-<month>]_<profile>[-vs-<profile>]_<station-slug>_<YYYY-MM-DD>.<extension>`
  * (e.g. `temperature_tmy-vs-hot-shock_sacramento-executive-airport-ksac_2026-12-09.png`).
- * Only the PNG names the daily statistic, because the CSVs are always hourly.
+ * Only the PNG names the daily statistic and month, because the CSVs are always the full hourly year.
  */
 export function formatChartExportFilename(
   selections: ClimateProfilesSelections,
@@ -67,8 +72,9 @@ export function formatChartExportFilename(
 ): string {
   const station = toKebabCase(stationLabel) || "unknown";
   const profilePart = profiles.join("-vs-");
-  const { variable, timeStep } = selections;
-  const variablePart =
-    extension === "png" && timeStep !== "hourly" ? `${variable}-${timeStep}` : variable;
-  return `${variablePart}_${profilePart}_${station}_${formatLocalIsoDate(date)}.${extension}`;
+  const { variable, timeStep, month } = selections;
+  const variableParts: string[] = [variable];
+  if (extension === "png" && timeStep !== "hourly") variableParts.push(timeStep);
+  if (extension === "png" && month !== "all") variableParts.push(month);
+  return `${variableParts.join("-")}_${profilePart}_${station}_${formatLocalIsoDate(date)}.${extension}`;
 }

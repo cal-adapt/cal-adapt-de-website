@@ -46,6 +46,12 @@ export function monthOfHour(hour: number): number {
   return month;
 }
 
+/** First hour of a month (1-12) and of the month after it. The whole year if no month is given. */
+export function monthHourRange(month?: number): [start: number, end: number] {
+  if (month == null) return [0, HOURS_PER_YEAR];
+  return [hourOfYear(month, 1, 0), month === 12 ? HOURS_PER_YEAR : hourOfYear(month + 1, 1, 0)];
+}
+
 /** Hourly values (length 8760) per variable, in display units. NaN where missing. */
 type HourlyProfile = Partial<Record<VariableId, number[]>>;
 

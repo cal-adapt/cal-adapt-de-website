@@ -6,6 +6,7 @@ import {
   DEFAULT_SELECTIONS,
   HOT_PERCENTILE_OPTIONS,
   MODEL_OPTIONS,
+  MONTH_OPTIONS,
   PERIOD_OPTIONS,
   PROFILE_OPTIONS,
   TIME_STEP_OPTIONS,
@@ -24,6 +25,7 @@ const PARAM_KEYS = {
   timeStep: "step",
   model: "model",
   variable: "variable",
+  month: "month",
 } as const satisfies Record<keyof ClimateProfilesSelections, string>;
 
 const values = <T extends string>(options: readonly { value: T }[]) => options.map((o) => o.value);
@@ -50,6 +52,7 @@ export function selectionsFromSearchParams(
     timeStep: read("timeStep", TIME_STEP_OPTIONS),
     model: read("model", MODEL_OPTIONS),
     variable: read("variable", VARIABLE_OPTIONS as readonly { value: VariableId }[]),
+    month: read("month", MONTH_OPTIONS),
   };
 }
 

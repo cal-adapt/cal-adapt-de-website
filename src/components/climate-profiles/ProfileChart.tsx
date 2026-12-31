@@ -14,7 +14,7 @@ import { extent } from "d3";
 
 import { formatDay, formatHour, formatMonth, formatValue } from "@/lib/climate-profiles/format";
 import { MONTH_LABELS } from "@/lib/climate-profiles/options";
-import { hourOfYear, HOURS_PER_YEAR } from "@/lib/climate-profiles/profiles";
+import { hourOfYear, HOURS_PER_YEAR, monthHourRange } from "@/lib/climate-profiles/profiles";
 
 import styles from "./ProfileChart.module.scss";
 
@@ -41,6 +41,8 @@ const SWATCH_WIDTH = 16;
 const KEY_GAP = 20;
 const KEY_TEXT_STYLE = { fontSize: "12px", fontWeight: 600 };
 const MONTH_STARTS = MONTH_LABELS.map((_, i) => hourOfYear(i + 1, 1, 0));
+// Days labeled on the x-axis when showing one month.
+const DAY_TICKS = [1, 8, 15, 22, 29];
 
 export interface ChartSeries {
   id: string;
@@ -54,6 +56,8 @@ export interface ChartSeries {
 
 export interface ProfileChartProps {
   series: ChartSeries[];
+  /** Show only this month (1-12). The whole year if omitted. */
+  month?: number;
   units: string;
   yAxisLabel: string;
   title: string;
@@ -62,6 +66,7 @@ export interface ProfileChartProps {
 
 export default function ProfileChart({
   series,
+  month,
   units,
   yAxisLabel,
   title,
@@ -75,6 +80,13 @@ export default function ProfileChart({
   const pointCount = series[0]?.values.length ?? HOURS_PER_YEAR;
   const hoursPerPoint = HOURS_PER_YEAR / pointCount;
   const isDaily = hoursPerPoint === 24;
+  const [startHour, endHour] = monthHourRange(month);
+  const firstIndex = startHour / hoursPerPoint;
+  const lastIndex = endHour / hoursPerPoint - 1;
+  const xTicks =
+    month == null
+      ? MONTH_STARTS
+      : DAY_TICKS.map((day) => hourOfYear(month, day, 0)).filter((hour) => hour < endHour);
 
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const titleWidth = Math.max(0, width - 2 * TITLE_PADDING_X);
@@ -85,24 +97,25 @@ export default function ProfileChart({
   const plotHeight = Math.max(0, height - marginTop - MARGIN.bottom);
 
   const { xScale, yScale } = useMemo(() => {
-    const values = extent(series.flatMap((s) => s.values).filter(Number.isFinite)) as [
-      number,
-      number,
-    ];
+    const shown = series.flatMap((s) => s.values.slice(firstIndex, lastIndex + 1));
+    const values = extent(shown.filter(Number.isFinite)) as [number, number];
     return {
-      xScale: scaleLinear<number>({ domain: [0, HOURS_PER_YEAR - 1], range: [0, plotWidth] }),
+      xScale: scaleLinear<number>({
+        domain: [startHour, lastIndex * hoursPerPoint],
+        range: [0, plotWidth],
+      }),
       yScale: scaleLinear<number>({
         domain: values[0] == null ? [0, 1] : values,
         range: [plotHeight, 0],
         nice: true,
       }),
     };
-  }, [series, plotWidth, plotHeight]);
+  }, [series, startHour, firstIndex, lastIndex, hoursPerPoint, plotWidth, plotHeight]);
 
   const handlePointerMove = (event: React.PointerEvent<SVGRectElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const index = Math.round(xScale.invert(event.clientX - rect.left) / hoursPerPoint);
-    setHoverIndex(Math.min(Math.max(index, 0), pointCount - 1));
+    setHoverIndex(Math.min(Math.max(index, firstIndex), lastIndex));
   };
 
   const hoverHour = hoverIndex != null ? hoverIndex * hoursPerPoint : null;
@@ -167,12 +180,12 @@ export default function ProfileChart({
                 width={plotWidth}
                 numTicks={Y_TICK_COUNT}
               />
-              {/* One line between each pair of months. The y-axis already marks the start of January. */}
+              {/* A line at each label except the first, which the y-axis already marks. */}
               <GridColumns
                 className={styles.grid}
                 scale={xScale}
                 height={plotHeight}
-                tickValues={MONTH_STARTS.slice(1)}
+                tickValues={xTicks.slice(1)}
               />
               <AxisLeft
                 scale={yScale}
@@ -192,8 +205,8 @@ export default function ProfileChart({
               <AxisBottom
                 top={plotHeight}
                 scale={xScale}
-                tickValues={MONTH_STARTS}
-                tickFormat={(h) => formatMonth(Number(h))}
+                tickValues={xTicks}
+                tickFormat={(h) => (month == null ? formatMonth(Number(h)) : formatDay(Number(h)))}
                 axisLineClassName={styles.axisLine}
                 hideTicks
                 tickLabelProps={() => ({
@@ -206,8 +219,8 @@ export default function ProfileChart({
               {series.map((s) => (
                 <LinePath
                   key={s.id}
-                  data={s.values}
-                  x={(_, i) => xScale(i * hoursPerPoint)}
+                  data={s.values.slice(firstIndex, lastIndex + 1)}
+                  x={(_, i) => xScale((firstIndex + i) * hoursPerPoint)}
                   y={(v) => yScale(v)}
                   defined={(v) => Number.isFinite(v)}
                   stroke={s.color}

@@ -4,6 +4,7 @@ import { formatChartExportFilename, formatChartSubtitle, formatDay, formatValue 
 import {
   type ClimateProfilesSelections,
   DEFAULT_SELECTIONS,
+  monthNumber,
   profileLabel,
   usesAdvancedSelections,
   withDefaultAdvanced,
@@ -13,6 +14,7 @@ import {
   dailyValues,
   hourOfYear,
   HOURS_PER_YEAR,
+  monthHourRange,
   monthOfHour,
   parseHourlyCsv,
   profileForItem,
@@ -216,6 +218,38 @@ describe("time step", () => {
       "temperature-daily-max_tmy_ksac_2026-11-25.png"
     );
     expect(formatChartExportFilename(daily, ["tmy"], "KSAC", date, "zip")).toBe(
+      "temperature_tmy_ksac_2026-11-25.zip"
+    );
+  });
+});
+
+describe("month", () => {
+  const july = { ...DEFAULT_SELECTIONS, month: "jul" as const };
+
+  it("covers every hour of the month, or the whole year", () => {
+    expect(monthNumber("all")).toBeUndefined();
+    expect(monthNumber("jan")).toBe(1);
+    expect(monthHourRange(monthNumber("jul"))).toEqual([hourOfYear(7, 1, 0), hourOfYear(8, 1, 0)]);
+    expect(monthHourRange(12)).toEqual([hourOfYear(12, 1, 0), HOURS_PER_YEAR]);
+    expect(monthHourRange()).toEqual([0, HOURS_PER_YEAR]);
+  });
+
+  it("round-trips through the URL as an advanced selection, without refetching", () => {
+    const params = selectionsToSearchParams(july);
+    expect(params.toString()).toBe("month=jul");
+    expect(selectionsFromSearchParams(params)).toEqual(july);
+    expect(searchFiltersKey(july)).toBe(searchFiltersKey(DEFAULT_SELECTIONS));
+    expect(usesAdvancedSelections(july)).toBe(true);
+    expect(withDefaultAdvanced(july)).toEqual(DEFAULT_SELECTIONS);
+  });
+
+  it("is named in the subtitle and figure, but not the data, which covers the year", () => {
+    const date = new Date(2026, 10, 25);
+    expect(formatChartSubtitle(july)).toBe("MPI-ESM1-2-HR, Mid-century (2.0°C), July");
+    expect(formatChartExportFilename(july, ["tmy"], "KSAC", date)).toBe(
+      "temperature-jul_tmy_ksac_2026-11-25.png"
+    );
+    expect(formatChartExportFilename(july, ["tmy"], "KSAC", date, "zip")).toBe(
       "temperature_tmy_ksac_2026-11-25.zip"
     );
   });
