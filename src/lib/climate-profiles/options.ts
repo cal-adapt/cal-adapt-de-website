@@ -30,14 +30,14 @@ const PROFILES: readonly ProfileConfig[] = [
   {
     value: "hot-shock",
     label: "Hot shock XMY",
-    description: "A year built around a short, intense heat wave.",
+    description: "A year made of the hottest version of each month.",
     collection: "xmy-shock",
     shockType: "hot",
   },
   {
     value: "cold-shock",
     label: "Cold shock XMY",
-    description: "A year built around a short, intense cold snap.",
+    description: "A year made of the coldest version of each month.",
     collection: "xmy-shock",
     shockType: "cold",
   },
