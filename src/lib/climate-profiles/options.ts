@@ -111,7 +111,7 @@ export type PeriodId = (typeof PERIOD_OPTIONS)[number]["value"];
 
 /**
  * STAC `model` values for the WRF simulations the profiles are built from.
- * Profiles are built per model, so the tool shows one model at a time.
+ * Profiles are built per model, so "all" draws one line per model instead of combining them.
  */
 export const MODEL_OPTIONS = [
   { value: "ec-earth3", label: "EC-Earth3" },
@@ -121,6 +121,13 @@ export const MODEL_OPTIONS = [
 ] as const satisfies readonly SelectOption[];
 
 export type ModelId = (typeof MODEL_OPTIONS)[number]["value"];
+
+export const MODEL_IDS: readonly ModelId[] = MODEL_OPTIONS.map((m) => m.value);
+
+export const ALL_MODELS_OPTION = { value: "all", label: "All models" } as const;
+
+/** A line on the chart: a profile, or a model when showing all models. */
+export type LineId = ProfileId | ModelId;
 
 export type VariableId =
   | "temperature"
@@ -253,7 +260,8 @@ export interface ClimateProfilesSelections {
   variable: VariableId;
   /** Advanced view. */
   timeStep: TimeStep;
-  model: ModelId;
+  /** "all" needs a daily time step: four hourly lines are too dense to read. */
+  model: ModelId | typeof ALL_MODELS_OPTION.value;
   hotPercentile: HotPercentile;
   coldPercentile: ColdPercentile;
 }
@@ -309,16 +317,21 @@ export function percentileFor(
 }
 
 /** The white paper's Figure 4 hues, adjusted to stand out from both the black TMY and white background. */
-const PROFILE_COLORS: Record<ProfileId, string> = {
+const LINE_COLORS: Record<LineId, string> = {
   tmy: "#000000",
   "hot-shock": "#ff3b30",
   "cold-shock": "#1890f0",
   "hot-persistence": "#d97a00",
   "cold-persistence": "#c44dff",
+  // Colorblind-friendly hues, for when every line is the same profile.
+  "ec-earth3": "#0072b2",
+  miroc6: "#d55e00",
+  "mpi-esm1-2-hr": "#009e73",
+  taiesm1: "#aa4499",
 };
 
-export function profileColor(id: ProfileId): string {
-  return PROFILE_COLORS[id];
+export function lineColor(id: LineId): string {
+  return LINE_COLORS[id];
 }
 
 /** e.g. "Hot shock XMY" or "Hot persistence XMY (90th percentile)". */
@@ -330,8 +343,13 @@ export function profileLabel(id: ProfileId, selections: ClimateProfilesSelection
   return `${label} (${labelFor(options, percentile)} percentile)`;
 }
 
-export function modelLabel(model: ModelId): string {
+export function modelLabel(model: string): string {
   return labelFor(MODEL_OPTIONS, model);
+}
+
+/** Key label for a line: the model when showing all models, otherwise the profile. */
+export function lineLabel(id: LineId, selections: ClimateProfilesSelections): string {
+  return selections.model === "all" ? modelLabel(id) : profileLabel(id as ProfileId, selections);
 }
 
 export function timeStepLabel(timeStep: TimeStep): string {

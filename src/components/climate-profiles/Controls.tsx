@@ -4,13 +4,14 @@ import { FormField, Select, type SelectOption } from "@/components/common/form";
 import Divider from "@/components/common/ui/Divider";
 import Switch from "@/components/common/ui/Switch";
 import {
+  ALL_MODELS_OPTION,
   type ClimateProfilesSelections,
   COLD_PERCENTILE_OPTIONS,
   type ColdPercentile,
+  DEFAULT_SELECTIONS,
   HOT_PERCENTILE_OPTIONS,
   type HotPercentile,
   MODEL_OPTIONS,
-  type ModelId,
   PERIOD_OPTIONS,
   type PeriodId,
   PROFILE_OPTIONS,
@@ -50,6 +51,16 @@ export default function Controls({
   // Percentiles only apply to persistence XMYs, so show each one only for its profile.
   const showHotPercentile = selections.profile === "hot-persistence";
   const showColdPercentile = selections.profile === "cold-persistence";
+  const hourly = selections.timeStep === "hourly";
+  const allModels = selections.model === "all";
+  const modelOptions: SelectOption[] = [
+    {
+      ...ALL_MODELS_OPTION,
+      disabled: hourly,
+      description: hourly ? "Not available for hourly data." : undefined,
+    },
+    ...MODEL_OPTIONS,
+  ];
 
   return (
     <div className={styles.root}>
@@ -104,15 +115,23 @@ export default function Controls({
             <FormField label="Time step" hint={CONTROL_TOOLTIPS.timeStep} hintVariant="tooltip">
               <Select
                 value={selections.timeStep}
-                onChange={(timeStep) => set({ timeStep: timeStep as TimeStep })}
+                onChange={(value) => {
+                  const timeStep = value as TimeStep;
+                  // All models isn't available for hourly data, so go back to one model.
+                  const model =
+                    timeStep === "hourly" && allModels
+                      ? DEFAULT_SELECTIONS.model
+                      : selections.model;
+                  set({ timeStep, model });
+                }}
                 options={TIME_STEP_OPTIONS}
               />
             </FormField>
             <FormField label="Model" hint={CONTROL_TOOLTIPS.model} hintVariant="tooltip">
               <Select
                 value={selections.model}
-                onChange={(model) => set({ model: model as ModelId })}
-                options={MODEL_OPTIONS}
+                onChange={(model) => set({ model: model as ClimateProfilesSelections["model"] })}
+                options={modelOptions}
                 disabled={disabled}
               />
             </FormField>
@@ -147,8 +166,11 @@ export default function Controls({
             {selections.profile !== "tmy" && (
               <Switch
                 label="Compare with TMY"
-                hint={CONTROL_TOOLTIPS.compareTmy}
-                checked={selections.compareTmy}
+                hint={
+                  allModels ? CONTROL_TOOLTIPS.compareTmyAllModels : CONTROL_TOOLTIPS.compareTmy
+                }
+                checked={selections.compareTmy && !allModels}
+                disabled={allModels}
                 onChange={(compareTmy) => set({ compareTmy })}
                 subtle
               />
