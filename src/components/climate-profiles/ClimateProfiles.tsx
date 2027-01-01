@@ -26,9 +26,11 @@ import {
   type ClimateProfilesSelections,
   eventType,
   getVariable,
-  profileColor,
+  lineColor,
+  type LineId,
+  lineLabel,
+  MODEL_IDS,
   type ProfileId,
-  profileLabel,
   STATIONS_COLLECTION,
   usesAdvancedSelections,
   withDefaultAdvanced,
@@ -61,14 +63,14 @@ const CHART_SOURCE = "Source: Cal-Adapt\nData: Climate Profiles (Eagle Rock Anal
 
 function toSeries(
   set: ProfileSet,
-  id: ProfileId,
+  id: LineId,
   selections: ClimateProfilesSelections
 ): ChartSeries | null {
   const hourly = set.profiles[id]?.[selections.variable];
   if (!hourly) return null;
   const { timeStep } = selections;
   const values = timeStep === "hourly" ? hourly : dailyValues(hourly, timeStep);
-  return { id, label: profileLabel(id, selections), color: profileColor(id), values };
+  return { id, label: lineLabel(id, selections), color: lineColor(id), values };
 }
 
 /** Closes the XMY "About" sections. */
@@ -123,34 +125,48 @@ const COPY_MDX_COMPONENTS: MDXComponents = {
 
 const COPY_ID = "cp-profile-copy";
 
-/** The selected profile, with the TMY behind it when "Compare with TMY" is on. */
+/** The selected profile, with the TMY behind it when "Compare with TMY" is on (one model only). */
 function viewerProfileIds(selections: ClimateProfilesSelections): ProfileId[] {
-  const { profile, compareTmy } = selections;
-  return compareTmy && profile !== "tmy" ? ["tmy", profile] : [profile];
+  const { profile, compareTmy, model } = selections;
+  return compareTmy && profile !== "tmy" && model !== "all" ? ["tmy", profile] : [profile];
+}
+
+/** The lines on the chart, in drawing order. */
+function viewerLineIds(selections: ClimateProfilesSelections): readonly LineId[] {
+  return selections.model === "all" ? MODEL_IDS : viewerProfileIds(selections);
 }
 
 // Thinner lines when comparing, so the TMY shows through the XMY drawn on top of it.
 const COMPARED_LINE_WIDTH = 0.5;
 // Daily values don't overlap as densely, so they can use a thicker line.
 const DAILY_LINE_WIDTH = 1.5;
+const ALL_MODELS_LINE_WIDTH = 1;
 
 function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelections): ChartSeries[] {
   if (!set) return [];
-  const ids = viewerProfileIds(selections);
+  const ids = viewerLineIds(selections);
   const comparing = ids.length > 1;
   const daily = selections.timeStep !== "hourly";
-  const width = daily ? DAILY_LINE_WIDTH : comparing ? COMPARED_LINE_WIDTH : undefined;
+  const width =
+    selections.model === "all"
+      ? ALL_MODELS_LINE_WIDTH
+      : daily
+        ? DAILY_LINE_WIDTH
+        : comparing
+          ? COMPARED_LINE_WIDTH
+          : undefined;
   return ids
     .map((id) => toSeries(set, id, selections))
     .filter((s): s is ChartSeries => s != null)
     .map((s) => ({ ...s, width }));
 }
 
-/** Heat waves or cold snaps to shade on the chart. */
+/** Heat waves or cold snaps to shade on the chart (one model only). */
 function buildEvents(
   set: ProfileSet | null,
   selections: ClimateProfilesSelections
 ): ChartEvents | null {
+  if (selections.model === "all") return null;
   const type = eventType(selections);
   const hourly = set?.profiles[selections.profile]?.temperature;
   const tmy = set?.profiles.tmy?.temperature;
@@ -159,7 +175,7 @@ function buildEvents(
   const { threshold, events } = findEvents(hourly, tmy, type.extreme);
   const [value, side] = type.extreme === "hot" ? ["highs", "above"] : ["lows", "below"];
   return {
-    color: profileColor(selections.profile),
+    color: lineColor(selections.profile),
     keyLabel: `${type.singular}: ${MIN_EVENT_DAYS}+ days with ${value} ${side} ${threshold}°F`,
     events: events.map((event) => ({
       ...event,
@@ -220,18 +236,19 @@ export default function ClimateProfiles() {
     });
   }, [selections, stationLabel]);
 
-  // "Data" downloads the source CSV of each profile on the chart, zipped when comparing.
+  // "Data" downloads the source CSV of each line on the chart, zipped when there's more than one.
   const handleDownloadData = useCallback(() => {
     const urls = result.data?.sourceUrls;
     if (!urls) return;
-    const ids = viewerProfileIds(selections);
+    const lineUrls = viewerLineIds(selections).flatMap((id) => urls[id] ?? []);
+    const profileIds = viewerProfileIds(selections);
     const download =
-      ids.length > 1
+      lineUrls.length > 1
         ? downloadUrlsAsZip(
-            ids.map((id) => urls[id]),
-            formatChartExportFilename(selections, ids, stationLabel, new Date(), "zip")
+            lineUrls,
+            formatChartExportFilename(selections, profileIds, stationLabel, new Date(), "zip")
           )
-        : downloadUrlAsFile(urls[ids[0]], urls[ids[0]].split("/").pop() ?? `${ids[0]}.csv`);
+        : downloadUrlAsFile(lineUrls[0], lineUrls[0].split("/").pop() ?? `${profileIds[0]}.csv`);
     download.catch((error) => {
       console.error("[climate-profiles] data download failed:", error);
     });
@@ -259,11 +276,7 @@ export default function ClimateProfiles() {
           through the day and across seasons, which affects how much power people use and produce.
           These profiles are computer-simulated weather, not observations or forecasts. They show
           what a typical or extreme year could look like at different levels of global warming, from
-          today&apos;s climate to mid-to-late century.{" "}
-          <strong>
-            To save the chart as an image or get the underlying data, select Download above the
-            chart.
-          </strong>
+          today&apos;s climate to mid-to-late century.
         </p>
         <p className={styles.introCopy}>Cal-Adapt offers two kinds of climate profiles:</p>
         <ul className={styles.introList}>
@@ -292,7 +305,7 @@ export default function ClimateProfiles() {
                 { id: "chart", label: "Figure (.png)", onSelect: handleExportChart },
                 {
                   id: "data",
-                  label: viewerProfileIds(selections).length > 1 ? "Data (.zip)" : "Data (.csv)",
+                  label: viewerLineIds(selections).length > 1 ? "Data (.zip)" : "Data (.csv)",
                   onSelect: handleDownloadData,
                 },
               ]}

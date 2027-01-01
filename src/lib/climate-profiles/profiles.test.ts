@@ -281,6 +281,42 @@ describe("time step", () => {
   });
 });
 
+describe("all models", () => {
+  const all: ClimateProfilesSelections = {
+    ...DEFAULT_SELECTIONS,
+    profile: "hot-shock",
+    timeStep: "daily-max",
+    model: "all",
+  };
+
+  it("searches one profile without filtering by model", () => {
+    const filters = buildSearchFilters(all);
+    expect(filters.collectionFilter).toBe("(collection='xmy-shock' AND shock_type='hot')");
+    expect(filters.modelFilter).toBeUndefined();
+  });
+
+  it("refetches when the profile changes, unlike a single model", () => {
+    const other = { profile: "cold-shock" } as const;
+    expect(searchFiltersKey({ ...all, ...other })).not.toBe(searchFiltersKey(all));
+    const single = { ...all, model: "miroc6" } as const;
+    expect(searchFiltersKey({ ...single, ...other })).toBe(searchFiltersKey(single));
+  });
+
+  it("is only read from the URL with a daily time step", () => {
+    const params = selectionsToSearchParams(all);
+    expect(selectionsFromSearchParams(params)).toEqual(all);
+    params.delete("step");
+    expect(selectionsFromSearchParams(params).model).toBe(DEFAULT_SELECTIONS.model);
+  });
+
+  it("names the profile in the subtitle and file name, since the key lists the models", () => {
+    expect(formatChartSubtitle(all)).toBe("Hot shock XMY, Daily maximum, Mid-century (2.0°C)");
+    expect(formatChartExportFilename(all, ["hot-shock"], "KSAC", new Date(2026, 10, 25))).toBe(
+      "temperature-daily-max_hot-shock-all-models_ksac_2026-11-25.png"
+    );
+  });
+});
+
 describe("isStationId", () => {
   it("accepts STAC location slugs and rejects anything that could break a CQL filter", () => {
     expect(isStationId("burbank-glendale-pasadena_airport_kbur")).toBe(true);

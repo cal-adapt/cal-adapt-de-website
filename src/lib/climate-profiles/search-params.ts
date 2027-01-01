@@ -1,6 +1,7 @@
 import { type ReadableSearchParams, readEnumParam } from "@/utils/search-params";
 
 import {
+  ALL_MODELS_OPTION,
   type ClimateProfilesSelections,
   COLD_PERCENTILE_OPTIONS,
   DEFAULT_SELECTIONS,
@@ -39,6 +40,7 @@ export function selectionsFromSearchParams(
   ) => readEnumParam(params, PARAM_KEYS[key], values(options), DEFAULT_SELECTIONS[key] as T);
 
   const profile = read("profile", PROFILE_OPTIONS);
+  const timeStep = read("timeStep", TIME_STEP_OPTIONS);
 
   return {
     station: rawStation && isStationId(rawStation) ? rawStation : DEFAULT_SELECTIONS.station,
@@ -49,8 +51,12 @@ export function selectionsFromSearchParams(
     hotPercentile: read("hotPercentile", HOT_PERCENTILE_OPTIONS),
     coldPercentile: read("coldPercentile", COLD_PERCENTILE_OPTIONS),
     period: read("period", PERIOD_OPTIONS),
-    timeStep: read("timeStep", TIME_STEP_OPTIONS),
-    model: read("model", MODEL_OPTIONS),
+    timeStep,
+    // All models needs a daily time step.
+    model: read(
+      "model",
+      timeStep === "hourly" ? MODEL_OPTIONS : [ALL_MODELS_OPTION, ...MODEL_OPTIONS]
+    ),
     variable: read("variable", VARIABLE_OPTIONS as readonly { value: VariableId }[]),
   };
 }

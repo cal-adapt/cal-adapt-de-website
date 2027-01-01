@@ -20,6 +20,8 @@ import { normalizeDownloadUrl } from "@/utils/url";
 import {
   type ClimateProfilesSelections,
   getProfile,
+  type LineId,
+  MODEL_IDS,
   percentileFor,
   PROFILE_IDS,
   type ProfileId,
@@ -49,10 +51,11 @@ export function monthOfHour(hour: number): number {
 /** Hourly values (length 8760) per variable, in display units. NaN where missing. */
 type HourlyProfile = Partial<Record<VariableId, number[]>>;
 
+/** Every profile for one model, or every model for one profile when showing all models. */
 export interface ProfileSet {
-  profiles: Record<ProfileId, HourlyProfile>;
+  profiles: Partial<Record<LineId, HourlyProfile>>;
   /** https URLs of the CSVs. */
-  sourceUrls: Record<ProfileId, string>;
+  sourceUrls: Partial<Record<LineId, string>>;
 }
 
 /**
@@ -151,12 +154,16 @@ function profileClause(id: ProfileId, selections: ClimateProfilesSelections): st
   return `(${parts.join(" AND ")})`;
 }
 
-/** STAC filters for one search that returns every profile's items. */
+/** STAC filters for one search that returns every item in the `ProfileSet`. */
 export function buildSearchFilters(selections: ClimateProfilesSelections): ItemSearchFilters {
+  const { model, profile } = selections;
   return {
-    collectionFilter: `(${PROFILE_IDS.map((id) => profileClause(id, selections)).join(" OR ")})`,
+    collectionFilter:
+      model === "all"
+        ? profileClause(profile, selections)
+        : `(${PROFILE_IDS.map((id) => profileClause(id, selections)).join(" OR ")})`,
     locationFilter: `location='${selections.station}'`,
-    modelFilter: `model='${selections.model}'`,
+    modelFilter: model === "all" ? undefined : `model='${model}'`,
     timePeriodFilter: `time_period='${selections.period}'`,
   };
 }
@@ -177,13 +184,24 @@ export function profileForItem(
   });
 }
 
+/** Which line of the `ProfileSet` a STAC item belongs to, or undefined if none. */
+function lineForItem(item: StacItem, selections: ClimateProfilesSelections): LineId | undefined {
+  const profile = profileForItem(item, selections);
+  if (selections.model !== "all") return profile;
+  return profile === selections.profile
+    ? MODEL_IDS.find((model) => model === item.properties.model)
+    : undefined;
+}
+
 /**
  * Cache key over the selections that change the request. Which profiles are
- * shown and the variable are display-only.
+ * shown and the variable are display-only, except that all models loads only one profile.
  */
 export function searchFiltersKey(selections: ClimateProfilesSelections): string {
-  const { station, period, model, hotPercentile, coldPercentile } = selections;
-  return [station, period, model, hotPercentile, coldPercentile].join("|");
+  const { station, period, model, profile, hotPercentile, coldPercentile } = selections;
+  const key = [station, period, model, hotPercentile, coldPercentile];
+  if (model === "all") key.push(profile);
+  return key.join("|");
 }
 
 export async function fetchProfiles(
@@ -191,22 +209,23 @@ export async function fetchProfiles(
   { signal }: { signal?: AbortSignal } = {}
 ): Promise<ProfileSet> {
   const items = await calAdaptApi.stac.searchItems(buildSearchFilters(selections), { signal });
-  const csvUrls = new Map<ProfileId, string>();
+  const csvUrls = new Map<LineId, string>();
   for (const item of items.features) {
-    const id = profileForItem(item, selections);
+    const id = lineForItem(item, selections);
     if (id && item.assets.csv) csvUrls.set(id, assetUrl(item, "csv"));
   }
 
+  const ids: readonly LineId[] = selections.model === "all" ? MODEL_IDS : PROFILE_IDS;
   const loaded = await Promise.all(
-    PROFILE_IDS.map(async (id) => {
+    ids.map(async (id) => {
       const url = csvUrls.get(id);
-      if (!url) throw new Error(`No CSV item found for profile "${id}"`);
+      if (!url) throw new Error(`No CSV item found for "${id}"`);
       return { id, url, values: parseHourlyCsv(await fetchCsvText(url, signal)) };
     })
   );
   return {
-    profiles: Object.fromEntries(loaded.map((p) => [p.id, p.values])) as ProfileSet["profiles"],
-    sourceUrls: Object.fromEntries(loaded.map((p) => [p.id, p.url])) as ProfileSet["sourceUrls"],
+    profiles: Object.fromEntries(loaded.map((p) => [p.id, p.values])),
+    sourceUrls: Object.fromEntries(loaded.map((p) => [p.id, p.url])),
   };
 }
 
