@@ -20,9 +20,11 @@ import {
   formatChartExportFilename,
   formatChartSubtitle,
   formatChartTitle,
+  formatDayRange,
 } from "@/lib/climate-profiles/format";
 import {
   type ClimateProfilesSelections,
+  eventType,
   getVariable,
   lineColor,
   type LineId,
@@ -36,6 +38,8 @@ import {
 import {
   dailyValues,
   fetchProfiles,
+  findEvents,
+  MIN_EVENT_DAYS,
   type ProfileSet,
   searchFiltersKey,
 } from "@/lib/climate-profiles/profiles";
@@ -51,7 +55,7 @@ import PersistenceXmyCopy from "./copy/persistence-xmy.mdx";
 import ShockXmyCopy from "./copy/shock-xmy.mdx";
 import TmyCopy from "./copy/tmy.mdx";
 import Controls from "./Controls";
-import ProfileChart, { type ChartSeries } from "./ProfileChart";
+import ProfileChart, { type ChartEvents, type ChartSeries } from "./ProfileChart";
 
 import styles from "./ClimateProfiles.module.scss";
 
@@ -157,6 +161,29 @@ function buildSeries(set: ProfileSet | null, selections: ClimateProfilesSelectio
     .map((s) => ({ ...s, width }));
 }
 
+/** Heat waves or cold snaps to shade on the chart (one model only). */
+function buildEvents(
+  set: ProfileSet | null,
+  selections: ClimateProfilesSelections
+): ChartEvents | null {
+  if (selections.model === "all") return null;
+  const type = eventType(selections);
+  const hourly = set?.profiles[selections.profile]?.temperature;
+  const tmy = set?.profiles.tmy?.temperature;
+  if (!type || !selections.showEvents || !hourly || !tmy) return null;
+
+  const { threshold, events } = findEvents(hourly, tmy, type.extreme);
+  const [value, side] = type.extreme === "hot" ? ["highs", "above"] : ["lows", "below"];
+  return {
+    color: lineColor(selections.profile),
+    keyLabel: `${type.singular}: ${MIN_EVENT_DAYS}+ days with ${value} ${side} ${threshold}°F`,
+    events: events.map((event) => ({
+      ...event,
+      note: `${type.singular}: ${formatDayRange(event.startDay, event.days)}, ${event.days} days ${side} ${threshold}°F`,
+    })),
+  };
+}
+
 export default function ClimateProfiles() {
   const router = useRouter();
   const pathname = usePathname();
@@ -186,6 +213,7 @@ export default function ClimateProfiles() {
     fetchProfiles(selections, { signal })
   );
   const series = useMemo(() => buildSeries(result.data, selections), [result.data, selections]);
+  const events = useMemo(() => buildEvents(result.data, selections), [result.data, selections]);
   const variable = getVariable(selections.variable);
   const stations = useStacSeries(STATIONS_COLLECTION, () =>
     fetchStationOptions(STATIONS_COLLECTION)
@@ -303,6 +331,7 @@ export default function ClimateProfiles() {
           >
             <ProfileChart
               series={series}
+              events={events}
               units={variable.units}
               yAxisLabel={`${variable.label} (${variable.units})`}
               title={title}

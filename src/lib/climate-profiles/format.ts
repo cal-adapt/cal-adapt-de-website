@@ -18,6 +18,15 @@ export function formatMonth(hour: number): string {
   return MONTH_LABELS[monthOfHour(hour) - 1];
 }
 
+/** e.g. "Aug 14–20" or "Aug 29–Sep 2". */
+export function formatDayRange(startDay: number, days: number): string {
+  const start = formatDay(startDay * 24);
+  const end = formatDay((startDay + days - 1) * 24);
+  const [startMonth] = start.split(" ");
+  const [endMonth, endDate] = end.split(" ");
+  return `${start}–${startMonth === endMonth ? endDate : end}`;
+}
+
 /** "Jul 16" for an hour of year. */
 export function formatDay(hour: number): string {
   const month = monthOfHour(hour);

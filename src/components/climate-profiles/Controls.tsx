@@ -9,6 +9,7 @@ import {
   COLD_PERCENTILE_OPTIONS,
   type ColdPercentile,
   DEFAULT_SELECTIONS,
+  eventType,
   HOT_PERCENTILE_OPTIONS,
   type HotPercentile,
   MODEL_OPTIONS,
@@ -51,6 +52,7 @@ export default function Controls({
   // Percentiles only apply to persistence XMYs, so show each one only for its profile.
   const showHotPercentile = selections.profile === "hot-persistence";
   const showColdPercentile = selections.profile === "cold-persistence";
+  const event = eventType(selections);
   const hourly = selections.timeStep === "hourly";
   const allModels = selections.model === "all";
   const modelOptions: SelectOption[] = [
@@ -167,11 +169,23 @@ export default function Controls({
               <Switch
                 label="Compare with TMY"
                 hint={
-                  allModels ? CONTROL_TOOLTIPS.compareTmyAllModels : CONTROL_TOOLTIPS.compareTmy
+                  allModels ? CONTROL_TOOLTIPS.unavailableAllModels : CONTROL_TOOLTIPS.compareTmy
                 }
                 checked={selections.compareTmy && !allModels}
                 disabled={allModels}
                 onChange={(compareTmy) => set({ compareTmy })}
+                subtle
+              />
+            )}
+            {event && (
+              <Switch
+                label={`Show ${event.plural}`}
+                hint={
+                  allModels ? CONTROL_TOOLTIPS.unavailableAllModels : CONTROL_TOOLTIPS.showEvents
+                }
+                checked={selections.showEvents && !allModels}
+                disabled={allModels}
+                onChange={(showEvents) => set({ showEvents })}
                 subtle
               />
             )}

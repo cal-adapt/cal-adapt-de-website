@@ -256,6 +256,8 @@ export interface ClimateProfilesSelections {
   profile: ProfileId;
   /** Advanced view: also draw the TMY behind an XMY. */
   compareTmy: boolean;
+  /** Shade heat waves or cold snaps. See `eventType`. */
+  showEvents: boolean;
   period: PeriodId;
   variable: VariableId;
   /** Advanced view. */
@@ -274,6 +276,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
   station: "sacramento_executive_airport_ksac",
   profile: "tmy",
   compareTmy: false,
+  showEvents: false,
   period: "mid-century",
   variable: "temperature",
   timeStep: "hourly",
@@ -285,6 +288,7 @@ export const DEFAULT_SELECTIONS: ClimateProfilesSelections = {
 /** Selections that live under Advanced view. */
 const ADVANCED_KEYS = [
   "compareTmy",
+  "showEvents",
   "timeStep",
   "model",
   "hotPercentile",
@@ -358,4 +362,23 @@ export function timeStepLabel(timeStep: TimeStep): string {
 
 export function periodLabel(period: PeriodId): string {
   return labelFor(PERIOD_OPTIONS, period);
+}
+
+export interface EventType {
+  extreme: "hot" | "cold";
+  singular: string;
+  plural: string;
+}
+
+// Persistence XMYs join hours from different years, so their events aren't real heat waves.
+const EVENT_TYPES: Partial<Record<ProfileId, EventType>> = {
+  "hot-shock": { extreme: "hot", singular: "Heat wave", plural: "heat waves" },
+  "cold-shock": { extreme: "cold", singular: "Cold snap", plural: "cold snaps" },
+  "hot-persistence": { extreme: "hot", singular: "Hot stretch", plural: "hot stretches" },
+  "cold-persistence": { extreme: "cold", singular: "Cold stretch", plural: "cold stretches" },
+};
+
+/** The kind of event to look for in the profile, or null for the TMY and other variables. */
+export function eventType({ profile, variable }: ClimateProfilesSelections): EventType | null {
+  return variable === "temperature" ? (EVENT_TYPES[profile] ?? null) : null;
 }

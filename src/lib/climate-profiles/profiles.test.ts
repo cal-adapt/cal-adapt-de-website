@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { formatChartExportFilename, formatChartSubtitle, formatDay, formatValue } from "./format";
+import {
+  formatChartExportFilename,
+  formatChartSubtitle,
+  formatDay,
+  formatDayRange,
+  formatValue,
+} from "./format";
 import {
   type ClimateProfilesSelections,
   DEFAULT_SELECTIONS,
+  eventType,
   profileLabel,
   usesAdvancedSelections,
   withDefaultAdvanced,
@@ -11,6 +18,7 @@ import {
 import {
   buildSearchFilters,
   dailyValues,
+  findEvents,
   hourOfYear,
   HOURS_PER_YEAR,
   monthOfHour,
@@ -93,6 +101,54 @@ describe("dailyValues", () => {
     values[23] = NaN;
     values.fill(NaN, 24, 48);
     expect(dailyValues(values, "daily-max").slice(0, 3)).toEqual([22, NaN, 23]);
+  });
+});
+
+describe("findEvents", () => {
+  // Each day is one value: 50, except 5% of days at 60 (hot) and 5% at 40 (cold).
+  const year = (byDay: (day: number) => number) =>
+    Array.from({ length: HOURS_PER_YEAR }, (_, hour) => byDay(Math.floor(hour / 24)));
+  const tmy = year((day) => (day % 20 === 0 ? 60 : day % 20 === 10 ? 40 : 50));
+  const withDays = (days: number[], value: number) =>
+    year((day) => (days.includes(day) ? value : 50));
+
+  it("finds runs of at least 3 days past the threshold", () => {
+    const hourly = withDays([10, 11, 12, 100, 101, 200, 201, 202, 203], 90);
+    expect(findEvents(hourly, tmy, "hot").events).toEqual([
+      { startDay: 10, days: 3 },
+      { startDay: 200, days: 4 },
+    ]);
+  });
+
+  it("finds cold events", () => {
+    const { threshold, events } = findEvents(withDays([0, 1, 2], 10), tmy, "cold");
+    expect(events).toEqual([{ startDay: 0, days: 3 }]);
+    expect(threshold).toBeLessThanOrEqual(50);
+  });
+
+  it("keeps an event that runs through December 31", () => {
+    expect(findEvents(withDays([362, 363, 364], 90), tmy, "hot").events).toEqual([
+      { startDay: 362, days: 3 },
+    ]);
+  });
+
+  it("ends an event at a day with no data", () => {
+    const hourly = withDays([10, 11, 12, 13, 14], 90);
+    hourly.fill(NaN, 12 * 24, 13 * 24);
+    expect(findEvents(hourly, tmy, "hot").events).toEqual([]);
+  });
+
+  it("formats event dates", () => {
+    expect(formatDayRange(hourOfYear(8, 14, 0) / 24, 7)).toBe("Aug 14–20");
+    expect(formatDayRange(hourOfYear(8, 29, 0) / 24, 5)).toBe("Aug 29–Sep 2");
+  });
+
+  it("only looks for events in the air temperature of an XMY", () => {
+    expect(eventType({ ...DEFAULT_SELECTIONS, profile: "hot-shock" })?.singular).toBe("Heat wave");
+    expect(eventType(DEFAULT_SELECTIONS)).toBeNull();
+    expect(
+      eventType({ ...DEFAULT_SELECTIONS, profile: "hot-shock", variable: "windSpeed" })
+    ).toBeNull();
   });
 });
 
@@ -179,6 +235,10 @@ describe("search params", () => {
   });
 
   it("stores the TMY comparison", () => {
+    const events = { ...DEFAULT_SELECTIONS, showEvents: true };
+    expect(selectionsToSearchParams(events).toString()).toBe("events=on");
+    expect(selectionsFromSearchParams(new URLSearchParams("events=on"))).toEqual(events);
+
     const compare = { ...DEFAULT_SELECTIONS, profile: "hot-shock" as const, compareTmy: true };
     const params = selectionsToSearchParams(compare);
     expect(params.toString()).toBe("profile=hot-shock&tmy=on");

@@ -19,6 +19,7 @@ const PARAM_KEYS = {
   station: "station",
   profile: "profile",
   compareTmy: "tmy",
+  showEvents: "events",
   hotPercentile: "hot",
   coldPercentile: "cold",
   period: "period",
@@ -46,6 +47,7 @@ export function selectionsFromSearchParams(
     profile,
     // Only an XMY can be compared with the TMY.
     compareTmy: profile !== "tmy" && params.get(PARAM_KEYS.compareTmy) === "on",
+    showEvents: params.get(PARAM_KEYS.showEvents) === "on",
     hotPercentile: read("hotPercentile", HOT_PERCENTILE_OPTIONS),
     coldPercentile: read("coldPercentile", COLD_PERCENTILE_OPTIONS),
     period: read("period", PERIOD_OPTIONS),
