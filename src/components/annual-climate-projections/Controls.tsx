@@ -2,6 +2,7 @@
 
 import { FormField, Select } from "@/components/common/form";
 import Divider from "@/components/common/ui/Divider";
+import Switch from "@/components/common/ui/Switch";
 import {
   type AnnualClimateProjectionsSelections,
   ENSEMBLE_OPTIONS,
@@ -14,8 +15,6 @@ import {
   withEnsemble,
 } from "@/lib/annual-climate-projections/options";
 import { CONTROL_TOOLTIPS } from "@/lib/annual-climate-projections/tooltips";
-
-import Switch from "./Switch";
 
 import styles from "./Controls.module.scss";
 
