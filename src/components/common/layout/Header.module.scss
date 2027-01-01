@@ -1,29 +1,27 @@
 @use "@/styles/abstracts" as *;
 
-$bar-height: 72px;
-$panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
-
 .header {
-  position: absolute;
-  top: var(--banner-height, 0px);
-  left: 0;
-  right: 0;
+  position: sticky;
+  top: 0;
   z-index: z(3);
+  background-color: color(white);
+  color: color(black);
+  // Pages size against this bar height, so the hairline cannot be a border.
+  box-shadow: 0 1px 0 color(grey-2);
+}
+
+.overlay {
+  margin-bottom: calc(var(--header-bar-height) * -1);
 }
 
 .nav {
   @include flex(row, flex-start, center, spacer(4));
   position: relative;
   width: 100%;
-  max-width: max-w(global);
-  height: $bar-height;
+  max-width: calc(#{max-w(global)} + var(--gutter) * 2);
+  height: var(--header-bar-height);
   margin: 0 auto;
-  padding: 0 spacer(4);
-  color: color(white);
-
-  @include breakpoint(large) {
-    padding: 0 spacer(6);
-  }
+  padding: 0 var(--gutter);
 }
 
 .logoLink {
@@ -31,15 +29,18 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   flex-shrink: 0;
 
   .logo {
-    height: 2.25em;
+    display: block;
+    height: 2.6rem;
+    width: auto;
   }
 }
 
 .links {
   display: none;
 
-  @include breakpoint(large) {
+  @include breakpoint(medium) {
     @include flex(row, flex-start, center, spacer(1));
+    align-self: stretch;
     margin-left: spacer(4);
   }
 }
@@ -50,9 +51,9 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 
 .navItem {
-  @include type-item(button);
-  @include flex(row, center, center, spacer(1));
-  @include transition("background-color");
+  @include type-item(ui);
+  @include flex(row, center, center, 6px);
+  @include transition("background-color, color");
   @include focus-ring;
   background-color: transparent;
   color: inherit;
@@ -65,17 +66,17 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 
   &:hover,
   &.navItemOpen {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: color(grey-1);
     text-decoration: none;
   }
 }
 
-.quietLink {
+.assessmentBarLink {
   display: none;
-  opacity: 0.85;
+  color: color(grey-4);
 
   &:hover {
-    opacity: 1;
+    color: color(black);
   }
 
   @include breakpoint(large) {
@@ -84,17 +85,18 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 
 .cta {
-  display: none;
   white-space: nowrap;
-
-  @include breakpoint(medium) {
-    display: inline-flex;
-  }
 }
 
 .chevron {
-  @include transition("transform");
+  @include transition("transform, color");
   flex-shrink: 0;
+  color: color(grey-4);
+
+  .navItem:hover &,
+  .navItemOpen & {
+    color: color(black);
+  }
 
   &.chevronOpen {
     transform: rotate(180deg);
@@ -103,27 +105,28 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 
 .externalIcon {
   flex-shrink: 0;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
-/* ---------- Desktop panels ---------- */
-
 .menu {
-  position: relative;
+  @include flex(row, flex-start, center);
+  align-self: stretch;
+  position: static;
 }
 
 .panel {
   position: absolute;
   top: calc(100% + spacer(2));
-  left: 0;
-  min-width: 220px;
-  padding: spacer(2);
+  left: var(--gutter);
+  width: max-content;
+  max-width: calc(100% - var(--gutter) * 2);
+  padding: 0;
   background-color: color(white);
   color: color(black);
+  border: 1px solid color(grey-2);
   border-radius: rounded(2);
-  box-shadow: $panel-shadow;
 
-  // Invisible bridge over the gap below the button, so hover survives the trip to the panel.
+  // Keeps the menu open while the pointer crosses the gap.
   &::before {
     content: "";
     position: absolute;
@@ -134,53 +137,17 @@ $panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   }
 }
 
-.panelSubsection {
-  margin-top: spacer(2);
-  padding-top: spacer(4);
-  border-top: 1px solid color(grey-2);
-}
-
 .panelHeading {
-  @include type-item(overline);
-  @include flex(row, flex-start, center, spacer(2));
+  @include type-item(eyebrow);
   margin: 0 0 spacer(2);
   padding: 0 spacer(2);
   color: color(grey-4);
-}
-
-.betaNote {
-  text-transform: none;
-  letter-spacing: 0;
-
-  &::before {
-    content: "·";
-    margin-right: spacer(2);
-  }
 }
 
 .panelList {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.toolLink {
-  @include type-item(body);
-  @include flex(row, flex-start, center, spacer(3));
-  @include transition("background-color");
-  padding: spacer(2);
-  border-radius: rounded(2);
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover {
-    background-color: color(grey-1);
-    text-decoration: none;
-
-    .iconTile {
-      background-color: color(blue-2);
-    }
-  }
 }
 
 $tile-size: 32px;
@@ -197,10 +164,11 @@ $tile-size: 32px;
 }
 
 .compactLink {
-  @include flex(row, flex-start, center, spacer(2));
+  @include type-item(ui);
+  @include flex(row, flex-start, center, 6px);
   @include transition("background-color");
-  padding: spacer(2);
-  border-radius: rounded(1);
+  padding: spacer(2) spacer(3);
+  border-radius: rounded(2);
   text-decoration: none;
   white-space: nowrap;
 
@@ -210,21 +178,175 @@ $tile-size: 32px;
   }
 }
 
-/* ---------- Mobile ---------- */
+$mega-column-width: 360px;
 
-.mobile {
-  @include flex;
+.megaInner {
+  @include flex(row, flex-start, flex-start, spacer(6));
+  padding: spacer(5);
+}
+
+.megaFooter {
+  padding: spacer(2) spacer(4);
+  border-top: 1px solid color(grey-2);
 
   @include breakpoint(large) {
     display: none;
   }
 }
 
+.megaColumn {
+  flex: 0 1 $mega-column-width;
+  min-width: 0;
+}
+
+.megaItem {
+  min-width: 0;
+}
+
+.megaColumn .panelList > li + li {
+  margin-top: spacer(1);
+}
+
+.megaLink {
+  @include type-item(body);
+  @include flex(row, flex-start, flex-start, spacer(3));
+  @include transition("background-color");
+  @include focus-ring;
+  padding: spacer(2);
+  border-radius: rounded(2);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background-color: color(grey-1);
+    text-decoration: none;
+
+    .iconTile {
+      background-color: color(blue-2);
+    }
+  }
+}
+
+.megaText {
+  @include flex(column, flex-start, flex-start, spacer(1));
+  min-width: 0;
+}
+
+.megaName {
+  @include type-item(body-2);
+  font-size: 1.5rem;
+  @include flex(row, flex-start, center, spacer(2), wrap);
+}
+
+.megaDescription {
+  @include type-item(small);
+  color: color(grey-4);
+}
+
+.chips {
+  @include flex(row, flex-start, center, spacer(2), wrap);
+  margin: spacer(1) 0 spacer(2);
+  padding: 0 spacer(2) 0 calc(#{spacer(2)} + #{$tile-size} + #{spacer(3)});
+  list-style: none;
+}
+
+.chip {
+  @include type-item(small);
+  @include transition("background-color, border-color");
+  @include focus-ring;
+  display: block;
+  padding: spacer(1) spacer(3);
+  border: 1px solid color(grey-2);
+  border-radius: rounded(pill);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: color(blue-1);
+    border-color: color(blue-3);
+    text-decoration: none;
+  }
+}
+
+.feature {
+  @include flex(column, flex-start, stretch);
+  @include focus-ring;
+  display: none;
+  flex: 0 0 280px;
+  overflow: hidden;
+  border: 1px solid color(grey-2);
+  border-radius: rounded(2);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: color(blue-3);
+    text-decoration: none;
+  }
+
+  @include breakpoint(xlarge) {
+    display: flex;
+  }
+}
+
+.featureImage {
+  position: relative;
+  display: block;
+  height: 140px;
+  background-color: color(grey-1);
+  border-bottom: 1px solid color(grey-2);
+}
+
+.featureBody {
+  @include flex(column, flex-start, flex-start, spacer(1));
+  padding: spacer(3) spacer(4) spacer(4);
+}
+
+.featureHazard {
+  @include type-item(eyebrow);
+  color: color(grey-4);
+}
+
+.featureTitle {
+  @include type-item(heading-6);
+  color: color(black);
+}
+
+.featureSummary {
+  @include type-item(small);
+  line-height: 1.5;
+  color: color(grey-4);
+}
+
+.featureCta {
+  @include type-item(small);
+  @include flex(row, flex-start, center, spacer(1));
+  margin-top: spacer(1);
+  color: color(blue-5);
+  font-weight: 600;
+}
+
+.mobile {
+  @include flex;
+
+  @include breakpoint(medium) {
+    display: none;
+  }
+}
+
+$menu-button-size: 44px;
+// Same size as the announcement close icon.
+$menu-icon-size: 14px;
+
 .menuButton {
   @include flex(row, center, center);
   @include focus-ring;
-  width: 44px;
-  height: 44px;
+  width: $menu-button-size;
+  height: $menu-button-size;
+  // Lines the icon up with the page inset.
+  margin-right: calc(($menu-icon-size - $menu-button-size) / 2);
   padding: 0;
   background: transparent;
   color: inherit;
@@ -233,50 +355,92 @@ $tile-size: 32px;
   cursor: pointer;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: color(grey-1);
   }
+}
+
+.menuIcon {
+  width: $menu-icon-size;
+  height: $menu-icon-size;
 }
 
 .sheet {
   position: absolute;
   top: calc(100% + spacer(2));
-  left: spacer(4);
-  right: spacer(4);
-  max-height: calc(100dvh - #{$bar-height} - var(--banner-height, 0px) - #{spacer(4)});
+  left: var(--gutter);
+  right: var(--gutter);
+  max-height: calc(100dvh - var(--header-bar-height) - var(--banner-height, 0px) - #{spacer(4)});
   overflow-y: auto;
   padding: spacer(2);
   background-color: color(white);
   color: color(black);
+  border: 1px solid color(grey-2);
   border-radius: rounded(2);
-  box-shadow: $panel-shadow;
-
-  @include breakpoint(medium) {
-    left: auto;
-    width: 360px;
-  }
 }
 
-// Dividers sit below each group, so a group hidden on phones never leaves a stray line on top.
 .sheetGroup {
-  padding: spacer(2) 0;
+  padding: spacer(1) 0;
   border-bottom: 1px solid color(grey-2);
 }
 
-.sheetHeading {
-  @include type-item(heading-6);
-  margin: 0 0 spacer(1);
-  padding: spacer(1) spacer(2);
+%sheet-row {
+  @include type-item(ui);
+  @include transition("background-color");
+  width: 100%;
+  min-height: 44px;
+  padding: spacer(2) spacer(3);
+  border-radius: rounded(2);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background-color: color(grey-1);
+    text-decoration: none;
+  }
+}
+
+.sheetToggle {
+  @extend %sheet-row;
+  @include focus-ring;
+  @include flex(row, space-between, center, spacer(2));
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-expanded="true"] {
+    background-color: color(grey-1);
+  }
+}
+
+.sheetRow {
+  @extend %sheet-row;
+  @include flex(row, flex-start, center, 6px);
+}
+
+$sheet-indent: spacer(3);
+
+.sheetPanel {
+  padding: spacer(1) 0 spacer(1) $sheet-indent;
 }
 
 .sheetNote {
   @include type-item(small);
   margin: 0;
-  padding: 0 spacer(2) spacer(1);
+  padding: spacer(1) spacer(3);
   color: color(grey-4);
 }
 
 .sheetFooter {
-  padding-top: spacer(2);
+  padding-top: spacer(1);
+}
+
+.mutedLink {
+  color: color(grey-4);
+
+  &:hover {
+    color: color(black);
+  }
 }
 
 .phoneOnly {

@@ -16,6 +16,7 @@ import {
   Info,
   type LucideProps,
   Mail,
+  Menu,
   MessageSquareText,
   Search,
   Trash2,
@@ -30,6 +31,7 @@ import LogoCEC from "@/assets/svg/logo-cec.svg";
 import LogoERA from "@/assets/svg/logo-era.svg";
 import LogoGIF from "@/assets/svg/logo-gif.svg";
 import LogoLBNL from "@/assets/svg/logo-lbnl.svg";
+import LogoSIG from "@/assets/svg/logo-sig.svg";
 import Mouse from "@/assets/svg/mouse.svg";
 import Package from "@/assets/svg/package.svg";
 import Settings from "@/assets/svg/settings.svg";
@@ -43,6 +45,7 @@ const ICON_COMPONENTS = {
   logoERA: LogoERA,
   logoGIF: LogoGIF,
   logoLBNL: LogoLBNL,
+  logoSIG: LogoSIG,
   package: Package,
   settings: Settings,
 };
@@ -69,6 +72,7 @@ const LUCIDE_ICON_COMPONENTS = {
   copy: Copy,
   check: Check,
   search: Search,
+  menu: Menu,
 };
 
 export type IconVariant = keyof typeof ICON_COMPONENTS | keyof typeof LUCIDE_ICON_COMPONENTS;

@@ -2,6 +2,8 @@ import { Metadata } from "next";
 
 import GoogleAnalytics from "@/components/common/analytics/GoogleAnalytics";
 import WebVitals from "@/components/common/analytics/WebVitals";
+import Footer from "@/components/common/layout/Footer";
+import Header from "@/components/common/layout/Header";
 import SiteBanner from "@/components/common/layout/SiteBanner";
 import ThemeRegistry from "@/components/common/theme/ThemeRegistry";
 import Button from "@/components/common/ui/Button";
@@ -9,7 +11,6 @@ import Link from "@/components/common/ui/Link";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/config/constants";
 import { featureFlags } from "@/config/feature-flags";
 import { navLinks } from "@/config/navigation";
-import { LeftDrawerProvider } from "@/context/LeftDrawerContext";
 
 import "@/styles/global.scss";
 
@@ -39,7 +40,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
           </SiteBanner>
         )}
         <ThemeRegistry options={{ key: "mui-theme" }}>
-          <LeftDrawerProvider>{children}</LeftDrawerProvider>
+          <Header />
+          {children}
+          <Footer />
         </ThemeRegistry>
       </body>
       <GoogleAnalytics />

@@ -1,114 +1,196 @@
 @use "@/styles/abstracts" as *;
 
+$footer-muted: color(grey-3);
+$footer-line: rgba(255, 255, 255, 0.14);
+
 .footer {
-  @include flex(column);
-  color: color(white);
+  padding: spacer(10) var(--gutter) spacer(8);
   background-color: color(black);
-  height: auto;
-  padding: spacer(11) spacer(5);
+  color: color(white);
+
+  @include breakpoint(large) {
+    padding-top: spacer(12);
+    padding-bottom: spacer(10);
+  }
+}
+
+.inner {
+  max-width: max-w(global);
+  margin: 0 auto;
+
+  @include breakpoint(small) {
+    @include flex(column, flex-start, stretch, spacer(10));
+  }
+}
+
+.top {
+  display: grid;
+  gap: spacer(8);
+
+  @include breakpoint(large) {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: spacer(8);
+  }
+
+  @include breakpoint(xlarge) {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: spacer(12);
+  }
+}
+
+.brand {
+  @include flex(column, flex-start, flex-start, spacer(4));
+  max-width: 280px;
+}
+
+.footer .logoLink {
+  @include focus-ring;
+  display: inline-flex;
+  color: inherit;
+  border-radius: rounded(1);
+
+  .logo {
+    display: block;
+    height: 2.6rem;
+    width: auto;
+  }
+}
+
+.email {
+  @include type-item(small);
+  @include focus-ring;
+  margin: 0;
+  line-height: 1.6;
+  color: $footer-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: color(white);
+    text-decoration: underline;
+  }
+}
+
+.sitemap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include breakpoint(small) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: spacer(8) spacer(6);
+  }
+
+  @include breakpoint(medium) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.column {
+  min-width: 0;
+  padding: spacer(6) 0;
+  border-top: 1px solid $footer-line;
+
+  @include breakpoint(small) {
+    padding: 0;
+    border-top: 0;
+  }
+}
+
+.columnHeading {
+  @include type-item(eyebrow);
+  margin: 0 0 spacer(4);
+  color: color(white);
+}
+
+.list {
+  @include flex(column, flex-start, stretch, spacer(3));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  margin-left: spacer(2);
+}
+
+.footer .link {
+  @include type-item(ui);
+  @include transition("color");
+  line-height: 1.4;
+  color: $footer-muted;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid color(white);
+    outline-offset: 3px;
+    border-radius: rounded(1);
+  }
+
+  &:hover {
+    color: color(white);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+.noWrap {
+  white-space: nowrap;
+}
+
+.externalIcon {
+  margin-left: 6px;
+  vertical-align: -1px;
+  opacity: 0.7;
+}
+
+.credit {
+  @include flex(column, flex-start, stretch, spacer(6));
+  padding-top: spacer(6);
+  border-top: 1px solid $footer-line;
+
+  @include breakpoint(medium) {
+    padding-top: spacer(8);
+  }
+
+  @include breakpoint(large) {
+    @include flex(row, space-between, center, spacer(10));
+  }
+}
+
+.creditText {
+  @include type-item(small);
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.6;
+  color: $footer-muted;
   text-align: center;
 
   @include breakpoint(large) {
-    @include flex(row);
-    padding: spacer(13) spacer(14);
+    margin: 0;
     text-align: left;
   }
+}
 
-  .left,
-  .right {
-    max-width: max-w(content);
-    margin: 0 auto;
+.logos {
+  @include flex(row, center, center, spacer(4));
 
-    @include breakpoint(large) {
-      max-width: unset;
-      margin: unset;
+  & > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 2em;
+    max-width: 9em;
+    opacity: 0.9;
+  }
+
+  @include breakpoint(medium) {
+    gap: spacer(7);
+
+    & > * {
+      height: 2.6em;
     }
   }
 
-  .left {
-    position: relative;
-
-    @include breakpoint(large) {
-      border-right: 1px solid white;
-      padding-right: spacer(13);
-      flex-basis: 50%;
-    }
-
-    &::after {
-      display: none;
-
-      @include breakpoint(large) {
-        content: "";
-        display: block;
-        position: absolute;
-        top: -90px;
-        bottom: -90px;
-        left: 100%;
-        width: 1px;
-        background-color: white;
-        z-index: z(1);
-      }
-    }
-
-    .logos {
-      @include flex(row, center, center, spacer(5), wrap);
-      padding: spacer(8) 0;
-
-      & > * {
-        height: 3.75em;
-        max-width: 10em;
-      }
-
-      @include breakpoint(large) {
-        flex-wrap: nowrap;
-        padding: spacer(5) 0;
-      }
-    }
-  }
-
-  .right {
-    @include flex(column, $gap: spacer(4));
-    font-size: 16px;
-
-    @include breakpoint(large) {
-      flex-basis: 50%;
-      padding-left: spacer(13);
-    }
-  }
-
-  .navLink {
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  .navList {
-    @include flex(column, $align-items: center, $gap: spacer(3));
-
-    @include breakpoint(large) {
-      align-items: flex-start;
-    }
-  }
-
-  .navGroup {
-    @include flex(column, $gap: spacer(2));
-    padding-bottom: spacer(5);
-    border-bottom: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-    margin-bottom: spacer(2);
-  }
-
-  .groupTitle {
-    font-weight: font-weight(bold);
-  }
-
-  .groupList {
-    @include flex(column, $gap: spacer(2));
-    font-size: 0.9em;
-
-    @include breakpoint(large) {
-      padding-left: spacer(4);
-    }
+  @include breakpoint(large) {
+    justify-content: flex-end;
   }
 }

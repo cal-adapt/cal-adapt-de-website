@@ -1,22 +1,28 @@
 "use client";
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 import clsx from "clsx";
-import { ChevronDown, ExternalLink, Menu as MenuIcon, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
 
+import Badge from "@/components/common/ui/Badge";
 import Button from "@/components/common/ui/Button";
 import Icon from "@/components/common/ui/Icon";
 import Link from "@/components/common/ui/Link";
-import ToolIcon, { isToolId } from "@/components/common/ui/ToolIcon";
+import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
+import type { ClimateStory } from "@/config/climate-stories";
 import {
   dashboardPages,
+  isBetaLink,
   type NavLink,
   navLinks,
+  type NavMega,
   type NavMenu,
   navMenus,
-  type NavSection,
-  type ToolId,
+  navSections,
+  standaloneNavLinks,
 } from "@/config/navigation";
 import useDismiss from "@/hooks/use-dismiss";
 import { analytics } from "@/lib/analytics";
@@ -33,18 +39,13 @@ function trackLinkClick(link: NavLink) {
   }
 }
 
-function menuSections(menu: NavMenu): readonly NavSection[] {
-  return [menu, ...menu.subsections].filter((section) => section.links.length > 0);
-}
-
-/** A link's name, followed by an external-link marker when it opens a new tab. */
 function LinkLabel({ link }: { link: NavLink }) {
   return (
     <>
       {link.label}
-      {link.external ? (
+      {isExternalUrl(link.href) ? (
         <>
-          <ExternalLink className={styles.externalIcon} size={14} aria-hidden />
+          <ExternalLink className={styles.externalIcon} size={12} aria-hidden />
           <span className="sr-only"> (opens in a new tab)</span>
         </>
       ) : null}
@@ -77,93 +78,154 @@ function NavAnchor({
   );
 }
 
-/* ---------- Menu content, shared by the desktop panels and the mobile sheet ---------- */
-
-function ToolLink({
-  link,
-  toolId,
-  onSelect,
-}: {
-  link: NavLink;
-  toolId: ToolId;
-  onSelect: () => void;
-}) {
+function AssessmentLink({ className, onSelect }: { className: string; onSelect?: () => void }) {
   return (
-    <NavAnchor link={link} className={styles.toolLink} onSelect={onSelect}>
-      <span className={styles.iconTile}>
-        <ToolIcon id={toolId} size={16} />
-      </span>
-      <LinkLabel link={link} />
+    <NavAnchor link={navLinks.fourthAssessment} className={className} onSelect={onSelect}>
+      <LinkLabel link={navLinks.fourthAssessment} />
     </NavAnchor>
   );
 }
 
-/**
- * A menu's own links, then each subsection under its heading. Phones can't use
- * most of the dashboard, so those links are hidden there.
- */
+function MenuChevron({ open }: { open: boolean }) {
+  return (
+    <ChevronDown
+      className={clsx(styles.chevron, open && styles.chevronOpen)}
+      size={14}
+      strokeWidth={2}
+      aria-hidden
+    />
+  );
+}
+
 function MenuPanelContent({ menu, onSelect }: { menu: NavMenu; onSelect: () => void }) {
-  return menuSections(menu).map((section) => {
-    const isSubsection = section !== menu;
-    return (
-      <div
-        key={section.id}
-        className={clsx(
-          isSubsection && styles.panelSubsection,
-          !hasPhoneLinks([section]) && styles.desktopOnly
-        )}
-      >
-        {isSubsection ? (
-          <p className={styles.panelHeading}>
-            {section.label}
-            {section.beta ? <span className={styles.betaNote}>In user testing</span> : null}
-          </p>
-        ) : null}
-        <ul className={styles.panelList}>
-          {section.links.map((link) => (
-            <li key={link.id} className={clsx(!worksOnPhones(link) && styles.desktopOnly)}>
-              {isToolId(link.id) ? (
-                <ToolLink link={link} toolId={link.id} onSelect={onSelect} />
-              ) : (
-                <NavAnchor link={link} className={styles.compactLink} onSelect={onSelect}>
-                  <LinkLabel link={link} />
-                </NavAnchor>
-              )}
+  return (
+    <ul className={styles.panelList}>
+      {menu.links.map((link) => (
+        <li key={link.id} className={clsx(!worksOnPhones(link) && styles.desktopOnly)}>
+          <NavAnchor link={link} className={styles.compactLink} onSelect={onSelect}>
+            <LinkLabel link={link} />
+            {isBetaLink(link) ? <Badge>Beta</Badge> : null}
+          </NavAnchor>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MegaLink({ link, onSelect }: { link: NavLink; onSelect: () => void }) {
+  return (
+    <div className={styles.megaItem}>
+      <NavAnchor link={link} className={styles.megaLink} onSelect={onSelect}>
+        <span className={styles.iconTile}>
+          <NavLinkIcon link={link} size={16} />
+        </span>
+        <span className={styles.megaText}>
+          <span className={styles.megaName}>
+            <LinkLabel link={link} />
+            {isBetaLink(link) ? <Badge>Beta</Badge> : null}
+          </span>
+          {link.description ? (
+            <span className={styles.megaDescription}>{link.description}</span>
+          ) : null}
+        </span>
+      </NavAnchor>
+      {link.shortcuts?.length ? (
+        <ul className={styles.chips}>
+          {link.shortcuts.map((shortcut) => (
+            <li key={shortcut.id}>
+              <NavAnchor link={shortcut} className={styles.chip} onSelect={onSelect}>
+                {shortcut.label}
+              </NavAnchor>
             </li>
           ))}
         </ul>
-      </div>
-    );
-  });
+      ) : null}
+    </div>
+  );
 }
 
-/** Matches the dashboard layout, which shows phones a desktop-only message unless the page opts in. */
+function FeaturedStory({ story, onSelect }: { story: ClimateStory; onSelect: () => void }) {
+  return (
+    <Link href={story.href} className={styles.feature} onClick={onSelect}>
+      <span className={styles.featureImage} aria-hidden>
+        {story.image ? (
+          <Image src={story.image} alt="" fill sizes="280px" style={{ objectFit: "cover" }} />
+        ) : null}
+      </span>
+      <span className={styles.featureBody}>
+        <span className={styles.featureHazard}>{story.hazard}</span>
+        <span className={styles.featureTitle}>{story.title}</span>
+        <span className={styles.featureSummary}>{story.summary}</span>
+        <span className={styles.featureCta}>
+          Learn more
+          <ArrowRight size={14} aria-hidden />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function MegaPanelContent({ mega, onSelect }: { mega: NavMega; onSelect: () => void }) {
+  return (
+    <>
+      <div className={styles.megaInner}>
+        {mega.columns.map((column) => (
+          <div key={column.id} className={styles.megaColumn}>
+            <p className={styles.panelHeading}>{column.heading}</p>
+            <ul className={styles.panelList}>
+              {column.links.map((link) => (
+                <li key={link.id}>
+                  <MegaLink link={link} onSelect={onSelect} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {mega.featuredStory ? (
+          <FeaturedStory story={mega.featuredStory} onSelect={onSelect} />
+        ) : null}
+      </div>
+      {mega.trailingLinks?.length ? (
+        <ul className={clsx(styles.panelList, styles.megaFooter)}>
+          {mega.trailingLinks.map((link) => (
+            <li key={link.id}>
+              <NavAnchor
+                link={link}
+                className={clsx(styles.compactLink, styles.mutedLink)}
+                onSelect={onSelect}
+              >
+                <LinkLabel link={link} />
+              </NavAnchor>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
 function worksOnPhones(link: NavLink): boolean {
-  if (link.external) return true;
+  if (isExternalUrl(link.href)) return true;
   const dashboardPage = findActiveNavLink(dashboardPages, link.href);
   return !dashboardPage || dashboardPage.supportsMobile === true;
 }
 
-function hasPhoneLinks(sections: readonly NavSection[]): boolean {
-  return sections.some((section) => section.links.some(worksOnPhones));
+function hasPhoneLinks(links: readonly NavLink[]): boolean {
+  return links.some(worksOnPhones);
 }
 
-/* ---------- Desktop ---------- */
-
-/** Grace period before a hovered menu closes, so a pointer can cross to the panel or wobble off it. */
+// Gives the pointer time to reach the open panel.
 const HOVER_CLOSE_DELAY_MS = 150;
 
-/**
- * Opens on mouse hover. Click and keyboard still toggle it, for touch screens
- * and keyboard users; clicking a hover-opened menu keeps it open.
- */
 function DesktopMenu({
   menu,
+  mega,
   open,
   onOpen,
   onClose,
 }: {
   menu: NavMenu;
+  mega: NavMega;
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -215,14 +277,10 @@ function DesktopMenu({
         onClick={handleClick}
       >
         {menu.label}
-        <ChevronDown
-          className={clsx(styles.chevron, open && styles.chevronOpen)}
-          size={16}
-          aria-hidden
-        />
+        <MenuChevron open={open} />
       </button>
       <div id={panelId} className={styles.panel} hidden={!open}>
-        <MenuPanelContent menu={menu} onSelect={onClose} />
+        <MegaPanelContent mega={mega} onSelect={onClose} />
       </div>
     </div>
   );
@@ -233,50 +291,93 @@ function DesktopNav() {
 
   return (
     <div className={styles.links}>
-      {navMenus.map((menu) =>
-        menu.landing ? (
-          <NavAnchor key={menu.id} link={menu.landing} className={styles.navItem}>
-            {menu.label}
-          </NavAnchor>
-        ) : (
+      {navMenus.map((menu) => {
+        if (menu.landing) {
+          return (
+            <NavAnchor key={menu.id} link={menu.landing} className={styles.navItem}>
+              {menu.label}
+            </NavAnchor>
+          );
+        }
+        if (!menu.mega) return null;
+        return (
           <DesktopMenu
             key={menu.id}
             menu={menu}
+            mega={menu.mega}
             open={openMenuId === menu.id}
             onOpen={() => setOpenMenuId(menu.id)}
             onClose={() => setOpenMenuId((id) => (id === menu.id ? null : id))}
           />
-        )
-      )}
+        );
+      })}
+      {standaloneNavLinks.map((link) => (
+        <NavAnchor key={link.id} link={link} className={styles.navItem}>
+          {link.label}
+        </NavAnchor>
+      ))}
     </div>
   );
 }
 
-/* ---------- Mobile ---------- */
+function MobileGroup({
+  menu,
+  open,
+  onToggle,
+  onSelect,
+}: {
+  menu: NavMenu;
+  open: boolean;
+  onToggle: () => void;
+  onSelect: () => void;
+}) {
+  const panelId = `${MOBILE_MENU_ID}-${menu.id}`;
 
-/** A group with nothing usable on phones is hidden there, unless it has a note to show instead. */
-function MobileGroup({ menu, onSelect }: { menu: NavMenu; onSelect: () => void }) {
   return (
     <div
       className={clsx(
         styles.sheetGroup,
-        !menu.phoneNote && !hasPhoneLinks(menuSections(menu)) && styles.desktopOnly
+        !menu.phoneNote && !hasPhoneLinks(menu.links) && styles.desktopOnly
       )}
     >
-      <p className={styles.sheetHeading}>{menu.label}</p>
-      <MenuPanelContent menu={menu} onSelect={onSelect} />
-      {menu.phoneNote ? (
-        <p className={clsx(styles.sheetNote, styles.phoneOnly)}>{menu.phoneNote}</p>
-      ) : null}
+      <button
+        type="button"
+        className={styles.sheetToggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+      >
+        {menu.label}
+        <MenuChevron open={open} />
+      </button>
+      <div id={panelId} className={styles.sheetPanel} hidden={!open}>
+        <MenuPanelContent menu={menu} onSelect={onSelect} />
+        {menu.phoneNote ? (
+          <p className={clsx(styles.sheetNote, styles.phoneOnly)}>{menu.phoneNote}</p>
+        ) : null}
+      </div>
     </div>
   );
 }
 
+const DEFAULT_OPEN_MOBILE_GROUPS: readonly string[] = [
+  navSections.tools.id,
+  navSections.resources.id,
+];
+
+function defaultOpenMobileGroups() {
+  return new Set(DEFAULT_OPEN_MOBILE_GROUPS);
+}
+
 function MobileNav() {
   const [open, setOpen] = useState(false);
+  const [openGroupIds, setOpenGroupIds] = useState(defaultOpenMobileGroups);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setOpenGroupIds(defaultOpenMobileGroups());
+  };
   useDismiss(containerRef, open, close, buttonRef);
 
   return (
@@ -288,56 +389,61 @@ function MobileNav() {
         aria-label="Menu"
         aria-expanded={open}
         aria-controls={MOBILE_MENU_ID}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
-        {open ? <X size={24} aria-hidden /> : <MenuIcon size={24} aria-hidden />}
+        <Icon className={styles.menuIcon} variant={open ? "close" : "menu"} aria-hidden />
       </button>
       <div id={MOBILE_MENU_ID} className={styles.sheet} hidden={!open}>
         {navMenus.map((menu) => (
-          <MobileGroup key={menu.id} menu={menu} onSelect={close} />
+          <MobileGroup
+            key={menu.id}
+            menu={menu}
+            open={openGroupIds.has(menu.id)}
+            onToggle={() =>
+              setOpenGroupIds((ids) => {
+                const next = new Set(ids);
+                if (next.has(menu.id)) next.delete(menu.id);
+                else next.add(menu.id);
+                return next;
+              })
+            }
+            onSelect={close}
+          />
+        ))}
+        {standaloneNavLinks.map((link) => (
+          <div key={link.id} className={styles.sheetGroup}>
+            <NavAnchor link={link} className={styles.sheetRow} onSelect={close}>
+              <LinkLabel link={link} />
+            </NavAnchor>
+          </div>
         ))}
         <div className={styles.sheetFooter}>
-          <NavAnchor
-            link={navLinks.fourthAssessment}
-            className={styles.compactLink}
-            onSelect={close}
-          >
-            <LinkLabel link={navLinks.fourthAssessment} />
-          </NavAnchor>
+          <AssessmentLink className={clsx(styles.compactLink, styles.mutedLink)} onSelect={close} />
         </div>
       </div>
     </div>
   );
 }
 
-/* ---------- Header ---------- */
-
 export default function Header() {
+  const isOverlay = usePathname() === navLinks.home.href;
+
   return (
-    <header className={styles.header}>
+    <header className={clsx(styles.header, isOverlay && styles.overlay)}>
       <nav className={styles.nav} aria-label="Site">
-        <Link
-          className={styles.logoLink}
-          href={navLinks.home.href}
-          aria-label={navLinks.home.label}
-        >
+        <Link className={styles.logoLink} href={navLinks.home.href} aria-label="Cal-Adapt home">
           <Icon className={styles.logo} variant="logoCalAdapt" />
         </Link>
         <DesktopNav />
         <div className={styles.actions}>
-          <NavAnchor
-            link={navLinks.fourthAssessment}
-            className={clsx(styles.navItem, styles.quietLink)}
-          >
-            <LinkLabel link={navLinks.fourthAssessment} />
-          </NavAnchor>
+          <AssessmentLink className={clsx(styles.navItem, styles.assessmentBarLink)} />
           <Button
             className={styles.cta}
             variant="accent"
             size="small"
             href={navLinks.climateMetricsMap.href}
           >
-            Explore the map
+            Explore climate metrics
           </Button>
           <MobileNav />
         </div>

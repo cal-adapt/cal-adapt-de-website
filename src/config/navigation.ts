@@ -1,4 +1,4 @@
-import { CLIMATE_STORIES_HREF, climateStories } from "@/config/climate-stories";
+import { CLIMATE_STORIES_HREF, climateStories, type ClimateStory } from "@/config/climate-stories";
 import { climateVariables } from "@/config/climate-variables";
 import { FEEDBACK_URL } from "@/config/constants";
 import { featureFlags } from "@/config/feature-flags";
@@ -10,34 +10,18 @@ export interface NavLink {
   label: string;
   href: string;
   external?: boolean;
-  /** When set, the link is only shown if the corresponding feature flag is enabled. */
   featureFlag?: FeatureFlagKey;
-  /** Nested pages under this link; they form the second level of the dashboard breadcrumb. */
   children?: readonly NavLink[];
-  /** When true, the dashboard renders this section on phones instead of the desktop-only message. */
   supportsMobile?: boolean;
+  description?: string;
+  shortcuts?: readonly NavLink[];
+  beta?: boolean;
 }
 
 export interface NavGroup {
   id: string;
   label: string;
   links: readonly NavLink[];
-  /** The links are still in user testing; menus say so beside the section's heading. */
-  beta?: boolean;
-}
-
-export type NavItem = NavLink | NavGroup;
-
-export function isNavGroup(item: NavItem): item is NavGroup {
-  return "links" in item;
-}
-
-export function isNavLink(item: NavItem): item is NavLink {
-  return "href" in item;
-}
-
-export function hasNavChildren(link: NavLink): link is NavLink & { children: readonly NavLink[] } {
-  return Array.isArray(link.children) && link.children.length > 0;
 }
 
 export function isNavLinkEnabled(link: NavLink): boolean {
@@ -46,9 +30,37 @@ export function isNavLinkEnabled(link: NavLink): boolean {
 
 const CLIMATE_STORIES_FLAG = "__FF_CLIMATE_STORIES__" satisfies FeatureFlagKey;
 const DATA_METHODS_HREF = "/dashboard/data-methods";
+const DATA_DOWNLOAD_HREF = "/dashboard/data-download-tool";
 const ANALYTICS_GUIDANCE_URL = "https://analytics.cal-adapt.org/guidance/";
 
-/** Data methods pages, in display order (alphabetical by label). */
+const dataDownloadPackages = [
+  {
+    id: "data-download-loca2-county",
+    label: "LOCA2 county data",
+    href: `${DATA_DOWNLOAD_HREF}/loca2-county`,
+  },
+  {
+    id: "data-download-standard-year",
+    label: "Standard year",
+    href: `${DATA_DOWNLOAD_HREF}/standard-year`,
+  },
+  {
+    id: "data-download-typical-met-year",
+    label: "Typical meteorological year",
+    href: `${DATA_DOWNLOAD_HREF}/typical-met-year`,
+  },
+  {
+    id: "data-download-xmy-persist",
+    label: "Extreme Year (Persistence)",
+    href: `${DATA_DOWNLOAD_HREF}/xmy-persist`,
+  },
+  {
+    id: "data-download-xmy-shock",
+    label: "Extreme Year (Shock)",
+    href: `${DATA_DOWNLOAD_HREF}/xmy-shock`,
+  },
+] as const satisfies readonly NavLink[];
+
 const dataMethodsPages = [
   {
     id: "data-methods-annual-climate-projections",
@@ -94,6 +106,8 @@ const dataMethodsPages = [
   },
 ] as const satisfies readonly NavLink[];
 
+const enabledDataMethodsPages = dataMethodsPages.filter(isNavLinkEnabled);
+
 export type DataMethodsPageId = (typeof dataMethodsPages)[number]["id"];
 
 export const navLinks = {
@@ -115,34 +129,56 @@ export const navLinks = {
       featureFlag: CLIMATE_STORIES_FLAG,
     })),
   },
-  /** The climate stories catalog page, as listed among the stories themselves. */
   allClimateStories: {
     id: "all-climate-stories",
     label: "All Stories",
     href: CLIMATE_STORIES_HREF,
     featureFlag: CLIMATE_STORIES_FLAG,
   },
+  // There is no tools index page yet.
+  allTools: {
+    id: "all-tools",
+    label: "All Tools",
+    href: "/#tools",
+  },
+  // There is no resources index page yet.
+  allResources: {
+    id: "all-resources",
+    label: "All Resources",
+    href: DATA_METHODS_HREF,
+    featureFlag: "__FF_DATA_METHODS__",
+  },
   climateMetricsMap: {
     id: "climate-metrics-map",
     label: "Climate Metrics Map",
     href: "/dashboard/climate-metrics-map",
+    description:
+      "Explore maps of projected temperature, precipitation, and other climate metrics across California.",
   },
   dataDownload: {
     id: "data-download-tool",
     label: "Data Download Tool",
-    href: "/dashboard/data-download-tool",
+    href: DATA_DOWNLOAD_HREF,
+    description:
+      "Download climate projection data by county and region in formats ready for analysis.",
+    shortcuts: dataDownloadPackages,
   },
   extremeHeatDays: {
     id: "extreme-heat-days",
     label: "Extreme Heat",
     href: "/dashboard/extreme-heat-days",
     featureFlag: "__FF_EXTREME_HEAT_DAYS__",
+    description: "See how often and how intensely extreme heat is projected to affect your area.",
+    beta: true,
   },
   hddCdd: {
     id: "hdd-cdd",
     label: "Heating & Cooling Degree Days",
     href: "/dashboard/hdd-cdd",
     featureFlag: "__FF_HDD_CDD__",
+    description:
+      "See how indoor heating and cooling needs are projected to change through 2099 in your area.",
+    beta: true,
   },
   annualClimateProjections: {
     id: "annual-climate-projections",
@@ -154,17 +190,34 @@ export const navLinks = {
     id: "renewables-visualizer",
     label: "Renewables Visualizer",
     href: "/dashboard/renewables-visualizer",
+    description:
+      "See when solar and wind energy availability is projected to drop, shown as resource drought days per month.",
+    beta: true,
   },
-  /**
-   * Data methods index. Its children are the individual methods pages; a page
-   * with a feature flag is hidden when that flag is off.
-   */
   dataMethods: {
     id: "data-methods",
     label: "Data Methods",
     href: DATA_METHODS_HREF,
     featureFlag: "__FF_DATA_METHODS__",
-    children: dataMethodsPages.filter(isNavLinkEnabled),
+    children: enabledDataMethodsPages,
+    description:
+      "Learn how Cal-Adapt's climate data and metrics are produced, calculated, and defined for our tools.",
+    shortcuts: (
+      [
+        "data-methods-extreme-heat-days",
+        "data-methods-extreme-precipitation",
+        "data-methods-fire-weather",
+        "data-methods-extreme-heat-season",
+        "data-methods-heat-waves",
+        "data-methods-hdd-cdd",
+        "data-methods-renewables",
+      ] as const
+    ).flatMap((id) => enabledDataMethodsPages.filter((page) => page.id === id)),
+  },
+  about: {
+    id: "about",
+    label: "About",
+    href: "/about",
   },
   glossary: {
     id: "glossary",
@@ -172,6 +225,8 @@ export const navLinks = {
     href: "/dashboard/glossary",
     featureFlag: "__FF_GLOSSARY__",
     supportsMobile: true,
+    description:
+      "Definitions of climate science and data terms used throughout the Cal-Adapt tools.",
   },
   fourthAssessment: {
     id: "fourth-assessment",
@@ -187,15 +242,18 @@ export const navLinks = {
   },
   moreGuidance: {
     id: "more-guidance",
-    label: "More Guidance",
+    label: "Scientific Guidance",
     href: ANALYTICS_GUIDANCE_URL,
     external: true,
+    description:
+      "Guidance on selecting and applying climate projections for planning and research.",
   },
   data: {
     id: "data",
     label: "Data Docs",
     href: "https://analytics.cal-adapt.org/data/",
     external: true,
+    description: "Technical documentation for accessing and working with Cal-Adapt data.",
   },
   contact: {
     id: "contact",
@@ -203,20 +261,26 @@ export const navLinks = {
     href: "mailto:analytics@cal-adapt.org",
     external: true,
   },
-  feedback: {
-    id: "feedback",
-    label: "Feedback",
+  giveFeedback: {
+    id: "give-feedback",
+    label: "Give Feedback",
     href: FEEDBACK_URL,
     external: true,
   },
 } as const satisfies Record<string, NavLink>;
 
-/**
- * The site's information architecture: every navigable page, grouped into sections.
- * Key order is display order. Links are already filtered by feature flag, so a
- * section can be empty in some environments; use `enabledNavSections` to render.
- */
 export const navSections = {
+  tools: {
+    id: "tools",
+    label: "Tools",
+    links: [
+      navLinks.climateMetricsMap,
+      navLinks.dataDownload,
+      navLinks.extremeHeatDays,
+      navLinks.hddCdd,
+      navLinks.renewablesVisualizer,
+    ].filter(isNavLinkEnabled),
+  },
   climateStories: {
     id: "climate-stories",
     label: "Climate Stories",
@@ -224,26 +288,10 @@ export const navSections = {
       isNavLinkEnabled
     ),
   },
-  tools: {
-    id: "tools",
-    label: "Tools",
-    links: [navLinks.climateMetricsMap, navLinks.dataDownload].filter(isNavLinkEnabled),
-  },
-  betaTools: {
-    id: "beta-tools",
-    label: "Beta Tools",
-    beta: true,
-    links: [
-      navLinks.annualClimateProjections,
-      navLinks.extremeHeatDays,
-      navLinks.hddCdd,
-      navLinks.renewablesVisualizer,
-    ].filter(isNavLinkEnabled),
-  },
-  guidance: {
-    id: "guidance",
-    label: "Guidance",
-    links: [navLinks.dataMethods, navLinks.glossary, navLinks.moreGuidance].filter(
+  resources: {
+    id: "resources",
+    label: "Resources",
+    links: [navLinks.dataMethods, navLinks.glossary, navLinks.moreGuidance, navLinks.data].filter(
       isNavLinkEnabled
     ),
   },
@@ -255,76 +303,146 @@ export interface NavSection extends NavGroup {
   id: NavSectionId;
 }
 
-/** Sections with at least one link in this environment, in display order. */
 export const enabledNavSections: readonly NavSection[] = Object.values(navSections).filter(
   (section) => section.links.length > 0
 );
 
-/**
- * A site menu: a section whose links are listed directly, followed by related
- * sections shown under their own headings (e.g. Beta Tools inside Tools).
- */
 export interface NavMenu extends NavSection {
-  subsections: readonly NavSection[];
-  /** The section's own landing page. The site header links straight to it instead of opening a menu. */
   landing?: NavLink;
-  /** Shown on phones in place of links that only work on larger screens. */
   phoneNote?: string;
+  mega?: NavMega;
+}
+
+export interface NavMegaColumn {
+  id: string;
+  heading: string;
+  links: readonly NavLink[];
+}
+
+export interface NavMega {
+  columns: readonly NavMegaColumn[];
+  featuredStory?: ClimateStory;
+  trailingLinks?: readonly NavLink[];
 }
 
 function navMenu(
   section: NavSection,
   {
-    subsections = [],
-    extraLinks = [],
     landing,
     phoneNote,
+    mega,
   }: {
-    subsections?: readonly NavSection[];
-    /** Links the header lists after the section's own, which the sidebar doesn't show. */
-    extraLinks?: readonly NavLink[];
     landing?: NavLink;
     phoneNote?: string;
+    mega?: NavMega;
   } = {}
 ): NavMenu {
   return {
     ...section,
-    links: [...section.links, ...extraLinks.filter(isNavLinkEnabled)],
-    subsections: subsections.filter((subsection) => subsection.links.length > 0),
     landing,
     phoneNote,
+    mega,
   };
 }
 
-/**
- * Site header menus: the dashboard sidebar's sections, grouped more coarsely.
- * Only menus with at least one link, in display order.
- */
-export const navMenus: readonly NavMenu[] = [
-  navMenu(navSections.climateStories, { landing: navLinks.allClimateStories }),
-  navMenu(navSections.tools, {
-    subsections: [navSections.betaTools],
-    phoneNote: "Open the tools on a tablet or computer.",
-  }),
-  // The sidebar doesn't list Data Docs; the header keeps it from the previous top bar.
-  navMenu(navSections.guidance, { extraLinks: [navLinks.data] }),
-].filter((menu) => menu.links.length > 0 || menu.subsections.length > 0);
+export function isBetaLink(link: NavLink): boolean {
+  return link.beta === true;
+}
 
-/** IDs of every dashboard tool, stable or beta, whether or not its feature flag is on. */
+function featuredClimateStory(): ClimateStory | undefined {
+  if (!isNavLinkEnabled(navLinks.climateStories)) return undefined;
+  return climateStories.find((story) => story.isNew) ?? climateStories[0];
+}
+
+const toolsMega: NavMega = {
+  columns: [
+    {
+      id: "explore-tools",
+      heading: "Visualize & explore",
+      links: [
+        navLinks.climateMetricsMap,
+        navLinks.extremeHeatDays,
+        navLinks.hddCdd,
+        navLinks.renewablesVisualizer,
+      ].filter(isNavLinkEnabled),
+    },
+    {
+      id: "download-data",
+      heading: "Download data",
+      links: [navLinks.dataDownload].filter(isNavLinkEnabled),
+    },
+  ].filter((column) => column.links.length > 0),
+  featuredStory: featuredClimateStory(),
+};
+
+const resourcesMega: NavMega = {
+  columns: [
+    {
+      id: "methods",
+      heading: "Methods",
+      links: [navLinks.dataMethods].filter(isNavLinkEnabled),
+    },
+    {
+      id: "guidance-reference",
+      heading: "Guidance & reference",
+      links: [navLinks.moreGuidance, navLinks.data, navLinks.glossary].filter(isNavLinkEnabled),
+    },
+  ].filter((column) => column.links.length > 0),
+  trailingLinks: [navLinks.fourthAssessment],
+};
+
+export const navMenus: readonly NavMenu[] = [
+  navMenu(navSections.tools, {
+    phoneNote: "Open the tools on a tablet or computer.",
+    mega: toolsMega,
+  }),
+  navMenu(navSections.climateStories, { landing: navLinks.allClimateStories }),
+  navMenu(navSections.resources, { mega: resourcesMega }),
+].filter((menu) => menu.links.length > 0);
+
+export const standaloneNavLinks: readonly NavLink[] = [navLinks.about].filter(isNavLinkEnabled);
+
+export interface SiteMapColumn {
+  id: string;
+  label: string;
+  links: readonly NavLink[];
+}
+
+export const siteMapColumns: readonly SiteMapColumn[] = [
+  {
+    id: "tools",
+    label: navSections.tools.label,
+    links: [navLinks.allTools, ...navSections.tools.links],
+  },
+  {
+    id: "climate-stories",
+    label: navSections.climateStories.label,
+    links: navSections.climateStories.links,
+  },
+  {
+    id: "resources",
+    label: navSections.resources.label,
+    links: [navLinks.allResources, ...navSections.resources.links].filter(isNavLinkEnabled),
+  },
+  {
+    id: "about",
+    label: navLinks.about.label,
+    links: [navLinks.about, navLinks.contact, navLinks.giveFeedback, navLinks.fourthAssessment],
+  },
+].filter((column) => column.links.length > 0);
+
 export type ToolId =
   | (typeof navSections.tools.links)[number]["id"]
-  | (typeof navSections.betaTools.links)[number]["id"];
+  | (typeof navLinks.annualClimateProjections)["id"];
 
-/** Every dashboard tool, stable then beta. */
-export const toolLinks: readonly NavLink[] = [
-  ...navSections.tools.links,
-  ...navSections.betaTools.links,
-];
+export const toolLinks: readonly NavLink[] = navSections.tools.links;
 
-/** Dashboard pages that head a breadcrumb trail; their `children` form the second level. */
 export const dashboardPages: readonly NavLink[] = [
   navLinks.climateStories,
   ...toolLinks,
+  navLinks.annualClimateProjections,
   navLinks.dataMethods,
   navLinks.glossary,
 ].filter(isNavLinkEnabled);
+
+export const FOOTER_CONTACT_EMAIL = "support@cal-adapt.org";

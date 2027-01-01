@@ -8,11 +8,7 @@
   width: 100%;
   height: 100%;
   margin: 0 auto;
-  padding: $padding-block spacer(4);
-
-  @include breakpoint(medium) {
-    padding: $padding-block spacer(8);
-  }
+  padding: $padding-block var(--gutter);
 }
 
 @mixin flex(

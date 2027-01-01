@@ -22,7 +22,7 @@
   @include breakpoint(large) {
     display: flex;
     position: sticky;
-    top: spacer(8);
+    top: calc(var(--header-bar-height) + #{spacer(8)});
   }
 }
 
@@ -48,7 +48,7 @@
     line-height: 1.25;
     font-weight: font-weight(bold);
     text-wrap: balance;
-    scroll-margin-top: spacer(6);
+    scroll-margin-top: calc(var(--header-bar-height) + #{spacer(6)});
   }
 
   // Matches the page title in `PageLayout`: same type style and gap to the content.

@@ -9,7 +9,6 @@ import clsx from "clsx";
 import useEmblaCarousel from "embla-carousel-react";
 
 import Container from "@/components/common/layout/Container";
-import Footer from "@/components/common/layout/Footer";
 import Alert from "@/components/common/ui/Alert";
 import Card from "@/components/common/ui/Card";
 import { mediaQueries } from "@/config/breakpoints";
@@ -147,7 +146,6 @@ export default function HomeClient() {
       <Container>
         <ImageText />
       </Container>
-      <Footer />
     </div>
   );
 }
