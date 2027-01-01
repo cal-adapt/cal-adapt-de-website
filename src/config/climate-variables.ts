@@ -51,6 +51,10 @@ export const climateVariables = {
     label: "Annual Climate Projections",
     description: "Annual average temperature and total precipitation",
   },
+  "climate-profiles": {
+    label: "Climate Profiles",
+    description: "One year of hourly weather data for a weather station",
+  },
   "extreme-heat-days-and-warm-nights": {
     label: "Extreme Heat Days & Warm Nights",
     description: "Annual frequency of high daytime maximum and overnight low temperatures",

@@ -94,6 +94,10 @@
   color: color(black);
 }
 
+.externalIcon {
+  margin-left: spacer(2);
+}
+
 .summary {
   @include type-item(body);
   margin: 0;

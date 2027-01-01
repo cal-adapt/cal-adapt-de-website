@@ -48,13 +48,20 @@ const CLIMATE_STORIES_FLAG = "__FF_CLIMATE_STORIES__" satisfies FeatureFlagKey;
 const DATA_METHODS_HREF = "/dashboard/data-methods";
 const ANALYTICS_GUIDANCE_URL = "https://analytics.cal-adapt.org/guidance/";
 
-/** Data methods pages, in display order (alphabetical by label). */
+/** Data methods pages, in display order (alphabetical by label). An external page is only listed. */
 const dataMethodsPages = [
   {
     id: "data-methods-annual-climate-projections",
     label: climateVariables["annual-temperature-and-precipitation"].label,
     href: `${DATA_METHODS_HREF}/annual-climate-projections`,
     featureFlag: "__FF_ANNUAL_CLIMATE_PROJECTIONS__",
+  },
+  {
+    id: "data-methods-climate-profiles",
+    label: climateVariables["climate-profiles"].label,
+    href: "https://analytics.cal-adapt.org/scientific-guidance/climate_profiles/",
+    external: true,
+    featureFlag: "__FF_CLIMATE_PROFILES__",
   },
   {
     id: "data-methods-extreme-heat-days",

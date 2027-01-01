@@ -8,6 +8,7 @@ import {
 
 /** Filter keywords, in the order their chips are shown. */
 export const DATA_METHODS_TAGS = [
+  "Building standards",
   "Energy demand",
   "Extreme heat",
   "Precipitation",
@@ -36,6 +37,10 @@ const DETAILS_BY_PAGE: Record<DataMethodsPageId, DataMethodsDetails> = {
   "data-methods-annual-climate-projections": {
     variable: "annual-temperature-and-precipitation",
     tags: ["Precipitation", "Temperature"],
+  },
+  "data-methods-climate-profiles": {
+    variable: "climate-profiles",
+    tags: ["Building standards", "Energy demand"],
   },
   "data-methods-extreme-heat-days": {
     variable: "extreme-heat-days-and-warm-nights",
