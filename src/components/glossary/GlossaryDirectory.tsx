@@ -6,17 +6,16 @@ import clsx from "clsx";
 import { flushSync } from "react-dom";
 
 import ArrowLink from "@/components/common/ui/ArrowLink";
-import Button from "@/components/common/ui/Button";
 import DirectorySearch from "@/components/common/ui/DirectorySearch";
 import Link from "@/components/common/ui/Link";
-import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
 import ResultCount from "@/components/common/ui/ResultCount";
+import ToolButton from "@/components/common/ui/ToolButton";
 import {
   filterGlossaryEntries,
   type GlossaryEntry,
   groupGlossaryEntriesByLetter,
-  splitGlossaryLinks,
 } from "@/config/glossary";
+import { toolLinks } from "@/config/navigation";
 
 import GlossaryDefinition from "./GlossaryDefinition";
 
@@ -99,7 +98,12 @@ export default function GlossaryDirectory({ entries }: GlossaryDirectoryProps) {
 }
 
 function GlossaryRow({ entry }: { entry: GlossaryEntry }) {
-  const { siteLinks, outsideLinks } = splitGlossaryLinks(entry);
+  const links = entry.links ?? [];
+  const openIn = links.flatMap(({ id, href }) => {
+    const navLink = toolLinks.find((tool) => tool.id === id);
+    return navLink ? [{ navLink, href }] : [];
+  });
+  const readMore = links.filter(({ id }) => !toolLinks.some((tool) => tool.id === id));
 
   return (
     <div id={entry.id} className={styles.row}>
@@ -114,30 +118,22 @@ function GlossaryRow({ entry }: { entry: GlossaryEntry }) {
       <dd className={styles.definition}>
         <GlossaryDefinition definition={entry.definition} glossaryHref="" />
       </dd>
-      {siteLinks.length + outsideLinks.length > 0 ? (
+      {links.length > 0 ? (
         <dd className={styles.links}>
-          {siteLinks.length > 0 ? (
+          {openIn.length > 0 ? (
             <div className={styles.linkGroup}>
               <span className={styles.linkLabel}>Open in</span>
-              {siteLinks.map((link) => (
-                <Button
-                  key={link.href}
-                  variant="outline"
-                  size="compact"
-                  href={link.href}
-                  prefix={link.id ? <NavLinkIcon link={{ id: link.id }} /> : undefined}
-                >
-                  {link.label}
-                </Button>
+              {openIn.map(({ navLink, href }) => (
+                <ToolButton key={href} navLink={navLink} href={href} />
               ))}
             </div>
           ) : null}
-          {outsideLinks.length > 0 ? (
+          {readMore.length > 0 ? (
             <div className={styles.linkGroup}>
               <span className={styles.linkLabel}>Read more</span>
-              {outsideLinks.map((link) => (
-                <ArrowLink key={link.href} href={link.href}>
-                  {link.label}
+              {readMore.map(({ label, href }) => (
+                <ArrowLink key={href} href={href}>
+                  {label}
                 </ArrowLink>
               ))}
             </div>

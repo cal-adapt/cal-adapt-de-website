@@ -88,9 +88,14 @@ $letter-size: 3.6rem;
   }
 }
 
+// In a row, as under a story's figures, until the links have their own narrow column.
 .linkGroup {
-  @include flex(column, flex-start, flex-start, spacer(2));
+  @include flex(row, flex-start, center, spacer(3), wrap);
   font-size: 1.4rem;
+
+  @include breakpoint(large) {
+    @include flex(column, flex-start, flex-start, spacer(2));
+  }
 }
 
 .linkLabel {

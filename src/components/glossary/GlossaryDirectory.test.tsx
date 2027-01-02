@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resourcesGlossaryEntries } from "@/config/glossary";
+import { hddCddToolLink, resourcesGlossaryEntries } from "@/config/glossary";
+import { navLinks } from "@/config/navigation";
 
 import GlossaryDirectory from "./GlossaryDirectory";
 
@@ -53,5 +54,31 @@ describe("GlossaryDirectory", () => {
     });
     expect(rows()).toHaveLength(resourcesGlossaryEntries.length);
     expect(document.getElementById(hidden)!.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("opens tools on a term's selections, and lists other pages as reading", () => {
+    const row = within(document.getElementById("heating-degree-days")!);
+    const openIn = within(row.getByText("Open in").parentElement!);
+    const readMore = within(row.getByText("Read more").parentElement!);
+
+    expect(openIn.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      hddCddToolLink("hdd").href,
+    ]);
+    expect(readMore.getByRole("link", { name: navLinks.dataMethods.label })).toHaveAttribute(
+      "href",
+      `${navLinks.dataMethods.href}/hdd-cdd`
+    );
+  });
+
+  it("lists every tool a term links to, and leaves out an empty group", () => {
+    cleanup();
+    const links = [navLinks.hddCdd, navLinks.climateMetricsMap];
+    render(<GlossaryDirectory entries={[{ id: "a", term: "A", definition: "", links }]} />);
+
+    const openIn = within(screen.getByText("Open in").parentElement!);
+    expect(openIn.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      links.map((link) => link.label)
+    );
+    expect(screen.queryByText("Read more")).not.toBeInTheDocument();
   });
 });
