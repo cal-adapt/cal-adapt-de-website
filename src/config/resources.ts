@@ -1,11 +1,4 @@
-import { FEEDBACK_URL } from "@/config/constants";
-import {
-  FOOTER_CONTACT_EMAIL,
-  isNavLinkEnabled,
-  type NavLink,
-  navLinks,
-  navSections,
-} from "@/config/navigation";
+import { isNavLinkEnabled, type NavLink, navLinks, navSections } from "@/config/navigation";
 
 export const RESOURCES_PAGE = {
   label: navSections.resources.label,
@@ -69,6 +62,4 @@ export const resourceEntries = allResourceEntries.filter((entry) => isNavLinkEna
 export const RESOURCES_FEEDBACK = {
   heading: "Questions or feedback?",
   lead: "Can’t find what you’re looking for, or have a suggestion to make these resources more useful?",
-  email: FOOTER_CONTACT_EMAIL,
-  formHref: FEEDBACK_URL,
 };

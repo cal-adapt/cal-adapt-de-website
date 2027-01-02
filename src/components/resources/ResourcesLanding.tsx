@@ -1,6 +1,7 @@
+import FeedbackLinks from "@/components/common/content/FeedbackLinks";
 import Container from "@/components/common/layout/Container";
 import PageHero from "@/components/common/layout/PageHero";
-import Link from "@/components/common/ui/Link";
+import TitleText from "@/components/common/layout/TitleText";
 import LinkTile, { LinkTileList } from "@/components/common/ui/LinkTile";
 import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
 import {
@@ -12,6 +13,8 @@ import {
 } from "@/config/resources";
 
 import styles from "./ResourcesLanding.module.scss";
+
+const FEEDBACK_ID = "resources-feedback";
 
 export default function ResourcesLanding() {
   return (
@@ -33,15 +36,12 @@ export default function ResourcesLanding() {
 
       <div className={styles.band} />
 
-      <section className={styles.feedback} aria-labelledby="resources-feedback">
-        <h2 id="resources-feedback" className={styles.feedbackHeading}>
-          {RESOURCES_FEEDBACK.heading}
-        </h2>
-        <p className={styles.feedbackText}>
-          {RESOURCES_FEEDBACK.lead} Contact us at{" "}
-          <Link href={`mailto:${RESOURCES_FEEDBACK.email}`}>{RESOURCES_FEEDBACK.email}</Link> or
-          fill out our <Link href={RESOURCES_FEEDBACK.formHref}>feedback form</Link>.
-        </p>
+      <section className={styles.feedback} aria-labelledby={FEEDBACK_ID}>
+        <TitleText id={FEEDBACK_ID} title={RESOURCES_FEEDBACK.heading}>
+          <p>
+            {RESOURCES_FEEDBACK.lead} Contact us at <FeedbackLinks />.
+          </p>
+        </TitleText>
       </section>
     </Container>
   );

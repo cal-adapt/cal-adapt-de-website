@@ -6,7 +6,7 @@
   height: auto;
 
   &.page {
-    padding-block: spacer(8);
+    padding-block: $page-padding;
   }
 
   &.section {
@@ -18,7 +18,7 @@
   }
 
   .inner {
-    @include flex(column, flex-start, stretch, $gap: spacer(5));
+    @include flex(column, flex-start, stretch, $gap: $page-gap);
     box-sizing: border-box;
     width: 100%;
     min-width: 0;

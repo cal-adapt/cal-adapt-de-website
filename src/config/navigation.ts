@@ -139,11 +139,10 @@ export const navLinks = {
     href: CLIMATE_STORIES_HREF,
     featureFlag: CLIMATE_STORIES_FLAG,
   },
-  // There is no tools index page yet.
   allTools: {
     id: "all-tools",
     label: "All Tools",
-    href: "/#tools",
+    href: "/tools",
   },
   allResources: {
     id: "all-resources",
@@ -187,6 +186,7 @@ export const navLinks = {
     label: "Annual Climate Projections",
     href: "/dashboard/annual-climate-projections",
     featureFlag: "__FF_ANNUAL_CLIMATE_PROJECTIONS__",
+    beta: true,
   },
   renewablesVisualizer: {
     id: "renewables-visualizer",
@@ -286,17 +286,19 @@ export const dashboardResourceLinks = {
   glossary: { ...navLinks.glossary, href: "/dashboard/glossary" },
 } as const satisfies Record<string, NavLink>;
 
+const enabledTools = [
+  navLinks.climateMetricsMap,
+  navLinks.dataDownload,
+  navLinks.extremeHeatDays,
+  navLinks.hddCdd,
+  navLinks.renewablesVisualizer,
+].filter(isNavLinkEnabled);
+
 export const navSections = {
   tools: {
     id: "tools",
     label: "Tools",
-    links: [
-      navLinks.climateMetricsMap,
-      navLinks.dataDownload,
-      navLinks.extremeHeatDays,
-      navLinks.hddCdd,
-      navLinks.renewablesVisualizer,
-    ].filter(isNavLinkEnabled),
+    links: [navLinks.allTools, ...enabledTools],
   },
   climateStories: {
     id: "climate-stories",
@@ -395,6 +397,7 @@ const toolsMega: NavMega = {
     },
   ].filter((column) => column.links.length > 0),
   featuredStory: featuredClimateStory(),
+  allLink: navLinks.allTools,
 };
 
 const resourcesMega: NavMega = {
@@ -435,7 +438,7 @@ export const siteMapColumns: readonly SiteMapColumn[] = [
   {
     id: "tools",
     label: navSections.tools.label,
-    links: [navLinks.allTools, ...navSections.tools.links],
+    links: navSections.tools.links,
   },
   {
     id: "climate-stories",
@@ -455,10 +458,10 @@ export const siteMapColumns: readonly SiteMapColumn[] = [
 ].filter((column) => column.links.length > 0);
 
 export type ToolId =
-  | (typeof navSections.tools.links)[number]["id"]
+  | (typeof enabledTools)[number]["id"]
   | (typeof navLinks.annualClimateProjections)["id"];
 
-export const toolLinks: readonly NavLink[] = navSections.tools.links;
+export const toolLinks: readonly NavLink[] = enabledTools;
 
 export const dashboardPages: readonly NavLink[] = [
   navLinks.climateStories,

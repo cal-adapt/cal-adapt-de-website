@@ -27,6 +27,10 @@
   }
 }
 
+// The `page` spacing of a Container: its padding above and below, and the gap between its blocks.
+$page-padding: var(--spacer-8);
+$page-gap: var(--spacer-5);
+
 /** Colors */
 
 // TODO: Map primitive colors to semantic aliases
