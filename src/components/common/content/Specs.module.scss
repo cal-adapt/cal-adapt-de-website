@@ -69,3 +69,46 @@
     gap: spacer(1);
   }
 }
+
+// On the Resources data methods pages, a spec sheet is ruled rather than boxed.
+:global([data-methods-doc]) {
+  .specs {
+    border: 0;
+    border-radius: 0;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    & + .specs {
+      margin-top: spacer(8);
+    }
+
+    .title {
+      padding: 0 0 spacer(4);
+      border-radius: 0;
+      background: none;
+      font-size: font-size(body);
+    }
+  }
+
+  .row {
+    grid-template-columns: clamp(9.6rem, 30%, 180px) minmax(0, 1fr);
+    column-gap: spacer(4);
+    padding-inline: 0;
+
+    @include breakpoint(medium) {
+      column-gap: spacer(5);
+    }
+  }
+
+  // Without a title above it, the first row lines up with the section's name.
+  .specs:first-child > .rows:first-child > .row:first-child {
+    padding-top: 0;
+  }
+
+  .label {
+    color: color(grey-4);
+    font-weight: font-weight(label);
+  }
+}

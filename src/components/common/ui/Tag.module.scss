@@ -1,0 +1,43 @@
+@use "@/styles/abstracts" as *;
+
+// Between tags side by side, and between wrapped lines of them.
+$column-gap: spacer(2);
+$row-gap: spacer(3);
+
+.group {
+  @include flex(row, flex-start, center, $row-gap $column-gap, wrap);
+}
+
+.tag {
+  @include type-item(label);
+  padding: spacer(2) spacer(3);
+  border: 1px solid var(--tag-color);
+  border-radius: rounded(1);
+  background: none;
+  color: var(--tag-color);
+}
+
+.interactive {
+  @include focus-ring;
+  position: relative;
+
+  // A taller tap area than the tag itself. It fills half the gap to the tags around it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(#{$row-gap} / -2 - 1px) calc(#{$column-gap} / -2 - 1px);
+  }
+}
+
+.button {
+  @include transition("background-color, color");
+
+  &:hover {
+    background: color-mix(in srgb, var(--tag-color) 8%, color(white));
+  }
+}
+
+.button.selected {
+  background: var(--tag-color);
+  color: color(white);
+}

@@ -1,0 +1,175 @@
+@use "sass:math";
+@use "@/styles/abstracts" as *;
+
+// Space from the site header to the hero, and from the hero to the first tile's line.
+$hero-space-above: spacer(9);
+$hero-space-below: spacer(9);
+$hero-space-above-large: spacer(11);
+$hero-space-below-large: spacer(11);
+
+// The container already adds its padding above the hero and its gap below.
+@mixin hero-space($above, $below) {
+  margin-block: calc(#{$above} - #{spacer(8)}) calc(#{$below} - #{spacer(5)});
+}
+
+.hero {
+  @include hero-space($hero-space-above, $hero-space-below);
+  display: grid;
+  gap: spacer(8);
+
+  @include breakpoint(large) {
+    @include hero-space($hero-space-above-large, $hero-space-below-large);
+    grid-template-columns: 40% minmax(0, 1fr);
+    column-gap: spacer(10);
+    align-items: start;
+  }
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+}
+
+.heroText {
+  @include breakpoint(large) {
+    align-self: center;
+  }
+}
+
+.headline {
+  // The em values take away the empty part of a line above its capitals or below its last line,
+  // so spacing and centering go by the visible letters.
+  margin: -0.21em 0 calc(#{spacer(8)} - 0.21em);
+  color: color(black);
+  font-size: clamp(2.8rem, 3.6vw, 4.4rem);
+  font-weight: font-weight(medium);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.intro {
+  max-width: 58ch;
+  margin: -0.44em 0;
+  color: color(grey-5);
+  font-size: 1.7rem;
+  line-height: 1.6;
+}
+
+.entries {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint(medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: spacer(10);
+  }
+}
+
+.entry {
+  @include flex(column, flex-start, flex-start, spacer(4));
+  position: relative;
+  min-width: 0;
+  padding: spacer(7) 0 spacer(8);
+  border-top: 1px solid color(black);
+}
+
+.entryHeading {
+  margin: 0;
+  color: color(black);
+  font-size: 2.4rem;
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  max-width: 62ch;
+  margin: 0;
+  color: color(grey-5);
+  font-size: 1.6rem;
+  line-height: 1.6;
+
+  a {
+    color: color(black);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.entryLink {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  // Stretches the link over the whole tile, border included.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid color(blue-4);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.entryCue {
+  margin-top: auto;
+  padding-top: spacer(2);
+  font-size: 1.6rem;
+}
+
+// One repeat of the contour pattern. Smaller is denser. Keep it a multiple of 3.
+$contour-tile-width: 543px;
+
+.band {
+  aspect-ratio: 2.5;
+  border: 1px solid color(grey-5);
+  background-image: url("/img/resources/topography-tile.svg");
+  background-size: $contour-tile-width math.div($contour-tile-width * 2, 3);
+
+  @include breakpoint(medium) {
+    aspect-ratio: 4.5;
+  }
+}
+
+.feedback {
+  --feedback-space: #{spacer(10)};
+
+  display: grid;
+  gap: spacer(5);
+  // Subtracts the container's gap above and padding below, so both sides match.
+  margin-top: calc(var(--feedback-space) - #{spacer(5)});
+  margin-bottom: calc(var(--feedback-space) - #{spacer(8)});
+
+  @include breakpoint(medium) {
+    --feedback-space: #{spacer(13)};
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: spacer(10);
+  }
+}
+
+.feedbackHeading {
+  margin: 0;
+  color: color(black);
+  font-size: clamp(2.4rem, 2.6vw, 3.2rem);
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}

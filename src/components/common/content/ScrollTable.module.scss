@@ -1,0 +1,12 @@
+@use "@/styles/abstracts" as *;
+
+.box {
+  @include focus-ring;
+  margin-bottom: spacer(4);
+  overflow-x: auto;
+
+  > table:only-child {
+    margin: 0;
+    overflow-wrap: normal;
+  }
+}

@@ -1,0 +1,29 @@
+@use "@/styles/abstracts" as *;
+
+// From the search field to the filters, and from the filters to the list.
+$filters-gap: spacer(6);
+
+/// The list on a searchable index page, with a line above it and between its rows.
+@mixin directory-list {
+  margin: $filters-gap 0 0;
+  padding: 0;
+  border-top: 1px solid color(grey-3);
+  list-style: none;
+
+  > :not(:last-child) {
+    border-bottom: 1px solid color(grey-3);
+  }
+}
+
+@mixin directory-row-title {
+  color: color(black);
+  font-size: 1.8rem;
+  font-weight: font-weight(medium);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+@mixin directory-empty {
+  margin: spacer(8) 0 0;
+  color: color(grey-4);
+}

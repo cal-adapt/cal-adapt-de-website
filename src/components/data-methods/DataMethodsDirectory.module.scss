@@ -1,0 +1,77 @@
+@use "@/components/resources/directory" as *;
+@use "@/components/resources/grid" as *;
+@use "@/styles/abstracts" as *;
+
+.filters {
+  margin-top: $filters-gap;
+}
+
+.filter {
+  @include transition("background-color, color");
+
+  &:hover {
+    background: color-mix(in srgb, var(--tag-color) 8%, color(white));
+  }
+}
+
+.filter.selected {
+  background: var(--tag-color);
+  color: color(white);
+}
+
+.list {
+  @include directory-list;
+}
+
+.row {
+  display: grid;
+  gap: spacer(2) $grid-gap;
+  padding: spacer(5) 0;
+  text-decoration: none;
+
+  @include four-columns;
+
+  @include breakpoint(large) {
+    align-items: baseline;
+  }
+
+  &:hover {
+    text-decoration: none;
+
+    .name {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+.name {
+  @include directory-row-title;
+  margin: 0;
+}
+
+.summary {
+  max-width: 62ch;
+  margin: 0;
+  color: color(grey-5);
+  font-size: 1.5rem;
+  font-weight: font-weight(regular);
+  line-height: 1.5;
+
+  @include breakpoint(large) {
+    grid-column: 2 / span 2;
+  }
+}
+
+.rowTags {
+  margin-top: spacer(1);
+
+  @include breakpoint(large) {
+    margin-top: 0;
+  }
+}
+
+.empty {
+  @include directory-empty;
+}

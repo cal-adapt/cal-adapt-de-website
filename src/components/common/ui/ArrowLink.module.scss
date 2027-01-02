@@ -1,0 +1,29 @@
+@use "@/styles/abstracts" as *;
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: spacer(2);
+  color: color(black);
+  font-weight: font-weight(medium);
+  line-height: 1.4;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+
+    .text {
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+.text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.arrow {
+  flex: none;
+}

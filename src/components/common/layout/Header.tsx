@@ -185,10 +185,19 @@ function MegaPanelContent({ mega, onSelect }: { mega: NavMega; onSelect: () => v
           <FeaturedStory story={mega.featuredStory} onSelect={onSelect} />
         ) : null}
       </div>
-      {mega.trailingLinks?.length ? (
-        <ul className={clsx(styles.panelList, styles.megaFooter)}>
-          {mega.trailingLinks.map((link) => (
-            <li key={link.id}>
+      {mega.allLink || mega.trailingLinks?.length ? (
+        <ul
+          className={clsx(styles.panelList, styles.megaFooter, !mega.allLink && styles.narrowBar)}
+        >
+          {mega.allLink ? (
+            <li>
+              <NavAnchor link={mega.allLink} className={styles.compactLink} onSelect={onSelect}>
+                <LinkLabel link={mega.allLink} />
+              </NavAnchor>
+            </li>
+          ) : null}
+          {mega.trailingLinks?.map((link) => (
+            <li key={link.id} className={styles.narrowBar}>
               <NavAnchor
                 link={link}
                 className={clsx(styles.compactLink, styles.mutedLink)}

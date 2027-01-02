@@ -186,9 +186,12 @@ $mega-column-width: 360px;
 }
 
 .megaFooter {
+  @include flex(row, space-between, center, spacer(4));
   padding: spacer(2) spacer(4);
   border-top: 1px solid color(grey-2);
+}
 
+.narrowBar {
   @include breakpoint(large) {
     display: none;
   }

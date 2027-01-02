@@ -1,7 +1,10 @@
 import { featureFlags } from "@/config/feature-flags";
-import { type NavLink, navLinks } from "@/config/navigation";
+import { dashboardResourceLinks, type NavLink, navLinks } from "@/config/navigation";
 import { resolveSelections } from "@/lib/hdd-cdd/options";
 import { selectionsToSearchParams } from "@/lib/hdd-cdd/search-params";
+import { isExternalUrl } from "@/utils/url";
+
+export const GLOSSARY_INTRO = "Definitions of the climate terms used across the Cal-Adapt tools.";
 
 /**
  * A link to a tool or reference where the term is used; pages on this site
@@ -42,7 +45,7 @@ function dataMethodsLink(page: "hdd-cdd" | "renewables"): GlossaryLink {
   return {
     id: navLinks.dataMethods.id,
     label: navLinks.dataMethods.label,
-    href: `${navLinks.dataMethods.href}/${page}`,
+    href: `${dashboardResourceLinks.dataMethods.href}/${page}`,
   };
 }
 
@@ -272,6 +275,23 @@ export const glossaryEntries: readonly GlossaryEntry[] = entries
     })
   )
   .sort((a, b) => a.term.localeCompare(b.term));
+
+/** The same entries, with their Data Methods links pointing at the Resources pages. */
+export const resourcesGlossaryEntries: readonly GlossaryEntry[] = glossaryEntries.map((entry) => ({
+  ...entry,
+  links: entry.links?.map((link) => ({
+    ...link,
+    href: link.href.replace(dashboardResourceLinks.dataMethods.href, navLinks.dataMethods.href),
+  })),
+}));
+
+/** An entry's links, with pages on this site apart from outside reading. */
+export function splitGlossaryLinks({ links = [] }: GlossaryEntry) {
+  return {
+    siteLinks: links.filter((link) => !isExternalUrl(link.href)),
+    outsideLinks: links.filter((link) => isExternalUrl(link.href)),
+  };
+}
 
 /** A link to another entry inside a definition, written `[link text](#entry-id)`. */
 const DEFINITION_LINK = /\[([^\]]+)\]\(#([a-z0-9-]+)\)/g;

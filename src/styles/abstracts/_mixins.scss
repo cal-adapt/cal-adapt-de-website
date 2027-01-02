@@ -46,6 +46,13 @@
   font-style: $style;
 }
 
+/// Running text on the site's own pages, outside the dashboard.
+@mixin copy($font-size) {
+  color: color(grey-5);
+  font-size: $font-size;
+  line-height: 1.6;
+}
+
 @mixin transition($property: null, $duration: 0.2s, $easing: in-out-quad, $delay: 0s) {
   transition-property: string.unquote($property);
   transition-duration: $duration;

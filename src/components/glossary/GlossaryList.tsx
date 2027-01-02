@@ -10,16 +10,16 @@ import Icon from "@/components/common/ui/Icon";
 import Link from "@/components/common/ui/Link";
 import ToolButton from "@/components/common/ui/ToolButton";
 import {
-  definitionParts,
   filterGlossaryEntries,
   type GlossaryEntry,
   glossaryEntryLabel,
   type GlossaryLink,
   groupGlossaryEntriesByLetter,
+  splitGlossaryLinks,
 } from "@/config/glossary";
 import { navLinks, toolLinks } from "@/config/navigation";
 
-import GlossaryTerm from "./GlossaryTerm";
+import GlossaryDefinition from "./GlossaryDefinition";
 
 import styles from "./GlossaryList.module.scss";
 
@@ -99,10 +99,7 @@ export default function GlossaryList({ entries }: GlossaryListProps) {
 }
 
 function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
-  // Pages on this site (tools, data methods) are listed apart from outside reading.
-  const links = entry.links ?? [];
-  const siteLinks = links.filter((link) => link.href.startsWith("/"));
-  const outsideLinks = links.filter((link) => !link.href.startsWith("/"));
+  const { siteLinks, outsideLinks } = splitGlossaryLinks(entry);
 
   return (
     <div id={entry.id} className={styles.entry}>
@@ -114,15 +111,7 @@ function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
       </dt>
       <dd className={styles.definition}>
         <p className={styles.text}>
-          {definitionParts(entry.definition).map((part, i) =>
-            part.id ? (
-              <GlossaryTerm key={i} id={part.id}>
-                {part.text}
-              </GlossaryTerm>
-            ) : (
-              part.text
-            )
-          )}
+          <GlossaryDefinition definition={entry.definition} />
         </p>
         {siteLinks.length + outsideLinks.length > 0 ? (
           <div className={styles.links}>

@@ -9,7 +9,7 @@ import {
   glossaryEntrySummary,
   type GlossaryId,
 } from "@/config/glossary";
-import { isNavLinkEnabled, navLinks } from "@/config/navigation";
+import { dashboardResourceLinks, isNavLinkEnabled } from "@/config/navigation";
 
 import styles from "./GlossaryTerm.module.scss";
 
@@ -27,9 +27,16 @@ interface GlossaryTermProps {
    * punctuation alone at the start of the next line.
    */
   punctuation?: string;
+  /** The glossary page that "Full definition" opens. */
+  glossaryHref?: string;
 }
 
-export default function GlossaryTerm({ id, children, punctuation }: GlossaryTermProps) {
+export default function GlossaryTerm({
+  id,
+  children,
+  punctuation,
+  glossaryHref = dashboardResourceLinks.glossary.href,
+}: GlossaryTermProps) {
   const entry = glossaryEntries.find((e) => e.id === id)!;
   const term = glossaryEntryLabel(entry);
   const tooltipId = useId();
@@ -111,8 +118,8 @@ export default function GlossaryTerm({ id, children, punctuation }: GlossaryTerm
           <span className={styles.kicker}>Glossary</span>
           <span className={styles.term}>{term}</span>
           <span className={styles.definition}>{glossaryEntrySummary(entry)}</span>
-          {isNavLinkEnabled(navLinks.glossary) ? (
-            <Link href={`${navLinks.glossary.href}#${entry.id}`} className={styles.more}>
+          {isNavLinkEnabled(dashboardResourceLinks.glossary) ? (
+            <Link href={`${glossaryHref}#${entry.id}`} className={styles.more}>
               Full definition
             </Link>
           ) : null}

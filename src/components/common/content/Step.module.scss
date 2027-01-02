@@ -40,3 +40,40 @@
     margin-top: 0;
   }
 }
+
+// On the Resources data methods pages, a step opens with "Step 1." in the topic's colour.
+:global([data-methods-doc]) {
+  .step {
+    margin-top: spacer(7);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .body > :last-child {
+    margin-bottom: 0;
+  }
+
+  .step .title {
+    font-size: 1.8rem;
+    font-weight: font-weight(semibold);
+  }
+
+  .tag {
+    color: var(--methods-accent);
+    font: inherit;
+
+    &::before {
+      content: "Step ";
+    }
+
+    &::after {
+      content: ".";
+    }
+  }
+
+  .colon {
+    display: none;
+  }
+}

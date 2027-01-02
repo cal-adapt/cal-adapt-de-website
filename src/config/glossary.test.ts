@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { navLinks } from "@/config/navigation";
+import { dashboardResourceLinks, navLinks } from "@/config/navigation";
 import { selectionsFromSearchParams } from "@/lib/hdd-cdd/search-params";
 
 import {
@@ -14,6 +14,8 @@ import {
   groupGlossaryEntriesByLetter,
   hddCddToolLink,
   isGlossaryLinkEnabled,
+  resourcesGlossaryEntries,
+  splitGlossaryLinks,
 } from "./glossary";
 
 describe("glossaryEntries", () => {
@@ -100,13 +102,39 @@ describe("glossary links", () => {
   it("points Data Methods links at pages that exist", () => {
     const methodsLinks = glossaryEntries
       .flatMap((entry) => entry.links ?? [])
-      .filter((link) => link.href.startsWith(`${navLinks.dataMethods.href}/`));
+      .filter((link) => link.href.startsWith(`${dashboardResourceLinks.dataMethods.href}/`));
 
     expect(methodsLinks.length).toBeGreaterThan(0);
     for (const link of methodsLinks) {
       const page = resolve(process.cwd(), `src/app${link.href}/page.mdx`);
       expect(existsSync(page), link.href).toBe(true);
     }
+  });
+});
+
+describe("resourcesGlossaryEntries", () => {
+  it("points Data Methods links at the Resources pages and changes nothing else", () => {
+    const pages = new Set<string>(navLinks.dataMethods.children.map((page) => page.href));
+    const links = resourcesGlossaryEntries.flatMap((entry) => entry.links ?? []);
+    const methodsLinks = links.filter((link) => link.id === navLinks.dataMethods.id);
+
+    expect(methodsLinks.length).toBeGreaterThan(0);
+    for (const link of methodsLinks) expect(pages.has(link.href), link.href).toBe(true);
+    expect(links.filter((link) => !methodsLinks.includes(link))).toEqual(
+      glossaryEntries
+        .flatMap((entry) => entry.links ?? [])
+        .filter((link) => link.id !== navLinks.dataMethods.id)
+    );
+  });
+});
+
+describe("splitGlossaryLinks", () => {
+  it("lists pages on this site apart from outside reading", () => {
+    const site = { label: "Tool", href: "/dashboard/hdd-cdd" };
+    const outside = { label: "Paper", href: "https://example.org/paper" };
+    const entry = { id: "a", term: "A", definition: "", links: [outside, site] };
+
+    expect(splitGlossaryLinks(entry)).toEqual({ siteLinks: [site], outsideLinks: [outside] });
   });
 });
 

@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 
 import Link from "@/components/common/ui/Link";
+import NewTabNote from "@/components/common/ui/NewTabNote";
 import type { NavLink } from "@/config/navigation";
 import { isExternalUrl } from "@/utils/url";
 
@@ -15,7 +16,7 @@ function ExternalLabel({ label }: { label: string }) {
         {label.slice(lastSpace + 1)}
         <ExternalLink className={styles.externalIcon} size={12} aria-hidden />
       </span>
-      <span className="sr-only"> (opens in a new tab)</span>
+      <NewTabNote />
     </>
   );
 }
