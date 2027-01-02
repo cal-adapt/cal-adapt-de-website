@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import Badge from "@/components/common/ui/Badge";
 import Link from "@/components/common/ui/Link";
+import TileGrid, { Tile, TileText, TileTitle } from "@/components/common/ui/TileGrid";
 import ToolIcon from "@/components/common/ui/ToolIcon";
 import { isBetaLink } from "@/config/navigation";
 import { TOOL_PLACEHOLDER, type ToolGroup, type ToolPage } from "@/config/tools";
@@ -19,12 +20,12 @@ interface TitleCardProps {
 /** A shaded cell that is not a link. */
 function TitleCard({ id, heading, text }: TitleCardProps) {
   return (
-    <div className={styles.titleCard}>
+    <Tile className={styles.titleCard}>
       <h3 id={id} className={styles.heading}>
         {heading}
       </h3>
-      {text ? <p className={styles.text}>{text}</p> : null}
-    </div>
+      {text ? <TileText>{text}</TileText> : null}
+    </Tile>
   );
 }
 
@@ -43,19 +44,19 @@ function BetaLabel({ label }: { label: string }) {
 
 function ToolCell({ tool }: { tool: ToolPage }) {
   return (
-    <li className={styles.cell}>
+    <Tile as="li" className={styles.cell}>
       <div className={styles.top}>
         <span className={styles.icon}>
           <ToolIcon id={tool.id} size={18} />
         </span>
         <ArrowRight className={styles.arrow} size={20} strokeWidth={1.5} aria-hidden />
       </div>
-      <h4 className={styles.title}>
+      <TileTitle level={4}>
         <Link href={tool.href} className={styles.link}>
           {isBetaLink(tool) ? <BetaLabel label={tool.label} /> : tool.label}
         </Link>
-      </h4>
-      <p className={styles.text}>{tool.description ?? TOOL_PLACEHOLDER}</p>
+      </TileTitle>
+      <TileText>{tool.description ?? TOOL_PLACEHOLDER}</TileText>
       {tool.shortcuts ? (
         <ul className={styles.packages} aria-label="Data packages">
           {tool.shortcuts.map((shortcut) => (
@@ -67,7 +68,7 @@ function ToolCell({ tool }: { tool: ToolPage }) {
           ))}
         </ul>
       ) : null}
-    </li>
+    </Tile>
   );
 }
 
@@ -80,7 +81,7 @@ interface ToolGridProps {
 export default function ToolGrid({ group, note }: ToolGridProps) {
   const headingId = useId();
   return (
-    <div className={styles.grid}>
+    <TileGrid columns={3}>
       <TitleCard id={headingId} heading={group.heading} text={group.text} />
       {/* Safari needs the role, because the list has no bullets. */}
       <ul role="list" className={styles.tools} aria-labelledby={headingId}>
@@ -89,6 +90,6 @@ export default function ToolGrid({ group, note }: ToolGridProps) {
         ))}
       </ul>
       {note ? <TitleCard heading={note.heading} text={note.text} /> : null}
-    </div>
+    </TileGrid>
   );
 }

@@ -1,0 +1,12 @@
+@use "@/styles/abstracts" as *;
+
+.site {
+  @include flex(column, flex-start, stretch);
+}
+
+// At the bottom of the tile, so the links line up when one text is longer.
+.link {
+  margin-top: auto;
+  padding-top: spacer(6);
+  font-size: 1.4rem;
+}

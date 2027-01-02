@@ -1,0 +1,62 @@
+@use "@/styles/abstracts" as *;
+
+$line-height: 1.5;
+$check-size: 16px;
+$column-gap: spacer(6);
+
+.list {
+  display: grid;
+  column-gap: $column-gap;
+  list-style: none;
+
+  @include breakpoint(small) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.item {
+  @include copy(1.4rem, $line-height);
+  @include flex(row, flex-start, flex-start, spacer(3));
+  padding-block: spacer(5);
+
+  // Carries the line between rows across the gap between the columns.
+  &:nth-child(odd) {
+    @include breakpoint(small) {
+      margin-right: calc(#{$column-gap} * -1);
+      padding-right: $column-gap;
+    }
+  }
+
+  // A line between rows, but not above the first one.
+  & + & {
+    border-top: 1px solid color(grey-2);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:nth-child(2) {
+    @include breakpoint(small) {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  &:nth-last-child(2) {
+    @include breakpoint(small) {
+      padding-bottom: 0;
+    }
+  }
+}
+
+.check {
+  flex: none;
+  // Centers the check mark on the first line of text.
+  margin-top: calc((#{$line-height}em - #{$check-size}) / 2);
+  color: color(blue-4);
+}
