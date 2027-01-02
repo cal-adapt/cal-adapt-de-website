@@ -6,16 +6,20 @@ import { FEEDBACK_URL } from "@/config/constants";
 import { FOOTER_CONTACT_EMAIL, isBetaLink, navLinks } from "@/config/navigation";
 import {
   TOOL_PLACEHOLDER,
-  toolPages,
   TOOLS_ANALYTICS,
   TOOLS_COMING,
+  TOOLS_EXPLORE,
+  TOOLS_HAZARD,
   TOOLS_IMAGE,
+  TOOLS_STANDALONE,
 } from "@/config/tools";
 
 import ToolsLanding from "./ToolsLanding";
 
+const allTools = [...TOOLS_STANDALONE.tools, ...TOOLS_HAZARD.tools];
+
 function getCell(heading: string) {
-  const title = screen.getByRole("heading", { level: 3, name: new RegExp(`^${heading}`) });
+  const title = screen.getByRole("heading", { level: 4, name: new RegExp(`^${heading}`) });
   return title.closest("li")!;
 }
 
@@ -23,7 +27,7 @@ describe("ToolsLanding", () => {
   it("links every tool first, named by its title and beta badge", () => {
     render(<ToolsLanding />);
 
-    for (const page of toolPages) {
+    for (const page of allTools) {
       const cell = getCell(page.label);
       const [link] = within(cell).getAllByRole("link");
 
@@ -36,7 +40,7 @@ describe("ToolsLanding", () => {
   it("describes each tool with the navigation's text, or a placeholder until it has one", () => {
     render(<ToolsLanding />);
 
-    for (const page of toolPages) {
+    for (const page of allTools) {
       const text = page.description ?? TOOL_PLACEHOLDER;
       expect(within(getCell(page.label)).getByText(text)).toBeInTheDocument();
     }
@@ -55,13 +59,40 @@ describe("ToolsLanding", () => {
     expect(screen.getAllByRole("list", { name: "Data packages" })).toHaveLength(1);
   });
 
-  it("ends the grid with a note that is not a link", () => {
+  it("puts each tool under its group's heading, with the tools to come between the groups", () => {
     render(<ToolsLanding />);
-    const cell = getCell(TOOLS_COMING.heading);
+    const section = screen.getByRole("region", { name: TOOLS_EXPLORE.heading });
+    const outline = within(section)
+      .getAllByRole("heading")
+      .map((heading) => [heading.tagName, heading.textContent?.replace(/\s*Beta$/, "").trim()]);
 
-    expect(cell.nextElementSibling).toBeNull();
-    expect(within(cell).queryByRole("link")).not.toBeInTheDocument();
+    expect(outline).toEqual([
+      ["H2", TOOLS_EXPLORE.heading],
+      ["H3", TOOLS_STANDALONE.heading],
+      ...TOOLS_STANDALONE.tools.map((tool) => ["H4", tool.label]),
+      ["H3", TOOLS_COMING.heading],
+      ["H3", TOOLS_HAZARD.heading],
+      ...TOOLS_HAZARD.tools.map((tool) => ["H4", tool.label]),
+    ]);
   });
+
+  it("puts a group's text, if it has any, under its heading", () => {
+    render(<ToolsLanding />);
+
+    for (const { heading, text = "" } of [TOOLS_STANDALONE, TOOLS_COMING, TOOLS_HAZARD]) {
+      const card = screen.getByRole("heading", { level: 3, name: heading }).parentElement!;
+      expect(card.textContent).toBe(heading + text);
+    }
+  });
+
+  it.each([TOOLS_STANDALONE, TOOLS_HAZARD])(
+    "names the list of tools under $heading",
+    ({ heading, tools }) => {
+      render(<ToolsLanding />);
+      const list = screen.getByRole("list", { name: heading });
+      expect(within(list).getAllByRole("heading")).toHaveLength(tools.length);
+    }
+  );
 
   it("explains beta tools, with links for feedback", () => {
     render(<ToolsLanding />);

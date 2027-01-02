@@ -4,6 +4,10 @@
   @include flex(column, flex-start, stretch, spacer(8));
 }
 
+.grids {
+  @include flex(column, flex-start, stretch, spacer(6));
+}
+
 .beta {
   --beta-space: #{spacer(10)};
 

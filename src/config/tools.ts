@@ -21,16 +21,30 @@ export const TOOLS_EXPLORE = {
   text: "Our tools are designed for different needs. Some let you visualize projected changes on a map or for a specific place. Others focus on a particular topic, such as extreme heat, energy demand, or renewable energy availability. Others let you download climate data for your area of interest. Choose a tool from the menu to get started, or begin with a climate story for a guided introduction to a topic.",
 };
 
-const allToolPages: readonly (NavLink & { id: ToolId })[] = [
-  navLinks.climateMetricsMap,
-  navLinks.extremeHeatDays,
-  navLinks.hddCdd,
-  navLinks.annualClimateProjections,
-  navLinks.renewablesVisualizer,
-  navLinks.dataDownload,
-];
+export type ToolPage = NavLink & { id: ToolId };
 
-export const toolPages = allToolPages.filter(isNavLinkEnabled);
+/** Tools that the page shows together, under one heading. */
+export interface ToolGroup {
+  heading: string;
+  text?: string;
+  tools: readonly ToolPage[];
+}
+
+export const TOOLS_STANDALONE: ToolGroup = {
+  heading: "Standalone tools",
+  tools: [
+    navLinks.climateMetricsMap,
+    navLinks.annualClimateProjections,
+    navLinks.renewablesVisualizer,
+    navLinks.dataDownload,
+  ].filter(isNavLinkEnabled),
+};
+
+export const TOOLS_HAZARD: ToolGroup = {
+  heading: "Hazard insights",
+  text: "Visualize hazard metrics with related tools. Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+  tools: [navLinks.extremeHeatDays, navLinks.hddCdd].filter(isNavLinkEnabled),
+};
 
 /** Stands in for a tool that has no description in the navigation yet. */
 export const TOOL_PLACEHOLDER = "Lorem ipsum dolor sit amet, consectetur adipiscing elit";

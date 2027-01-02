@@ -1,40 +1,46 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const TOOL_IDS = [
-  "climate-metrics-map",
-  "extreme-heat-days",
-  "hdd-cdd",
-  "annual-climate-projections",
-  "renewables-visualizer",
-  "data-download-tool",
-];
-
 // The feature flags are read when a module loads, so each environment needs a fresh import.
 async function loadTools(env: string) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_APP_ENV", env);
-  const { toolPages } = await import("./tools");
+  const { TOOLS_HAZARD, TOOLS_STANDALONE } = await import("./tools");
   const { toolLinks } = await import("./navigation");
-  return { toolPages, toolLinks };
+  return { standalone: TOOLS_STANDALONE.tools, hazard: TOOLS_HAZARD.tools, toolLinks };
 }
 
-describe("toolPages", () => {
+describe("tool groups", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("lists every tool in the page's order", async () => {
-    const { toolPages } = await loadTools("development");
-    expect(toolPages.map((page) => page.id)).toEqual(TOOL_IDS);
+  it("list their tools in the page's order", async () => {
+    const { standalone, hazard } = await loadTools("development");
+
+    expect(standalone.map((tool) => tool.id)).toEqual([
+      "climate-metrics-map",
+      "annual-climate-projections",
+      "renewables-visualizer",
+      "data-download-tool",
+    ]);
+    expect(hazard.map((tool) => tool.id)).toEqual(["extreme-heat-days", "hdd-cdd"]);
   });
 
-  it("leaves out Annual Climate Projections in production", async () => {
-    const { toolPages } = await loadTools("production");
-    expect(toolPages.map((page) => page.id)).toEqual(
-      TOOL_IDS.filter((id) => id !== "annual-climate-projections")
-    );
+  it("leave out Annual Climate Projections in production", async () => {
+    const { standalone } = await loadTools("production");
+    expect(standalone.map((tool) => tool.id)).toEqual([
+      "climate-metrics-map",
+      "renewables-visualizer",
+      "data-download-tool",
+    ]);
   });
 
-  it.each(["development", "production"])("has every tool in the header menu in %s", async (env) => {
-    const { toolPages, toolLinks } = await loadTools(env);
-    expect(toolPages).toEqual(expect.arrayContaining([...toolLinks]));
-  });
+  it.each(["development", "production"])(
+    "have every tool in the header menu, once, in %s",
+    async (env) => {
+      const { standalone, hazard, toolLinks } = await loadTools(env);
+      const tools = [...standalone, ...hazard];
+
+      expect(tools).toEqual(expect.arrayContaining([...toolLinks]));
+      expect(new Set(tools).size).toBe(tools.length);
+    }
+  );
 });

@@ -14,10 +14,7 @@ $arrow-inset: 4px;
   display: grid;
   gap: $line-width;
   overflow: clip;
-  margin: 0;
-  padding: 0;
   border: $line;
-  list-style: none;
 
   @include breakpoint(medium) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -28,7 +25,26 @@ $arrow-inset: 4px;
   }
 }
 
-.cell {
+// Puts the tools straight into the grid, so they share rows with the title cards.
+.tools {
+  display: contents;
+  list-style: none;
+
+  // An odd number of tools would leave an empty cell. With three columns, the last tool fills it.
+  > :last-child:nth-child(odd) {
+    @include breakpoint(large) {
+      grid-column: span 2;
+    }
+  }
+
+  // With two columns, the card after the tools fills it.
+  &:has(> :last-child:nth-child(odd)) + .titleCard {
+    grid-column: auto;
+  }
+}
+
+.cell,
+.titleCard {
   position: relative;
   min-width: 0;
   // Moves the cell's lines into the gap. At the grid's edge its border is already there, so they clip.
@@ -40,9 +56,29 @@ $arrow-inset: 4px;
   @include breakpoint(large) {
     min-height: $row-min-height;
   }
+}
 
-  &:last-child {
-    background-color: color(grey-1);
+.titleCard {
+  background-color: color(grey-1);
+
+  @include breakpoint(medium) {
+    grid-column: 1 / -1;
+  }
+
+  @include breakpoint(large) {
+    grid-column: auto;
+  }
+}
+
+.heading {
+  margin: 0;
+  color: color(black);
+  font-size: 1.8rem;
+  font-weight: font-weight(medium);
+  line-height: 1.3;
+
+  + .text {
+    margin-top: spacer(3);
   }
 }
 
@@ -82,6 +118,10 @@ $arrow-inset: 4px;
   &:hover {
     text-decoration: none;
   }
+}
+
+.noWrap {
+  white-space: nowrap;
 }
 
 .text {

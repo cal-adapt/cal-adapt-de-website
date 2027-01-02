@@ -5,10 +5,13 @@ import TitleText from "@/components/common/layout/TitleText";
 import Badge from "@/components/common/ui/Badge";
 import {
   TOOLS_BETA,
+  TOOLS_COMING,
   TOOLS_EXPLORE,
+  TOOLS_HAZARD,
   TOOLS_HEADLINE,
   TOOLS_IMAGE,
   TOOLS_INTRO,
+  TOOLS_STANDALONE,
 } from "@/config/tools";
 
 import AnalyticsBanner from "./AnalyticsBanner";
@@ -28,7 +31,10 @@ export default function ToolsLanding() {
         <TitleText id={EXPLORE_ID} title={TOOLS_EXPLORE.heading}>
           <p>{TOOLS_EXPLORE.text}</p>
         </TitleText>
-        <ToolGrid />
+        <div className={styles.grids}>
+          <ToolGrid group={TOOLS_STANDALONE} note={TOOLS_COMING} />
+          <ToolGrid group={TOOLS_HAZARD} />
+        </div>
       </section>
 
       <section className={styles.beta} aria-labelledby={BETA_ID}>
