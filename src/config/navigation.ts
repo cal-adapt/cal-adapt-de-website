@@ -1,4 +1,9 @@
-import { CLIMATE_STORIES_HREF, climateStories, type ClimateStory } from "@/config/climate-stories";
+import {
+  CLIMATE_STORIES_HREF,
+  climateStories,
+  type ClimateStory,
+  DASHBOARD_CLIMATE_STORIES_HREF,
+} from "@/config/climate-stories";
 import { climateVariables } from "@/config/climate-variables";
 import { FEEDBACK_URL } from "@/config/constants";
 import { featureFlags } from "@/config/feature-flags";
@@ -125,7 +130,6 @@ export const navLinks = {
     label: "Climate Stories",
     href: CLIMATE_STORIES_HREF,
     featureFlag: CLIMATE_STORIES_FLAG,
-    supportsMobile: true,
     children: climateStories.map((story) => ({
       id: story.id,
       label: story.label ?? story.title,
@@ -271,7 +275,14 @@ export const navLinks = {
   },
 } as const satisfies Record<string, NavLink>;
 
-/** The dashboard copies of the Resources pages, which the tools and stories still link to. */
+/** The dashboard copy of the Climate Stories pages, which stays live for existing links. */
+export const dashboardStoriesLink: NavLink = {
+  ...navLinks.allClimateStories,
+  href: DASHBOARD_CLIMATE_STORIES_HREF,
+  supportsMobile: true,
+};
+
+/** The dashboard copies of the Resources pages, which the tools and the old stories link to. */
 export const dashboardResourceLinks = {
   dataMethods: {
     id: navLinks.dataMethods.id,
@@ -464,7 +475,7 @@ export type ToolId =
 export const toolLinks: readonly NavLink[] = enabledTools;
 
 export const dashboardPages: readonly NavLink[] = [
-  navLinks.climateStories,
+  dashboardStoriesLink,
   ...toolLinks,
   navLinks.annualClimateProjections,
   dashboardResourceLinks.dataMethods,

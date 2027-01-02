@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import ClimateStoryLayout from "@/components/climate-stories/ClimateStoryLayout";
 import { getClimateStoryPage } from "@/components/climate-stories/story-pages";
+import { dashboardStoryParts } from "@/components/climate-stories/story-parts";
 import Container from "@/components/common/layout/Container";
 import { climateStories, getClimateStory } from "@/config/climate-stories";
 import { SITE_TITLE } from "@/config/constants";
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: ClimateStoryPageProps): Promi
   return {
     title: `${title} - ${navLinks.climateStories.label} - ${SITE_TITLE}`,
     description: story?.summary,
+    alternates: { canonical: story?.href },
   };
 }
 
@@ -43,7 +45,7 @@ export default async function ClimateStoryPage({ params }: ClimateStoryPageProps
   return (
     <Container align="start" spacing="page">
       <ClimateStoryLayout story={story}>
-        <Body story={story} />
+        <Body story={story} parts={dashboardStoryParts} />
       </ClimateStoryLayout>
     </Container>
   );

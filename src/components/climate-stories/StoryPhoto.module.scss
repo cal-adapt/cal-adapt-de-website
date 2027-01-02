@@ -1,0 +1,8 @@
+@use "@/styles/abstracts" as *;
+
+.photo {
+  display: block;
+  width: 100%;
+  background: color(grey-2);
+  object-fit: cover;
+}

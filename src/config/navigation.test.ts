@@ -5,6 +5,7 @@ import { isExternalUrl } from "@/utils/url";
 import {
   dashboardPages,
   dashboardResourceLinks,
+  dashboardStoriesLink,
   enabledNavSections,
   FOOTER_CONTACT_EMAIL,
   isBetaLink,
@@ -42,7 +43,7 @@ describe("navSections", () => {
     expect(sectionLinks.every(isNavLinkEnabled)).toBe(true);
   });
 
-  it("links to every dashboard page, or to its Resources page", () => {
+  it("links to every dashboard page, or to the new page that replaces it", () => {
     for (const page of dashboardPages) {
       if (page.id === navLinks.annualClimateProjections.id) continue;
       const linked = sectionLinks.some((link) => link.href === page.href || link.id === page.id);
@@ -56,6 +57,14 @@ describe("navSections", () => {
       expect(link.href, link.id).toMatch(/^\/resources(\/|$)/);
     }
     expect(navLinks.allResources.href).toBe("/resources");
+  });
+});
+
+describe("dashboardStoriesLink", () => {
+  it("keeps the old address of the stories, which also works on phones", () => {
+    expect(navLinks.climateStories.href).toBe("/climate-stories");
+    expect(dashboardStoriesLink.href).toBe("/dashboard/climate-stories");
+    expect(dashboardStoriesLink.supportsMobile).toBe(true);
   });
 });
 

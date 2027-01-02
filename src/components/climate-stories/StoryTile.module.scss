@@ -1,0 +1,51 @@
+@use "@/styles/abstracts" as *;
+
+.tile {
+  @include flex(column, flex-start, flex-start, spacer(3));
+  position: relative;
+  min-width: 0;
+  color: color(black);
+}
+
+.photo {
+  aspect-ratio: 3 / 2;
+  margin-bottom: spacer(3);
+}
+
+.title {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.link {
+  @include stretched-link;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.teaser {
+  @include copy(1.6rem);
+  max-width: 520px;
+  margin: 0;
+}
+
+// Only the photo is see-through, so the text keeps enough contrast.
+.upcoming {
+  .photo {
+    opacity: 0.5;
+  }
+
+  .title,
+  .teaser {
+    color: color(grey-4);
+  }
+}

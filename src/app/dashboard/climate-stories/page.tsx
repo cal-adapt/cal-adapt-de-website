@@ -17,6 +17,7 @@ const INTRO = [
 export const metadata: Metadata = {
   title: `${navLinks.climateStories.label} - ${SITE_TITLE}`,
   description: INTRO[0],
+  alternates: { canonical: navLinks.climateStories.href },
 };
 
 export default function ClimateStoriesPage() {

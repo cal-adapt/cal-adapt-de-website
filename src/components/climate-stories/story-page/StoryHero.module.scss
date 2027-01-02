@@ -1,0 +1,60 @@
+@use "@/styles/abstracts" as *;
+
+// The empty part of the title's first line, above its capitals.
+$title-trim: 0.16em;
+
+.photo {
+  height: clamp(280px, 46vw, 720px);
+  object-position: 50% 30%;
+}
+
+.frame {
+  width: 100%;
+  max-width: calc(#{max-w(global)} + var(--gutter) * 2);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+// On a small screen the card reaches the left edge, so its text lines up with the page.
+.card {
+  position: relative;
+  margin-top: calc(#{spacer(10)} * -1);
+  margin-left: calc(var(--gutter) * -1);
+  padding: spacer(7) var(--gutter);
+  background: color(white);
+
+  @include breakpoint(large) {
+    max-width: 1064px;
+    margin-top: calc(#{spacer(14)} * -1);
+    margin-left: spacer(9);
+    padding: spacer(9);
+  }
+}
+
+.title {
+  max-width: 10em;
+  margin: (-$title-trim) 0 spacer(6);
+  color: color(black);
+  font-size: clamp(3.8rem, 2.4rem + 2.8vw, 6.4rem);
+  font-weight: font-weight(medium);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.summary {
+  @include copy(1.7rem);
+  max-width: 62ch;
+  margin: 0;
+}
+
+.dates {
+  @include flex(column, $gap: spacer(2));
+  margin-top: spacer(6);
+
+  p {
+    @include type-item(label);
+    margin: 0;
+    color: color(grey-4);
+  }
+}

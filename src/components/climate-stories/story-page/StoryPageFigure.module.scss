@@ -1,0 +1,35 @@
+@use "@/styles/abstracts" as *;
+
+// The chart sits on the page without its box.
+.figure {
+  --chart-surface-border: 0;
+  --chart-surface-radius: 0;
+  --chart-surface-padding: 0;
+
+  @include flex(column, flex-start, stretch, spacer(4));
+  margin: 0;
+  min-width: 0;
+
+  @include print {
+    break-inside: avoid;
+  }
+}
+
+.caption {
+  @include copy(1.4rem);
+}
+
+.links {
+  @include flex(row, flex-start, center, spacer(3), wrap);
+  font-size: 1.4rem;
+
+  // Links to interactive tools do nothing on paper.
+  @include print {
+    display: none;
+  }
+}
+
+.label {
+  @include type-item(label);
+  color: color(grey-4);
+}

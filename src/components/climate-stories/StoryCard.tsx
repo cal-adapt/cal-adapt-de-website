@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import Badge from "@/components/common/ui/Badge";
 import Link from "@/components/common/ui/Link";
-import type { ClimateStoryEntry } from "@/config/climate-stories";
+import { type ClimateStoryEntry, dashboardStoryHref } from "@/config/climate-stories";
 
 import styles from "./StoryCard.module.scss";
 
@@ -21,7 +21,7 @@ function StoryCardContent({ story, badge, footer }: StoryCardContentProps) {
       <div className={styles.thumbnail} aria-hidden>
         {story.image ? (
           <Image
-            src={story.image}
+            src={story.image.webp}
             alt=""
             fill
             sizes="(min-width: 1200px) 33vw, 100vw"
@@ -54,7 +54,7 @@ export default function StoryCard({ story }: StoryCardProps) {
       return (
         <Link
           className={styles.card}
-          href={story.href}
+          href={dashboardStoryHref(story.slug)}
           aria-label={`${story.title}: ${story.summary}`}
         >
           <StoryCardContent story={story} footer={`Last updated: ${story.lastUpdated}`} />
