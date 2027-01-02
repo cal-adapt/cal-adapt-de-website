@@ -1,0 +1,16 @@
+@use "@/styles/abstracts" as *;
+
+// The first and last logos meet the edges of the column.
+.logos {
+  @include flex(row, space-between, center);
+  color: color(black);
+
+  > * {
+    width: auto;
+    height: 32px;
+
+    @include breakpoint(small) {
+      height: 44px;
+    }
+  }
+}

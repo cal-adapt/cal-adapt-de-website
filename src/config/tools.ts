@@ -1,4 +1,4 @@
-import { ANALYTICS_ENGINE_URL } from "@/config/constants";
+import { ANALYTICS_ENGINE_NAME, ANALYTICS_ENGINE_URL } from "@/config/constants";
 import { isNavLinkEnabled, type NavLink, navLinks, type ToolId } from "@/config/navigation";
 
 export const TOOLS_HEADLINE =
@@ -63,6 +63,6 @@ export const TOOLS_BETA = {
 
 export const TOOLS_ANALYTICS = {
   heading: "Need in-depth guidance or analytics?",
-  name: "Cal-Adapt: Analytics Engine",
+  name: ANALYTICS_ENGINE_NAME,
   href: ANALYTICS_ENGINE_URL,
 };

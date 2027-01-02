@@ -18,6 +18,8 @@ $intro-trim: 0.44em;
 $image-width: 40;
 $image-ratio: 1.8;
 
+$backdrop-width: 304px;
+
 // The container already adds its padding above the hero and its gap below.
 @mixin hero-space($above, $below) {
   margin-block: calc(#{$above} - #{$page-padding}) calc(#{$below} - #{$page-gap});
@@ -118,4 +120,29 @@ $image-ratio: 1.8;
     max-width: 620px;
     margin-inline: auto;
   }
+}
+
+// The picture and the text share one cell, so the cell is as tall as the taller one.
+.withBackdrop {
+  align-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  .text {
+    position: relative;
+  }
+
+  .title {
+    max-width: 24em;
+    margin-bottom: -$title-trim;
+  }
+}
+
+.backdrop {
+  display: block;
+  width: $backdrop-width;
+  max-width: 100%;
+  height: auto;
 }

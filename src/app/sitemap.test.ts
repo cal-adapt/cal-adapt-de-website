@@ -38,6 +38,10 @@ describe("sitemap", async () => {
     expect(routes.filter((route) => route === navLinks.allTools.href)).toHaveLength(1);
   });
 
+  it("lists the About page once", () => {
+    expect(routes.filter((route) => route === navLinks.about.href)).toHaveLength(1);
+  });
+
   it("still lists the home page and the tools", () => {
     expect(routes).toEqual(
       expect.arrayContaining([navLinks.home.href, ...toolLinks.map((link) => link.href)])

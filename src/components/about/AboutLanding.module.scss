@@ -1,0 +1,52 @@
+@use "@/styles/abstracts" as *;
+
+$column-width: 690px;
+$line: 1px solid color(grey-2);
+
+// The space between sections, above and below each divider, around the photo and at the page's end.
+// The same as the hero's own space, so both sides of the first divider match.
+.body {
+  --section-space: #{spacer(9)};
+
+  // Subtracts the container's padding, which comes on top.
+  margin-bottom: calc(var(--section-space) - #{$page-padding});
+  padding-top: var(--section-space);
+  border-top: $line;
+
+  @include breakpoint(large) {
+    --section-space: #{spacer(11)};
+  }
+}
+
+.column {
+  @include flex(column, flex-start, stretch, var(--section-space));
+  max-width: $column-width;
+  margin-inline: auto;
+}
+
+.divided {
+  padding-top: var(--section-space);
+  border-top: $line;
+}
+
+.deeper {
+  // Keeps the web address from breaking at its hyphen.
+  > p a {
+    white-space: nowrap;
+  }
+}
+
+.actions {
+  @include flex(row, flex-start, center, spacer(3), wrap);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 690 / 360;
+  object-fit: cover;
+  object-position: center 20%;
+  background-position: center 20%;
+  background-size: cover;
+}

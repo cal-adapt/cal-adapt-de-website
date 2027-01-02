@@ -1,7 +1,12 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/config/constants";
-import { enabledNavSections, type NavLink, navLinks } from "@/config/navigation";
+import {
+  enabledNavSections,
+  type NavLink,
+  navLinks,
+  standaloneNavLinks,
+} from "@/config/navigation";
 
 export const dynamic = "force-static";
 
@@ -11,8 +16,10 @@ function linkRoutes(link: NavLink): string[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const navRoutes = enabledNavSections
-    .flatMap((section) => section.links)
+  const navRoutes = [
+    ...enabledNavSections.flatMap((section) => section.links),
+    ...standaloneNavLinks,
+  ]
     .filter((link) => !link.external)
     .flatMap(linkRoutes);
   const routes = [...new Set([navLinks.home.href, ...navRoutes])];
