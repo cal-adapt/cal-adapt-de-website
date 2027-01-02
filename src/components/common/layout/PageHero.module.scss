@@ -14,35 +14,63 @@ $title-size-large-min: 3.5rem;
 $title-trim: 0.21em;
 $intro-trim: 0.44em;
 
+// The image's share of the width beside the text, in percent, and its shape.
+$image-width: 40;
+$image-ratio: 1.8;
+
 // The container already adds its padding above the hero and its gap below.
 @mixin hero-space($above, $below) {
-  margin-block: calc(#{$above} - #{spacer(8)}) calc(#{$below} - #{spacer(5)});
+  margin-block: calc(#{$above} - #{$page-padding}) calc(#{$below} - #{$page-gap});
 }
 
 .hero {
   @include hero-space($space-above, $space-below);
   display: grid;
   gap: spacer(8);
+  container-type: inline-size;
 
   @include breakpoint(large) {
     @include hero-space($space-above-large, $space-below-large);
-    grid-template-columns: 40% minmax(0, 1fr);
+    grid-template-columns: #{$image-width * 1%} minmax(0, 1fr);
     column-gap: spacer(10);
     align-items: start;
   }
+}
+
+.imageRight {
+  @include breakpoint(large) {
+    grid-template-columns: minmax(0, 1fr) #{$image-width * 1%};
+
+    .figure {
+      order: 1;
+    }
+  }
+}
+
+.figure {
+  margin: 0;
 }
 
 .image {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.8;
+  aspect-ratio: $image-ratio;
   object-fit: cover;
 }
 
+.caption {
+  @include type-item(label);
+  margin-top: spacer(3);
+  color: color(grey-4);
+}
+
+// As tall as the image, so the text centers on it and not on its caption.
 .text {
   @include breakpoint(large) {
-    align-self: center;
+    display: grid;
+    align-content: center;
+    min-height: calc(#{$image-width * 1cqw} / #{$image-ratio});
   }
 }
 

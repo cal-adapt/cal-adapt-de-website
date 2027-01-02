@@ -1,0 +1,61 @@
+@use "sass:color";
+@use "sass:map";
+
+@use "@/styles/abstracts" as *;
+
+// Dark enough for white text over the palest clouds.
+$wash: rgba(color.mix(map.get($blues, 5), $black, 16%), 0.58);
+$image: "/img/tools/wind-speed-at-100m";
+
+$icon-box-size: 38px;
+$text-width: 558px;
+
+.banner {
+  @include flex(column, flex-start, flex-start);
+  padding: spacer(8) spacer(6);
+  border-radius: rounded(3);
+  background-color: color(grey-5);
+  // The first image is for browsers that can't choose between types.
+  background-image: linear-gradient($wash, $wash), url("#{$image}.png");
+  background-image:
+    linear-gradient($wash, $wash),
+    image-set(url("#{$image}.webp") type("image/webp"), url("#{$image}.png") type("image/png"));
+  background-position: center 35%;
+  background-size: cover;
+  color: color(white);
+
+  @include breakpoint(medium) {
+    padding: spacer(10);
+  }
+}
+
+.icon {
+  @include flex(row, center, center);
+  width: $icon-box-size;
+  height: $icon-box-size;
+  margin-bottom: spacer(5);
+  border: 1px solid color(white);
+}
+
+.heading {
+  margin: 0 0 spacer(5);
+  font-size: clamp(2.4rem, 1.95vw, 2.8rem);
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.text {
+  @include copy(1.4rem, 1.5);
+  max-width: $text-width;
+  margin: 0 0 spacer(7);
+  color: inherit;
+
+  a {
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline-color: color(white);
+    }
+  }
+}

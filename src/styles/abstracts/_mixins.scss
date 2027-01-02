@@ -47,10 +47,10 @@
 }
 
 /// Running text on the site's own pages, outside the dashboard.
-@mixin copy($font-size) {
+@mixin copy($font-size, $line-height: 1.6) {
   color: color(grey-5);
   font-size: $font-size;
-  line-height: 1.6;
+  line-height: $line-height;
 }
 
 @mixin transition($property: null, $duration: 0.2s, $easing: in-out-quad, $delay: 0s) {
@@ -90,6 +90,24 @@
   &:focus-visible {
     outline: 2px solid color(blue-4);
     outline-offset: 2px;
+  }
+}
+
+/// Makes a link cover its nearest positioned parent, and moves the focus ring there.
+@mixin stretched-link($inset: 0, $ring-offset: 2px) {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: $inset;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid color(blue-4);
+      outline-offset: $ring-offset;
+    }
   }
 }
 

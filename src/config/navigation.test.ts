@@ -129,6 +129,13 @@ describe("mega menus", () => {
     expect(resources?.mega?.allLink).toBe(navLinks.allResources);
   });
 
+  it("links the Tools menu to its landing page, listed first", () => {
+    const tools = navMenus.find((menu) => menu.id === navSections.tools.id);
+    expect(navLinks.allTools.href).toBe("/tools");
+    expect(tools?.links).toEqual([navLinks.allTools, ...toolLinks]);
+    expect(toolsMega?.allLink).toBe(navLinks.allTools);
+  });
+
   it("features a story in the Tools menu only", () => {
     const featured = megaMenus.filter((menu) => menu.mega?.featuredStory);
     expect(featured.map((menu) => menu.id)).toEqual([navSections.tools.id]);

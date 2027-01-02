@@ -2,7 +2,9 @@ import { render, screen, within } from "@testing-library/react";
 
 import { describe, expect, it } from "vitest";
 
-import { resourceEntries, RESOURCES_FEEDBACK } from "@/config/resources";
+import { FEEDBACK_URL } from "@/config/constants";
+import { FOOTER_CONTACT_EMAIL, navLinks } from "@/config/navigation";
+import { resourceEntries } from "@/config/resources";
 import { isExternalUrl } from "@/utils/url";
 
 import ResourcesLanding from "./ResourcesLanding";
@@ -34,13 +36,13 @@ describe("ResourcesLanding", () => {
     expect(section).toHaveTextContent(
       "Can’t find what you’re looking for, or have a suggestion to make these resources more useful? Contact us at support@cal-adapt.org or fill out our feedback form."
     );
-    expect(within(section).getByRole("link", { name: RESOURCES_FEEDBACK.email })).toHaveAttribute(
+    expect(within(section).getByRole("link", { name: FOOTER_CONTACT_EMAIL })).toHaveAttribute(
       "href",
-      `mailto:${RESOURCES_FEEDBACK.email}`
+      navLinks.contact.href
     );
     expect(within(section).getByRole("link", { name: "feedback form" })).toHaveAttribute(
       "href",
-      RESOURCES_FEEDBACK.formHref
+      FEEDBACK_URL
     );
   });
 
