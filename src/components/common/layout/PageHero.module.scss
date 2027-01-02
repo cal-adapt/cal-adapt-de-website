@@ -1,0 +1,67 @@
+@use "@/styles/abstracts" as *;
+
+// Space from the site header to the hero, and from the hero to what follows it.
+$space-above: spacer(9);
+$space-below: spacer(9);
+$space-above-large: spacer(11);
+$space-below-large: spacer(11);
+
+// The stacked title grows to this size and the side by side title starts from it.
+$title-size-large-min: 3.5rem;
+
+// The empty part of a line above its capitals or below its last line. Taking it away makes spacing
+// and centering go by the visible letters.
+$title-trim: 0.21em;
+$intro-trim: 0.44em;
+
+// The container already adds its padding above the hero and its gap below.
+@mixin hero-space($above, $below) {
+  margin-block: calc(#{$above} - #{spacer(8)}) calc(#{$below} - #{spacer(5)});
+}
+
+.hero {
+  @include hero-space($space-above, $space-below);
+  display: grid;
+  gap: spacer(8);
+
+  @include breakpoint(large) {
+    @include hero-space($space-above-large, $space-below-large);
+    grid-template-columns: 40% minmax(0, 1fr);
+    column-gap: spacer(10);
+    align-items: start;
+  }
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+}
+
+.text {
+  @include breakpoint(large) {
+    align-self: center;
+  }
+}
+
+.title {
+  margin: (-$title-trim) 0 calc(#{spacer(8)} - #{$title-trim});
+  color: color(black);
+  font-size: clamp(2.8rem, 2.3rem + 1.17vw, #{$title-size-large-min});
+  font-weight: font-weight(medium);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+
+  @include breakpoint(large) {
+    font-size: clamp(#{$title-size-large-min}, 0.94rem + 2vw, 4.4rem);
+  }
+}
+
+.intro {
+  @include copy(1.7rem);
+  max-width: 58ch;
+  margin: (-$intro-trim) 0;
+}

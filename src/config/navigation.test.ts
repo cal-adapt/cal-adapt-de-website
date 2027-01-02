@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { isExternalUrl } from "@/utils/url";
+
 import {
   dashboardPages,
+  dashboardResourceLinks,
   enabledNavSections,
+  FOOTER_CONTACT_EMAIL,
   isBetaLink,
   isNavLinkEnabled,
   navLinks,
@@ -38,12 +42,31 @@ describe("navSections", () => {
     expect(sectionLinks.every(isNavLinkEnabled)).toBe(true);
   });
 
-  it("makes every breadcrumb page reachable from a section or the annual tool page", () => {
-    const sectionHrefs = new Set(sectionLinks.map((link) => link.href));
+  it("links to every dashboard page, or to its Resources page", () => {
     for (const page of dashboardPages) {
       if (page.id === navLinks.annualClimateProjections.id) continue;
-      expect(sectionHrefs, page.id).toContain(page.href);
+      const linked = sectionLinks.some((link) => link.href === page.href || link.id === page.id);
+      expect(linked, page.id).toBe(true);
     }
+  });
+
+  it("points its own Resources pages at the new routes", () => {
+    const { links } = navSections.resources;
+    for (const link of links.filter((candidate) => !isExternalUrl(candidate.href))) {
+      expect(link.href, link.id).toMatch(/^\/resources(\/|$)/);
+    }
+    expect(navLinks.allResources.href).toBe("/resources");
+  });
+});
+
+describe("dashboardResourceLinks", () => {
+  it("keeps the dashboard address of every page", () => {
+    const { dataMethods, glossary } = dashboardResourceLinks;
+    expect(dataMethods.href).toBe("/dashboard/data-methods");
+    expect(glossary.href).toBe("/dashboard/glossary");
+    expect(dataMethods.children.map((page) => page.href)).toEqual(
+      navLinks.dataMethods.children.map((page) => page.href.replace("/resources/", "/dashboard/"))
+    );
   });
 });
 
@@ -95,7 +118,15 @@ describe("mega menus", () => {
   it("lists every link of the Resources menu in its mega layout", () => {
     const resources = navMenus.find((menu) => menu.id === navSections.resources.id);
     const ids = resources?.mega?.columns.flatMap((column) => column.links.map((link) => link.id));
-    expect(ids?.sort()).toEqual(resources?.links.map((link) => link.id).sort());
+    expect([navLinks.allResources.id, ...(ids ?? [])].sort()).toEqual(
+      resources?.links.map((link) => link.id).sort()
+    );
+  });
+
+  it("links the Resources menu to its landing page, listed first", () => {
+    const resources = navMenus.find((menu) => menu.id === navSections.resources.id);
+    expect(resources?.links[0]).toBe(navLinks.allResources);
+    expect(resources?.mega?.allLink).toBe(navLinks.allResources);
   });
 
   it("features a story in the Tools menu only", () => {
@@ -192,5 +223,10 @@ describe("siteMapColumns", () => {
     expect(about?.links.map((link) => link.id)).toEqual(
       expect.arrayContaining([navLinks.contact.id, navLinks.giveFeedback.id])
     );
+  });
+
+  it("uses the footer's email address for Contact Us", () => {
+    expect(navLinks.contact.href).toBe("mailto:support@cal-adapt.org");
+    expect(navLinks.contact.href).toBe(`mailto:${FOOTER_CONTACT_EMAIL}`);
   });
 });

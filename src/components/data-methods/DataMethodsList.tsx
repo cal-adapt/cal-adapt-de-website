@@ -1,18 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import clsx from "clsx";
 
 import Badge from "@/components/common/ui/Badge";
-import Icon from "@/components/common/ui/Icon";
+import DirectorySearch from "@/components/common/ui/DirectorySearch";
 import Link from "@/components/common/ui/Link";
-import {
-  DATA_METHODS_TAGS,
-  type DataMethodsEntry,
-  type DataMethodsTag,
-} from "@/config/data-methods";
-import { filterDataMethodsEntries } from "@/lib/data-methods/search";
+import ResultCount from "@/components/common/ui/ResultCount";
+import type { DataMethodsEntry, DataMethodsTag } from "@/config/data-methods";
+import useDataMethodsFilter from "@/hooks/use-data-methods-filter";
 
 import styles from "./DataMethodsList.module.scss";
 
@@ -23,37 +20,20 @@ interface DataMethodsListProps {
 /** Searchable, stacked list of data methods pages. Keyword chips narrow the list
  * alongside the search box. */
 export default function DataMethodsList({ entries }: DataMethodsListProps) {
-  const searchId = useId();
-  const [query, setQuery] = useState("");
-  const [selectedTags, setSelectedTags] = useState<readonly DataMethodsTag[]>([]);
-
-  // Only offer keywords that at least one listed entry carries.
-  const tags = DATA_METHODS_TAGS.filter((tag) => entries.some((entry) => entry.tags.includes(tag)));
-  const results = filterDataMethodsEntries(entries, query, selectedTags);
-
-  const toggleTag = (tag: DataMethodsTag) => {
-    setSelectedTags((current) =>
-      current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag]
-    );
-  };
+  const { query, setQuery, tags, selectedTags, toggleTag, results } = useDataMethodsFilter(
+    entries,
+    useState<readonly DataMethodsTag[]>([])
+  );
 
   return (
     <div className={styles.root}>
-      <div className={styles.search}>
-        <label htmlFor={searchId} className="sr-only">
-          Search data methods by climate variable
-        </label>
-        <Icon variant="search" className={styles.searchIcon} aria-hidden />
-        <input
-          id={searchId}
-          type="search"
-          className={styles.searchInput}
-          placeholder="Search climate variables, e.g. heat waves"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          autoComplete="off"
-        />
-      </div>
+      <DirectorySearch
+        variant="boxed"
+        label="Search data methods by climate variable"
+        placeholder="Search climate variables, e.g. heat waves"
+        value={query}
+        onChange={setQuery}
+      />
 
       {tags.length > 1 ? (
         <div className={styles.tags} role="group" aria-label="Filter by keyword">
@@ -75,11 +55,7 @@ export default function DataMethodsList({ entries }: DataMethodsListProps) {
         </div>
       ) : null}
 
-      <p className="sr-only" aria-live="polite">
-        {results.length === entries.length
-          ? `${entries.length} topics`
-          : `${results.length} of ${entries.length} topics`}
-      </p>
+      <ResultCount count={results.length} total={entries.length} noun="topics" />
 
       {results.length > 0 ? (
         <ul className={styles.list}>

@@ -12,6 +12,7 @@ import Button from "@/components/common/ui/Button";
 import Icon from "@/components/common/ui/Icon";
 import Link from "@/components/common/ui/Link";
 import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
+import NewTabNote from "@/components/common/ui/NewTabNote";
 import type { ClimateStory } from "@/config/climate-stories";
 import {
   dashboardPages,
@@ -46,7 +47,7 @@ function LinkLabel({ link }: { link: NavLink }) {
       {isExternalUrl(link.href) ? (
         <>
           <ExternalLink className={styles.externalIcon} size={12} aria-hidden />
-          <span className="sr-only"> (opens in a new tab)</span>
+          <NewTabNote />
         </>
       ) : null}
     </>
@@ -185,10 +186,19 @@ function MegaPanelContent({ mega, onSelect }: { mega: NavMega; onSelect: () => v
           <FeaturedStory story={mega.featuredStory} onSelect={onSelect} />
         ) : null}
       </div>
-      {mega.trailingLinks?.length ? (
-        <ul className={clsx(styles.panelList, styles.megaFooter)}>
-          {mega.trailingLinks.map((link) => (
-            <li key={link.id}>
+      {mega.allLink || mega.trailingLinks?.length ? (
+        <ul
+          className={clsx(styles.panelList, styles.megaFooter, !mega.allLink && styles.narrowBar)}
+        >
+          {mega.allLink ? (
+            <li>
+              <NavAnchor link={mega.allLink} className={styles.compactLink} onSelect={onSelect}>
+                <LinkLabel link={mega.allLink} />
+              </NavAnchor>
+            </li>
+          ) : null}
+          {mega.trailingLinks?.map((link) => (
+            <li key={link.id} className={styles.narrowBar}>
               <NavAnchor
                 link={link}
                 className={clsx(styles.compactLink, styles.mutedLink)}

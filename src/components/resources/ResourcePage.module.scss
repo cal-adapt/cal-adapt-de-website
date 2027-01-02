@@ -1,0 +1,40 @@
+@use "@/styles/abstracts" as *;
+
+.lead {
+  @include flex(column, flex-start, flex-start, spacer(5));
+  margin-bottom: spacer(4);
+
+  @include breakpoint(large) {
+    margin-block: spacer(6);
+  }
+}
+
+// With the gaps around them, tags get the same space above and below.
+.tagged {
+  margin-bottom: spacer(3);
+}
+
+.title {
+  max-width: 14em;
+  margin: 0;
+  color: color(black);
+  font-size: clamp(3.4rem, 4.4vw, 5.6rem);
+  font-weight: font-weight(medium);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 68ch;
+
+  // The introduction is an MDX paragraph on the data methods pages.
+  p {
+    @include copy(1.7rem);
+    margin: 0;
+  }
+}
+
+.tags {
+  margin-top: spacer(3);
+}

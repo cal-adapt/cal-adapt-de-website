@@ -25,9 +25,11 @@ export default function Step({ n, totalSteps, title, children }: StepProps) {
         <span
           className={styles.tag}
           style={{ "--tag-color": tagColor } as CSSProperties}
+          data-step={n}
           aria-hidden="true"
         >
-          {n}:
+          {n}
+          <span className={styles.colon}>:</span>
         </span>{" "}
         {title}
       </h3>

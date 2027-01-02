@@ -1,25 +1,26 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import ArrowOutwardOutlinedIcon from "@mui/icons-material/ArrowOutwardOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import Button from "@/components/common/ui/Button";
-import Icon from "@/components/common/ui/Icon";
+import DirectorySearch from "@/components/common/ui/DirectorySearch";
 import Link from "@/components/common/ui/Link";
+import ResultCount from "@/components/common/ui/ResultCount";
 import ToolButton from "@/components/common/ui/ToolButton";
 import {
-  definitionParts,
   filterGlossaryEntries,
   type GlossaryEntry,
   glossaryEntryLabel,
   type GlossaryLink,
   groupGlossaryEntriesByLetter,
+  splitGlossaryLinks,
 } from "@/config/glossary";
 import { navLinks, toolLinks } from "@/config/navigation";
 
-import GlossaryTerm from "./GlossaryTerm";
+import GlossaryDefinition from "./GlossaryDefinition";
 
 import styles from "./GlossaryList.module.scss";
 
@@ -32,7 +33,6 @@ interface GlossaryListProps {
  * to, then each letter in the margin beside its terms and their definitions.
  */
 export default function GlossaryList({ entries }: GlossaryListProps) {
-  const searchId = useId();
   const [query, setQuery] = useState("");
 
   const results = filterGlossaryEntries(entries, query);
@@ -41,21 +41,13 @@ export default function GlossaryList({ entries }: GlossaryListProps) {
   return (
     <div className={styles.root}>
       <div className={styles.controls}>
-        <div className={styles.search}>
-          <label htmlFor={searchId} className="sr-only">
-            Search glossary terms
-          </label>
-          <Icon variant="search" className={styles.searchIcon} aria-hidden />
-          <input
-            id={searchId}
-            type="search"
-            className={styles.searchInput}
-            placeholder="Search terms, e.g. cooling degree days"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            autoComplete="off"
-          />
-        </div>
+        <DirectorySearch
+          variant="boxed"
+          label="Search glossary terms"
+          placeholder="Search terms, e.g. cooling degree days"
+          value={query}
+          onChange={setQuery}
+        />
         {groups.length > 0 ? (
           <nav className={styles.jump} aria-label="Jump to letter">
             {groups.map((group) => (
@@ -67,11 +59,7 @@ export default function GlossaryList({ entries }: GlossaryListProps) {
         ) : null}
       </div>
 
-      <p className="sr-only" aria-live="polite">
-        {results.length === entries.length
-          ? `${entries.length} terms`
-          : `${results.length} of ${entries.length} terms`}
-      </p>
+      <ResultCount count={results.length} total={entries.length} noun="terms" />
 
       {groups.length > 0 ? (
         <>
@@ -99,10 +87,7 @@ export default function GlossaryList({ entries }: GlossaryListProps) {
 }
 
 function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
-  // Pages on this site (tools, data methods) are listed apart from outside reading.
-  const links = entry.links ?? [];
-  const siteLinks = links.filter((link) => link.href.startsWith("/"));
-  const outsideLinks = links.filter((link) => !link.href.startsWith("/"));
+  const { siteLinks, outsideLinks } = splitGlossaryLinks(entry);
 
   return (
     <div id={entry.id} className={styles.entry}>
@@ -114,15 +99,7 @@ function GlossaryListEntry({ entry }: { entry: GlossaryEntry }) {
       </dt>
       <dd className={styles.definition}>
         <p className={styles.text}>
-          {definitionParts(entry.definition).map((part, i) =>
-            part.id ? (
-              <GlossaryTerm key={i} id={part.id}>
-                {part.text}
-              </GlossaryTerm>
-            ) : (
-              part.text
-            )
-          )}
+          <GlossaryDefinition definition={entry.definition} />
         </p>
         {siteLinks.length + outsideLinks.length > 0 ? (
           <div className={styles.links}>

@@ -1,0 +1,103 @@
+@use "@/components/resources/directory" as *;
+@use "@/styles/abstracts" as *;
+
+$letter-size: 3.6rem;
+
+.letters {
+  @include flex(row, flex-start, center, spacer(1), wrap);
+  margin-top: $filters-gap;
+}
+
+.letter {
+  @include focus-ring;
+  @include type-item(label);
+  @include transition("background-color, border-color, color");
+  @include flex(row, center, center);
+  width: $letter-size;
+  height: $letter-size;
+  padding: 0;
+  border: 1px solid color(grey-3);
+  border-radius: rounded(1);
+  background: none;
+  color: color(black);
+
+  &:hover:not(:disabled) {
+    border-color: color(black);
+  }
+
+  &:disabled {
+    border-color: transparent;
+    color: color(grey-3);
+    cursor: default;
+  }
+}
+
+.letter.selected {
+  border-color: color(black);
+  background: color(black);
+  color: color(white);
+}
+
+.list {
+  @include directory-list;
+}
+
+.row {
+  @include directory-row($gap: spacer(4), $padding: spacer(6));
+  scroll-margin-top: spacer(4);
+}
+
+.term {
+  @include flex(column, flex-start, flex-start, spacer(1));
+}
+
+.termLink {
+  @include directory-row-title;
+  text-decoration: none;
+
+  &:hover,
+  .row:target & {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.abbreviation {
+  @include type-item(label);
+  color: color(grey-4);
+  // Plurals such as "CDDs" keep their lowercase s.
+  text-transform: none;
+}
+
+.definition {
+  max-width: 66ch;
+  margin: 0;
+  @include copy(1.5rem);
+
+  @include breakpoint(large) {
+    grid-column: 2 / span 2;
+  }
+}
+
+.links {
+  @include flex(column, flex-start, stretch, spacer(5));
+  margin: 0;
+
+  @include breakpoint(large) {
+    grid-column: 4;
+  }
+}
+
+.linkGroup {
+  @include flex(column, flex-start, flex-start, spacer(2));
+  font-size: 1.4rem;
+}
+
+.linkLabel {
+  @include type-item(label);
+  color: color(grey-4);
+}
+
+.empty {
+  @include directory-empty;
+}

@@ -1,10 +1,14 @@
 import { type ClimateVariableId, climateVariables } from "@/config/climate-variables";
 import {
+  dashboardResourceLinks,
   type DataMethodsPageId,
   isNavLinkEnabled,
   type NavLink,
   navLinks,
 } from "@/config/navigation";
+
+export const DATA_METHODS_INTRO =
+  "Data methods explain how each climate variable in Cal-Adapt is calculated, from the original climate model output to the transformed data product that you see in our tools. Search for a variable or browse by topic to see the data used, the calculation steps, and what the results mean.";
 
 /** Filter keywords, in the order their chips are shown. */
 export const DATA_METHODS_TAGS = [
@@ -24,6 +28,8 @@ interface DataMethodsDetails {
   /** Keywords shown on the row and as filter chips above the list. */
   tags: readonly DataMethodsTag[];
 }
+
+type DataMethodsPage = NavLink & { id: DataMethodsPageId };
 
 export interface DataMethodsEntry {
   page: NavLink;
@@ -55,21 +61,19 @@ const DETAILS_BY_PAGE: Record<DataMethodsPageId, DataMethodsDetails> = {
   },
 };
 
+function toEntry<Page extends DataMethodsPage>(page: Page) {
+  const { variable, tags } = DETAILS_BY_PAGE[page.id];
+  return { page, tags, summary: climateVariables[variable].description };
+}
+
 /** One entry per data methods page enabled in this environment, in display order. */
-export const dataMethodsEntries: readonly DataMethodsEntry[] = navLinks.dataMethods.children.map(
-  (page) => {
-    const { variable, tags } = DETAILS_BY_PAGE[page.id];
-    return { page, tags, summary: climateVariables[variable].description };
-  }
-);
+export const dataMethodsEntries = navLinks.dataMethods.children.map(toEntry);
 
-/** Href of the data methods index, or undefined when the section is off in this environment. */
-export const dataMethodsIndexHref: string | undefined = isNavLinkEnabled(navLinks.dataMethods)
-  ? navLinks.dataMethods.href
-  : undefined;
+/** The same entries, linking to the dashboard pages. */
+export const dashboardDataMethodsEntries = dashboardResourceLinks.dataMethods.children.map(toEntry);
 
-/** Href of a data methods page, or undefined when the section or that page is off. */
+/** Href of a dashboard data methods page, or undefined when the section or that page is off. */
 export function dataMethodsHref(id: DataMethodsPageId): string | undefined {
-  if (dataMethodsIndexHref == null) return undefined;
-  return dataMethodsEntries.find((entry) => entry.page.id === id)?.page.href;
+  if (!isNavLinkEnabled(dashboardResourceLinks.dataMethods)) return undefined;
+  return dashboardDataMethodsEntries.find((entry) => entry.page.id === id)?.page.href;
 }

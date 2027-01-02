@@ -3,6 +3,8 @@ import { climateVariables } from "@/config/climate-variables";
 import { FEEDBACK_URL } from "@/config/constants";
 import { featureFlags } from "@/config/feature-flags";
 
+export const FOOTER_CONTACT_EMAIL = "support@cal-adapt.org";
+
 type FeatureFlagKey = keyof typeof featureFlags;
 
 export interface NavLink {
@@ -29,7 +31,9 @@ export function isNavLinkEnabled(link: NavLink): boolean {
 }
 
 const CLIMATE_STORIES_FLAG = "__FF_CLIMATE_STORIES__" satisfies FeatureFlagKey;
-const DATA_METHODS_HREF = "/dashboard/data-methods";
+const RESOURCES_HREF = "/resources";
+const DATA_METHODS_HREF = `${RESOURCES_HREF}/data-methods`;
+const DASHBOARD_DATA_METHODS_HREF = "/dashboard/data-methods";
 const DATA_DOWNLOAD_HREF = "/dashboard/data-download-tool";
 const ANALYTICS_GUIDANCE_URL = "https://analytics.cal-adapt.org/guidance/";
 
@@ -141,12 +145,10 @@ export const navLinks = {
     label: "All Tools",
     href: "/#tools",
   },
-  // There is no resources index page yet.
   allResources: {
     id: "all-resources",
     label: "All Resources",
-    href: DATA_METHODS_HREF,
-    featureFlag: "__FF_DATA_METHODS__",
+    href: RESOURCES_HREF,
   },
   climateMetricsMap: {
     id: "climate-metrics-map",
@@ -222,7 +224,7 @@ export const navLinks = {
   glossary: {
     id: "glossary",
     label: "Glossary",
-    href: "/dashboard/glossary",
+    href: `${RESOURCES_HREF}/glossary`,
     featureFlag: "__FF_GLOSSARY__",
     supportsMobile: true,
     description:
@@ -258,7 +260,7 @@ export const navLinks = {
   contact: {
     id: "contact",
     label: "Contact Us",
-    href: "mailto:analytics@cal-adapt.org",
+    href: `mailto:${FOOTER_CONTACT_EMAIL}`,
     external: true,
   },
   giveFeedback: {
@@ -267,6 +269,21 @@ export const navLinks = {
     href: FEEDBACK_URL,
     external: true,
   },
+} as const satisfies Record<string, NavLink>;
+
+/** The dashboard copies of the Resources pages, which the tools and stories still link to. */
+export const dashboardResourceLinks = {
+  dataMethods: {
+    id: navLinks.dataMethods.id,
+    label: navLinks.dataMethods.label,
+    href: DASHBOARD_DATA_METHODS_HREF,
+    featureFlag: navLinks.dataMethods.featureFlag,
+    children: enabledDataMethodsPages.map((page) => ({
+      ...page,
+      href: page.href.replace(DATA_METHODS_HREF, DASHBOARD_DATA_METHODS_HREF),
+    })),
+  },
+  glossary: { ...navLinks.glossary, href: "/dashboard/glossary" },
 } as const satisfies Record<string, NavLink>;
 
 export const navSections = {
@@ -291,9 +308,13 @@ export const navSections = {
   resources: {
     id: "resources",
     label: "Resources",
-    links: [navLinks.dataMethods, navLinks.glossary, navLinks.moreGuidance, navLinks.data].filter(
-      isNavLinkEnabled
-    ),
+    links: [
+      navLinks.allResources,
+      navLinks.dataMethods,
+      navLinks.glossary,
+      navLinks.moreGuidance,
+      navLinks.data,
+    ].filter(isNavLinkEnabled),
   },
 } as const satisfies Record<string, NavGroup>;
 
@@ -322,6 +343,7 @@ export interface NavMegaColumn {
 export interface NavMega {
   columns: readonly NavMegaColumn[];
   featuredStory?: ClimateStory;
+  allLink?: NavLink;
   trailingLinks?: readonly NavLink[];
 }
 
@@ -388,6 +410,7 @@ const resourcesMega: NavMega = {
       links: [navLinks.moreGuidance, navLinks.data, navLinks.glossary].filter(isNavLinkEnabled),
     },
   ].filter((column) => column.links.length > 0),
+  allLink: navLinks.allResources,
   trailingLinks: [navLinks.fourthAssessment],
 };
 
@@ -422,7 +445,7 @@ export const siteMapColumns: readonly SiteMapColumn[] = [
   {
     id: "resources",
     label: navSections.resources.label,
-    links: [navLinks.allResources, ...navSections.resources.links].filter(isNavLinkEnabled),
+    links: navSections.resources.links,
   },
   {
     id: "about",
@@ -441,8 +464,6 @@ export const dashboardPages: readonly NavLink[] = [
   navLinks.climateStories,
   ...toolLinks,
   navLinks.annualClimateProjections,
-  navLinks.dataMethods,
-  navLinks.glossary,
+  dashboardResourceLinks.dataMethods,
+  dashboardResourceLinks.glossary,
 ].filter(isNavLinkEnabled);
-
-export const FOOTER_CONTACT_EMAIL = "support@cal-adapt.org";

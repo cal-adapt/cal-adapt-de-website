@@ -1,0 +1,42 @@
+@use "@/styles/abstracts" as *;
+
+// Taller than the text, so the links are easy to tap.
+$tap-height: 44px;
+
+.trail,
+.trail li {
+  @include flex(row, flex-start, center, spacer(2));
+}
+
+.trail {
+  @include type-item(eyebrow);
+  margin: 0;
+  padding: 0;
+  color: color(grey-4);
+  list-style: none;
+  white-space: nowrap;
+
+  li,
+  a {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+
+  a {
+    position: relative;
+    text-decoration: none;
+
+    &:hover {
+      color: color(black);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - #{$tap-height} / 2) calc(#{spacer(1)} * -1);
+    }
+  }
+}

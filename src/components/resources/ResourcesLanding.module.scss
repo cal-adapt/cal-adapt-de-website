@@ -1,0 +1,53 @@
+@use "sass:math";
+@use "@/styles/abstracts" as *;
+
+// One repeat of the contour pattern. Smaller is denser. Keep it a multiple of 3.
+$contour-tile-width: 543px;
+
+.band {
+  aspect-ratio: 2.5;
+  border: 1px solid color(grey-5);
+  background-image: url("/img/resources/topography-tile.svg");
+  background-size: $contour-tile-width math.div($contour-tile-width * 2, 3);
+
+  @include breakpoint(medium) {
+    aspect-ratio: 4.5;
+  }
+}
+
+.feedback {
+  --feedback-space: #{spacer(10)};
+
+  display: grid;
+  gap: spacer(5);
+  // Subtracts the container's gap above and padding below, so both sides match.
+  margin-top: calc(var(--feedback-space) - #{spacer(5)});
+  margin-bottom: calc(var(--feedback-space) - #{spacer(8)});
+
+  @include breakpoint(medium) {
+    --feedback-space: #{spacer(13)};
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: spacer(10);
+  }
+}
+
+.feedbackHeading {
+  margin: 0;
+  color: color(black);
+  font-size: clamp(2.4rem, 2.6vw, 3.2rem);
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.feedbackText {
+  @include copy(1.6rem);
+  max-width: 62ch;
+  margin: 0;
+
+  a {
+    color: color(black);
+    text-underline-offset: 0.2em;
+  }
+}

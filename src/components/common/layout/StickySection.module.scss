@@ -1,0 +1,117 @@
+@use "sass:map";
+@use "@/styles/abstracts" as *;
+
+$heading-size: 2.2rem;
+$heading-line-height: 1.2;
+$pinned-padding: spacer(3);
+$pinned-height: calc(#{$heading-size} * #{$heading-line-height} + #{$pinned-padding} * 2);
+// Leaves a little room below the pinned heading.
+$pinned-clearance: calc(#{$pinned-height} + #{spacer(2)});
+// On a shorter screen, such as a phone on its side, the heading would cover too much of the page.
+$pinned-min-screen-height: 440px;
+
+// Stops just short of the two column layout, so the two never apply together.
+$one-column-max: map.get($breakpoints, "large") - 0.02px;
+
+// From the top of the screen, or the pinned heading, to a linked heading.
+$link-target-gap: spacer(4);
+
+// In one column, each section's heading stays below the site header while the section scrolls.
+@mixin pinned-headings {
+  @media screen and (max-width: $one-column-max) and (min-height: $pinned-min-screen-height) {
+    @content;
+  }
+}
+
+// Keeps link targets and focused links below the pinned heading.
+:global(html):has(.section) {
+  @include pinned-headings {
+    scroll-padding-top: calc(var(--header-bar-height) + #{$pinned-clearance});
+  }
+}
+
+.section {
+  padding: spacer(7) 0 spacer(9);
+  border-top: 1px solid color(black);
+  scroll-margin-top: $link-target-gap;
+
+  // A section's own heading doesn't cover it.
+  @include pinned-headings {
+    scroll-margin-top: calc(#{$link-target-gap} - #{$pinned-clearance});
+  }
+
+  @include breakpoint(large) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: spacer(4);
+    padding-top: spacer(8);
+  }
+}
+
+.heading {
+  margin: 0 0 spacer(5);
+  color: color(black);
+  font-size: $heading-size;
+  font-weight: font-weight(medium);
+  line-height: $heading-line-height;
+  letter-spacing: -0.015em;
+
+  @include pinned-headings {
+    position: sticky;
+    top: var(--header-bar-height);
+    z-index: z(2);
+    margin-block: calc(#{$pinned-padding} * -1) calc(#{spacer(5)} - #{$pinned-padding});
+    padding-block: $pinned-padding;
+    background: color(white);
+  }
+
+  @include breakpoint(large) {
+    position: sticky;
+    top: calc(var(--header-bar-height) + #{spacer(6)});
+    align-self: start;
+    margin: 0;
+  }
+
+  @include print {
+    position: static;
+  }
+}
+
+.body {
+  min-width: 0;
+
+  @include pinned-headings {
+    position: relative;
+
+    // A line under the pinned heading, sticking on its own. A white line in the content covers it
+    // until the content scrolls under the heading.
+    &::before,
+    &::after {
+      content: "";
+      height: 1px;
+      z-index: z(1);
+    }
+
+    &::before {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-bar-height) + #{$pinned-height});
+      margin-bottom: -1px;
+      background: color(grey-2);
+    }
+
+    &::after {
+      position: absolute;
+      inset: 0 0 auto;
+      background: color(white);
+    }
+  }
+}
+
+// Replaces the larger margin headings have in an article, which clears the site header. The page's
+// scroll padding already does that here.
+.section .body :is(h3, h4) {
+  @include pinned-headings {
+    scroll-margin-top: $link-target-gap;
+  }
+}

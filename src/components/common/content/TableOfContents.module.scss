@@ -17,6 +17,13 @@
   }
 }
 
+// Lines a wrapped title up with its own first line, not with the number.
+.list .step {
+  display: flex;
+  gap: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+
 .nested {
   padding-left: spacer(4);
 }

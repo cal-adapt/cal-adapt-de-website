@@ -2,12 +2,28 @@
 
 import { useEffect, useState } from "react";
 
+import useActiveSection from "@/hooks/use-active-section";
+
 import TableOfContents, { type TocSection } from "./TableOfContents";
 
 interface ArticleTableOfContentsProps {
   /** id of the element to scan for headings */
   articleId: string;
   className?: string;
+  /** Marks the section being read, for a page that styles it. */
+  showActiveSection?: boolean;
+  /** Lists each `Step` as "1. Title" instead of "1: Title". */
+  numberedSteps?: boolean;
+}
+
+const NO_SECTIONS: readonly TocSection[] = [];
+
+/** A heading's text, with its number apart if it is a `Step`. */
+function readStep(heading: HTMLElement): Pick<TocSection, "title" | "step"> {
+  const text = heading.textContent ?? "";
+  const tag = heading.querySelector<HTMLElement>("[data-step]");
+  if (!tag) return { title: text };
+  return { step: tag.dataset.step, title: text.slice(tag.textContent.length).trim() };
 }
 
 /**
@@ -17,8 +33,11 @@ interface ArticleTableOfContentsProps {
 export default function ArticleTableOfContents({
   articleId,
   className,
+  showActiveSection = false,
+  numberedSteps = false,
 }: ArticleTableOfContentsProps) {
   const [sections, setSections] = useState<readonly TocSection[]>([]);
+  const activeId = useActiveSection(showActiveSection ? sections : NO_SECTIONS);
 
   useEffect(() => {
     const article = document.getElementById(articleId);
@@ -35,7 +54,7 @@ export default function ArticleTableOfContents({
 
           return {
             id: labelsSection && section?.id ? section.id : heading.id,
-            title: heading.textContent ?? "",
+            ...(numberedSteps ? readStep(heading) : { title: heading.textContent ?? "" }),
             nested: heading.tagName === "H3",
           };
         })
@@ -43,9 +62,9 @@ export default function ArticleTableOfContents({
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [articleId]);
+  }, [articleId, numberedSteps]);
 
   if (sections.length === 0) return null;
 
-  return <TableOfContents sections={sections} className={className} />;
+  return <TableOfContents sections={sections} activeId={activeId} className={className} />;
 }

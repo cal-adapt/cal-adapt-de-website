@@ -1,0 +1,71 @@
+@use "@/styles/abstracts" as *;
+
+$border-width: 1px;
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint(medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: spacer(10);
+  }
+}
+
+.tile {
+  @include flex(column, flex-start, flex-start, spacer(4));
+  position: relative;
+  min-width: 0;
+  padding: spacer(7) 0 spacer(8);
+  border-top: $border-width solid color(black);
+}
+
+.heading {
+  margin: 0;
+  color: color(black);
+  font-size: 2.4rem;
+  font-weight: font-weight(medium);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.link {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  // Stretches the link over the whole tile, border included.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: (-$border-width) 0 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid color(blue-4);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.description {
+  @include copy(1.6rem);
+  max-width: 62ch;
+  margin: 0;
+}
+
+.cue {
+  margin-top: auto;
+  padding-top: spacer(2);
+  font-size: 1.6rem;
+}

@@ -1,0 +1,123 @@
+@use "@/styles/abstracts" as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: spacer(9);
+
+  @include breakpoint(xlarge) {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: start;
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+.content {
+  overflow-wrap: anywhere;
+
+  // The rule above the next section already separates them.
+  > hr {
+    display: none;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  // Glossary terms are buttons, which centre their text when it wraps.
+  button {
+    text-align: start;
+  }
+
+  // The site's label type, without its capitals or letter spacing.
+  code {
+    font-family: font-family(label);
+    font-weight: font-weight(label);
+  }
+}
+
+.related {
+  display: grid;
+  column-gap: spacer(5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint(medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Lifts the first titles level with the heading beside them.
+  @include breakpoint(large) {
+    margin-top: calc(#{spacer(7)} * -1);
+  }
+
+  li {
+    border-bottom: 1px solid color(grey-3);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    // With two columns, a full last row starts one item earlier.
+    @include breakpoint(medium) {
+      &:nth-last-child(2):nth-child(odd) {
+        border-bottom: 0;
+      }
+    }
+  }
+
+  a {
+    @include flex(row, space-between, center, spacer(4));
+    height: 100%;
+    padding-block: spacer(7);
+    color: color(black);
+    font-size: 1.6rem;
+    font-weight: font-weight(medium);
+    line-height: 1.4;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  svg {
+    flex: none;
+    color: color(grey-4);
+  }
+}
+
+.layout .contents {
+  display: none;
+
+  @include breakpoint(xlarge) {
+    display: flex;
+    position: sticky;
+    top: calc(var(--header-bar-height) + #{spacer(6)});
+    max-height: calc(100vh - var(--header-bar-height) - #{spacer(9)});
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+  }
+
+  @include print {
+    display: none;
+  }
+
+  a {
+    font-size: 1.4rem;
+
+    &,
+    &:hover {
+      color: color(grey-4);
+    }
+
+    &[aria-current] {
+      color: color(black);
+    }
+  }
+}
