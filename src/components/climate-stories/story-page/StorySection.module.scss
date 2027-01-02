@@ -1,0 +1,23 @@
+@use "@/styles/abstracts" as *;
+
+// The text has the same look as `MdxContent`, whose styles would also reach into the charts.
+.body {
+  max-width: max-w(content);
+  color: color(black);
+
+  > p {
+    @include article-copy;
+  }
+
+  > ul {
+    @include article-list;
+  }
+
+  > figure {
+    margin: spacer(7) 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

@@ -1,19 +1,16 @@
 import Callout from "@/components/common/content/Callout";
 import Link from "@/components/common/ui/Link";
 import ToolButton from "@/components/common/ui/ToolButton";
-import GlossaryTerm from "@/components/glossary/GlossaryTerm";
 import { navLinks } from "@/config/navigation";
 
-import StoryToolFigure from "./figures/StoryToolFigure";
 import {
   resolveStoryToolSelections,
   storyToolCharts,
   storyToolHref,
   storyToolLink,
 } from "./figures/tool-charts";
-import StoryBlock from "./StoryBlock";
+import type { StoryBodyProps } from "./story-parts";
 import StoryCitation from "./StoryCitation";
-import StoryDocument from "./StoryDocument";
 
 const SANTA_BARBARA_99PCTL = resolveStoryToolSelections("extreme-heat-days", {
   location: "Santa Barbara",
@@ -61,10 +58,12 @@ const SACRAMENTO_HEAT_WAVES_BLOG_POST = {
 
 const EXTREME_HEAT_TOOL = storyToolCharts["extreme-heat-days"].navLink;
 
-export default function ExtremeHeatStory() {
+export default function ExtremeHeatStory({ story, parts }: StoryBodyProps) {
+  const { Document, Section, ToolFigure, GlossaryTerm } = parts;
+
   return (
-    <StoryDocument>
-      <StoryBlock id="more-frequent-days" title="Extreme heat days will become more frequent">
+    <Document story={story}>
+      <Section id="more-frequent-days" title="Extreme heat days will become more frequent">
         <p>
           As climate change warms the state, Californians will experience a sharp rise in extreme
           heat days, multiplying the daily risks to our communities and critical infrastructure.
@@ -77,7 +76,7 @@ export default function ExtremeHeatStory() {
           Valley like Sacramento, Fresno, and Bakersfield experiencing an additional 30 days per
           year above 95°F by the end of the century compared to the early 2000s.
         </p>
-        <StoryToolFigure tool="climate-metrics-map" selections={EXTREME_HEAT_DAYS_CHANGE_MAP} />
+        <ToolFigure tool="climate-metrics-map" selections={EXTREME_HEAT_DAYS_CHANGE_MAP} />
         <p>
           The coastal regions of California generally don’t experience temperatures as high as
           inland areas due to temperature moderation from the ocean, but even these areas will need
@@ -88,12 +87,12 @@ export default function ExtremeHeatStory() {
           buildings, infrastructure, and ecological communities have not adapted for frequent high
           temperatures.
         </p>
-        <StoryToolFigure
+        <ToolFigure
           tool="extreme-heat-days"
           selections={SANTA_BARBARA_99PCTL}
           toolLinks={[EXTREME_HEAT_DAYS_MAP]}
         />
-      </StoryBlock>
+      </Section>
 
       <Callout
         kind="explore"
@@ -117,7 +116,7 @@ export default function ExtremeHeatStory() {
         </p>
       </Callout>
 
-      <StoryBlock id="heat-waves" title="Heat waves will be more frequent and last longer">
+      <Section id="heat-waves" title="Heat waves will be more frequent and last longer">
         <p>
           The most severe impacts from extreme heat in California result from prolonged heat waves.
           Each day that a heat wave persists significantly compounds the risks to human health
@@ -131,7 +130,7 @@ export default function ExtremeHeatStory() {
           average length of these events is projected to increase by nearly two days by the end of
           the century.
         </p>
-        <StoryToolFigure
+        <ToolFigure
           tool="extreme-heat-days"
           selections={SACRAMENTO_HEAT_WAVE_LENGTH_100F}
           relatedLinks={[SACRAMENTO_HEAT_WAVES_BLOG_POST]}
@@ -145,13 +144,10 @@ export default function ExtremeHeatStory() {
           planners and policymakers prioritize investments in a resilient electrical grid and public
           safety measures.
         </p>
-        <StoryToolFigure
-          tool="extreme-heat-days"
-          selections={SACRAMENTO_HEAT_WAVE_FREQUENCY_100F_5D}
-        />
-      </StoryBlock>
+        <ToolFigure tool="extreme-heat-days" selections={SACRAMENTO_HEAT_WAVE_FREQUENCY_100F_5D} />
+      </Section>
 
-      <StoryBlock id="warm-nights" title="Warm nights prevent the opportunity to cool off">
+      <Section id="warm-nights" title="Warm nights prevent the opportunity to cool off">
         <p>
           The impact of extreme heat is multiplied when it is coupled with warm nighttime
           temperatures that don’t allow people, animals, buildings, or critical electrical
@@ -166,7 +162,7 @@ export default function ExtremeHeatStory() {
           demand
           <StoryCitation citationKey="wangRapid2023" />.
         </p>
-        <StoryToolFigure tool="climate-metrics-map" selections={WARM_NIGHTS_CHANGE_MAP} />
+        <ToolFigure tool="climate-metrics-map" selections={WARM_NIGHTS_CHANGE_MAP} />
         <p>
           Across the entire state of California, the number of days per year where the minimum
           temperature remains above 70°F is expected to increase on average by 13 days per year by
@@ -180,9 +176,9 @@ export default function ExtremeHeatStory() {
           70°F by mid century and an additional 46 by the end of the century. Explore the map above
           to see the spatial variability in warm nights across the entire state.
         </p>
-      </StoryBlock>
+      </Section>
 
-      <StoryBlock
+      <Section
         id="extreme-heat-season"
         title="The “extreme heat season” in California will start earlier and last longer"
       >
@@ -205,10 +201,10 @@ export default function ExtremeHeatStory() {
           global warming, that season starts about two weeks earlier and ends about three weeks
           later, running from mid-June to late September.
         </p>
-        <StoryToolFigure tool="extreme-heat-days" selections={HEAT_SEASON_95F} />
-      </StoryBlock>
+        <ToolFigure tool="extreme-heat-days" selections={HEAT_SEASON_95F} />
+      </Section>
 
-      <StoryBlock id="electricity-demand" title="Extreme heat drives higher electricity demand">
+      <Section id="electricity-demand" title="Extreme heat drives higher electricity demand">
         <p>
           Whenever temperatures rise across the state, so does electricity demand from keeping
           buildings cool. Planning a resilient electrical system requires anticipating how much the
@@ -230,10 +226,10 @@ export default function ExtremeHeatStory() {
           above 65°F. For example, in the Greater Bay Area Electricity Forecast Zone, CDDs are
           projected to nearly double by mid-century and triple by the end of the century.
         </p>
-        <StoryToolFigure tool="hdd-cdd" selections={GREATER_BAY_AREA_CDD} />
-      </StoryBlock>
+        <ToolFigure tool="hdd-cdd" selections={GREATER_BAY_AREA_CDD} />
+      </Section>
 
-      <StoryBlock id="robust-planning" title="Using Cal-Adapt for robust climate planning">
+      <Section id="robust-planning" title="Using Cal-Adapt for robust climate planning">
         <p>
           The examples on this page illustrate that it takes more than one chart or metric to tell
           the full story of extreme heat impacts. Considering extreme heat through multiple
@@ -263,7 +259,7 @@ export default function ExtremeHeatStory() {
             for more information.
           </p>
         </Callout>
-      </StoryBlock>
-    </StoryDocument>
+      </Section>
+    </Document>
   );
 }

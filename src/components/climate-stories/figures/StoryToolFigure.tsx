@@ -1,3 +1,5 @@
+import type { ComponentType, ReactNode } from "react";
+
 import StoryFigure, { type StoryFigureRelatedLink, type StoryFigureToolLink } from "../StoryFigure";
 
 import {
@@ -7,7 +9,15 @@ import {
   type StoryToolSelections,
 } from "./tool-charts";
 
-interface StoryToolFigureProps<K extends StoryToolId> {
+/** What a page's figure component gets to show. */
+export interface StoryFigureFrameProps {
+  caption?: string;
+  toolLinks?: readonly StoryFigureToolLink[];
+  relatedLinks?: readonly StoryFigureRelatedLink[];
+  children: ReactNode;
+}
+
+export interface StoryToolFigureProps<K extends StoryToolId> {
   tool: K;
   selections: StoryToolSelections[K];
   caption?: string;
@@ -23,16 +33,17 @@ export default function StoryToolFigure<K extends StoryToolId>({
   caption,
   toolLinks = [],
   relatedLinks,
-}: StoryToolFigureProps<K>) {
+  Figure = StoryFigure,
+}: StoryToolFigureProps<K> & { Figure?: ComponentType<StoryFigureFrameProps> }) {
   const { Chart } = storyToolCharts[tool];
 
   return (
-    <StoryFigure
+    <Figure
       caption={caption}
       toolLinks={[storyToolLink(tool, selections), ...toolLinks]}
       relatedLinks={relatedLinks}
     >
       <Chart selections={selections} />
-    </StoryFigure>
+    </Figure>
   );
 }

@@ -31,6 +31,10 @@
 $page-padding: var(--spacer-8);
 $page-gap: var(--spacer-5);
 
+// The table of contents beside an `ArticleLayout`, and the gap to it.
+$contents-width: 240px;
+$contents-gap: var(--spacer-9);
+
 /** Colors */
 
 // TODO: Map primitive colors to semantic aliases

@@ -4,9 +4,13 @@
 $heading-size: 2.2rem;
 $heading-line-height: 1.2;
 $pinned-padding: spacer(3);
-$pinned-height: calc(#{$heading-size} * #{$heading-line-height} + #{$pinned-padding} * 2);
-// Leaves a little room below the pinned heading.
-$pinned-clearance: calc(#{$pinned-height} + #{spacer(2)});
+$one-line-height: calc(#{$heading-size} * #{$heading-line-height} + #{$pinned-padding} * 2);
+// `StickyHeading` measures the real height, for a heading that wraps.
+$pinned-height: var(--heading-height, #{$one-line-height});
+// Leaves a little room below a pinned heading of one line.
+$pinned-clearance: calc(#{$one-line-height} + #{spacer(2)});
+// What a heading of more lines covers on top of that.
+$extra-lines-height: calc(#{$pinned-height} - #{$one-line-height});
 // On a shorter screen, such as a phone on its side, the heading would cover too much of the page.
 $pinned-min-screen-height: 440px;
 
@@ -112,6 +116,12 @@ $link-target-gap: spacer(4);
 // scroll padding already does that here.
 .section .body :is(h3, h4) {
   @include pinned-headings {
-    scroll-margin-top: $link-target-gap;
+    scroll-margin-top: calc(#{$link-target-gap} + #{$extra-lines-height});
+  }
+}
+
+.body :is(a, button) {
+  @include pinned-headings {
+    scroll-margin-top: $extra-lines-height;
   }
 }

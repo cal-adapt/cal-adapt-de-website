@@ -53,6 +53,28 @@
   line-height: $line-height;
 }
 
+/// A paragraph of an article.
+@mixin article-copy {
+  margin: 0 0 spacer(4);
+  @include type-item(body);
+  line-height: 1.6;
+}
+
+/// The markers, indent and spacing of a list in running text, `disc` or `decimal`.
+@mixin article-list($marker: disc) {
+  margin: 0 0 spacer(4);
+  padding-left: spacer(4);
+  list-style-type: $marker;
+
+  li {
+    margin-bottom: spacer(2);
+
+    &::marker {
+      color: color(grey-4);
+    }
+  }
+}
+
 @mixin transition($property: null, $duration: 0.2s, $easing: in-out-quad, $delay: 0s) {
   transition-property: string.unquote($property);
   transition-duration: $duration;

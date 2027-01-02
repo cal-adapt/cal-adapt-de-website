@@ -150,7 +150,7 @@ function FeaturedStory({ story, onSelect }: { story: ClimateStory; onSelect: () 
     <Link href={story.href} className={styles.feature} onClick={onSelect}>
       <span className={styles.featureImage} aria-hidden>
         {story.image ? (
-          <Image src={story.image} alt="" fill sizes="280px" style={{ objectFit: "cover" }} />
+          <Image src={story.image.webp} alt="" fill sizes="280px" style={{ objectFit: "cover" }} />
         ) : null}
       </span>
       <span className={styles.featureBody}>

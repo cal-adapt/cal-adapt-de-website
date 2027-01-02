@@ -27,6 +27,13 @@ describe("sitemap", async () => {
     }
   });
 
+  it("lists the Climate Stories pages once, without their dashboard copies", () => {
+    const expected = [navLinks.allClimateStories, ...navLinks.climateStories.children];
+    expect(routes.filter((route) => route.includes("climate-stories")).sort()).toEqual(
+      expected.map((link) => link.href).sort()
+    );
+  });
+
   it("lists the Tools page once", () => {
     expect(routes.filter((route) => route === navLinks.allTools.href)).toHaveLength(1);
   });

@@ -4,6 +4,7 @@ import {
   CLIMATE_STORIES_HREF,
   climateStories,
   climateStoryCatalog,
+  dashboardStoryHref,
   getClimateStory,
 } from "./climate-stories";
 
@@ -12,7 +13,7 @@ describe("getClimateStory", () => {
     const story = getClimateStory("extreme-heat");
     expect(story?.title).toBe("Extreme Heat in California");
     expect(story?.label).toBe("Extreme Heat");
-    expect(story?.href).toBe("/dashboard/climate-stories/extreme-heat");
+    expect(story?.href).toBe("/climate-stories/extreme-heat");
     expect(story?.intro.length).toBeGreaterThan(0);
   });
 
@@ -22,6 +23,12 @@ describe("getClimateStory", () => {
 
   it("does not resolve coming-soon stories", () => {
     expect(getClimateStory("precipitation")).toBeUndefined();
+  });
+});
+
+describe("dashboardStoryHref", () => {
+  it("keeps the old address of a story", () => {
+    expect(dashboardStoryHref("extreme-heat")).toBe("/dashboard/climate-stories/extreme-heat");
   });
 });
 

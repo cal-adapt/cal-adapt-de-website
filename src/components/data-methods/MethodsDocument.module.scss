@@ -1,20 +1,5 @@
 @use "@/styles/abstracts" as *;
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: spacer(9);
-
-  @include breakpoint(xlarge) {
-    grid-template-columns: minmax(0, 1fr) 240px;
-    align-items: start;
-  }
-}
-
-.main {
-  min-width: 0;
-}
-
 .content {
   overflow-wrap: anywhere;
 
@@ -88,36 +73,5 @@
   svg {
     flex: none;
     color: color(grey-4);
-  }
-}
-
-.layout .contents {
-  display: none;
-
-  @include breakpoint(xlarge) {
-    display: flex;
-    position: sticky;
-    top: calc(var(--header-bar-height) + #{spacer(6)});
-    max-height: calc(100vh - var(--header-bar-height) - #{spacer(9)});
-    padding: 0;
-    border: 0;
-    overflow-y: auto;
-  }
-
-  @include print {
-    display: none;
-  }
-
-  a {
-    font-size: 1.4rem;
-
-    &,
-    &:hover {
-      color: color(grey-4);
-    }
-
-    &[aria-current] {
-      color: color(black);
-    }
   }
 }

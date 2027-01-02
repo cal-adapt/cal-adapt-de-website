@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import styles from "./StoryBlock.module.scss";
 
-interface StoryBlockProps {
+export interface StoryBlockProps {
   id: string;
   title: string;
   children: ReactNode;

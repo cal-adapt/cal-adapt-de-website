@@ -1,11 +1,12 @@
 import type { ComponentType } from "react";
 
-import type { ClimateStory, ClimateStorySlug } from "@/config/climate-stories";
+import type { ClimateStorySlug } from "@/config/climate-stories";
 
 import ExtremeHeatStory from "./ExtremeHeatStory";
+import type { StoryBodyProps } from "./story-parts";
 
 interface ClimateStoryPage {
-  Body: ComponentType<{ story: ClimateStory }>;
+  Body: ComponentType<StoryBodyProps>;
 }
 
 const climateStoryPages = {

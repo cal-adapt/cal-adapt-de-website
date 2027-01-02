@@ -1,0 +1,16 @@
+@use "@/styles/abstracts" as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $contents-gap;
+
+  @include breakpoint(xlarge) {
+    grid-template-columns: minmax(0, 1fr) $contents-width;
+    align-items: start;
+  }
+}
+
+.main {
+  min-width: 0;
+}
