@@ -78,7 +78,7 @@
 
   @include breakpoint(large) {
     position: sticky;
-    top: spacer(8);
+    top: calc(var(--header-bar-height) + #{spacer(8)});
     align-self: start;
   }
 

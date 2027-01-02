@@ -57,11 +57,7 @@ export default function StoryCard({ story }: StoryCardProps) {
           href={story.href}
           aria-label={`${story.title}: ${story.summary}`}
         >
-          <StoryCardContent
-            story={story}
-            badge={story.isNew ? <Badge variant="blue">NEW</Badge> : null}
-            footer={`Last updated: ${story.lastUpdated}`}
-          />
+          <StoryCardContent story={story} footer={`Last updated: ${story.lastUpdated}`} />
         </Link>
       );
     case "coming-soon":

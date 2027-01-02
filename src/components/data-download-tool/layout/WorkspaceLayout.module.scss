@@ -40,9 +40,9 @@
   .rail {
     flex: 0 0 300px;
     width: auto;
-    max-height: calc(100vh - 12rem);
+    max-height: calc(100dvh - var(--header-bar-height) - 12rem);
     position: sticky;
-    top: spacer(5);
+    top: calc(var(--header-bar-height) + #{spacer(5)});
     align-self: flex-start;
   }
 

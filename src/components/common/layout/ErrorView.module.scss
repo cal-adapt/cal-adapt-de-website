@@ -3,7 +3,7 @@
 .errorView {
   @include flex(row, center, center);
   background-image: url("../../../../public/img/homepage-hero/sky.webp");
-  height: 100vh;
+  min-height: calc(100dvh - var(--banner-height, 0px) - var(--header-bar-height));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

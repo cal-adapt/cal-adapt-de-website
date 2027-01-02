@@ -19,7 +19,7 @@ export default async function ClimateMetricsMapPage() {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            height: "100vh",
+            height: "calc(100dvh - var(--banner-height, 0px) - var(--header-bar-height))",
           }}
         >
           <LoadingSpinner />

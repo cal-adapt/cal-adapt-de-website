@@ -14,6 +14,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   position: relative;
   overflow-x: hidden;
+  scroll-padding-top: var(--header-bar-height);
 
   &.no-scroll {
     overflow: hidden;
@@ -22,7 +23,9 @@ html {
 
 body {
   margin: 0 auto;
+  // Use clip so overflow does not stop the sticky header.
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 section {

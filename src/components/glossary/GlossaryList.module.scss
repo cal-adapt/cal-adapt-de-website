@@ -13,7 +13,7 @@ $controls-height: 11rem;
 .controls {
   @include flex(column, flex-start, stretch, spacer(4));
   position: sticky;
-  top: 0;
+  top: var(--header-bar-height);
   z-index: z(1);
   padding-block: spacer(3);
   background: color(white);
@@ -73,7 +73,7 @@ $controls-height: 11rem;
 
   padding-top: spacer(5);
   border-top: 1px solid color(grey-2);
-  scroll-margin-top: calc(#{$controls-height} + #{spacer(4)});
+  scroll-margin-top: calc(var(--header-bar-height) + #{$controls-height} + #{spacer(4)});
 }
 
 .letter {
@@ -90,7 +90,7 @@ $controls-height: 11rem;
 
 .entry {
   @include flex(column, flex-start, stretch, spacer(2));
-  scroll-margin-top: calc(#{$controls-height} + #{spacer(6)});
+  scroll-margin-top: calc(var(--header-bar-height) + #{$controls-height} + #{spacer(6)});
 }
 
 .term {

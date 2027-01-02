@@ -8,7 +8,15 @@
   --max-width-global: 1440px;
   --max-width-content: 80ch;
 
+  --gutter: var(--spacer-4);
+
+  @include breakpoint(medium) {
+    --gutter: var(--spacer-8);
+  }
+
   --banner-height: 0px;
+
+  --header-bar-height: 64px;
 }
 
 :root[data-banner="true"] {
@@ -300,6 +308,19 @@ $z-index: (
   --letter-spacing-label: 0.03em;
   --font-weight-label: var(--font-weight-medium);
   --text-transform-label: uppercase;
+
+  --font-family-eyebrow: var(--font-family-label);
+  --font-size-eyebrow: 1.2rem;
+  --line-height-eyebrow: 1.2;
+  --letter-spacing-eyebrow: 0.08em;
+  --font-weight-eyebrow: var(--font-weight-medium);
+  --text-transform-eyebrow: uppercase;
+
+  --font-family-ui: var(--font-family-sans-serif);
+  --font-size-ui: 1.4rem;
+  --line-height-ui: 1;
+  --letter-spacing-ui: -0.005em;
+  --font-weight-ui: var(--font-weight-medium);
 
   @include breakpoint(medium) {
     --font-size-heading-1: 6rem;

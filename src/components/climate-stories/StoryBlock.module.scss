@@ -2,7 +2,7 @@
 
 .block {
   @include stack(spacer(3));
-  scroll-margin-top: spacer(6);
+  scroll-margin-top: calc(var(--header-bar-height) + #{spacer(6)});
 }
 
 .heading {
