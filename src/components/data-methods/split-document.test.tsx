@@ -30,7 +30,7 @@ describe("splitDocument", () => {
   });
 
   it("gives each section the content that follows its heading", () => {
-    expect(sections.map((section) => section.heading.props.id)).toEqual(["input", "output"]);
+    expect(sections.map((section) => section.id)).toEqual(["input", "output"]);
     expect(sections.map((section) => section.content.length)).toEqual([2, 1]);
   });
 

@@ -2,12 +2,11 @@
 
 import { Suspense, useEffect } from "react";
 
-import clsx from "clsx";
-import type { CSSProperties } from "react";
-
 import DirectorySearch from "@/components/common/ui/DirectorySearch";
 import Link from "@/components/common/ui/Link";
-import type { DataMethodsEntry, DataMethodsTag } from "@/config/data-methods";
+import ResultCount from "@/components/common/ui/ResultCount";
+import Tag, { TagButton, TagGroup } from "@/components/common/ui/Tag";
+import type { DataMethodsEntry } from "@/config/data-methods";
 import useDataMethodsFilter, { type TagSelection } from "@/hooks/use-data-methods-filter";
 import useTopicParam from "@/hooks/use-topic-param";
 import { topicSlug } from "@/lib/data-methods/search-params";
@@ -16,7 +15,6 @@ import type { TagColors } from "./tag-colors";
 import TopicFilterScript, { removeTopicFilterStyle } from "./TopicFilterScript";
 
 import styles from "./DataMethodsDirectory.module.scss";
-import tagStyles from "./TopicTag.module.scss";
 
 const NO_SELECTION: TagSelection = [[], () => {}];
 
@@ -52,7 +50,6 @@ function Directory({ entries, tagColors, selection, prerendered = false }: Direc
     entries,
     selection
   );
-  const tagStyle = (tag: DataMethodsTag) => ({ "--tag-color": tagColors[tag] }) as CSSProperties;
 
   return (
     <div>
@@ -64,38 +61,20 @@ function Directory({ entries, tagColors, selection, prerendered = false }: Direc
         onChange={setQuery}
       />
 
-      <div
-        className={clsx(tagStyles.group, styles.filters)}
-        role="group"
-        aria-label="Filter by topic"
-      >
-        {tags.map((tag) => {
-          const selected = selectedTags.includes(tag);
-          return (
-            <button
-              key={tag}
-              type="button"
-              className={clsx(
-                tagStyles.tag,
-                tagStyles.interactive,
-                styles.filter,
-                selected && styles.selected
-              )}
-              style={tagStyle(tag)}
-              aria-pressed={selected}
-              onClick={() => toggleTag(tag)}
-            >
-              {tag}
-            </button>
-          );
-        })}
-      </div>
+      <TagGroup className={styles.filters} role="group" aria-label="Filter by topic">
+        {tags.map((tag) => (
+          <TagButton
+            key={tag}
+            color={tagColors[tag]}
+            selected={selectedTags.includes(tag)}
+            onClick={() => toggleTag(tag)}
+          >
+            {tag}
+          </TagButton>
+        ))}
+      </TagGroup>
 
-      <p className="sr-only" aria-live="polite">
-        {results.length === entries.length
-          ? `${entries.length} topics`
-          : `${results.length} of ${entries.length} topics`}
-      </p>
+      <ResultCount count={results.length} total={entries.length} noun="topics" />
 
       {results.length > 0 ? (
         <ul className={styles.list}>
@@ -104,13 +83,13 @@ function Directory({ entries, tagColors, selection, prerendered = false }: Direc
               <Link className={styles.row} href={page.href}>
                 <h2 className={styles.name}>{page.label}</h2>
                 <p className={styles.summary}>{summary}</p>
-                <div className={clsx(tagStyles.group, styles.rowTags)}>
+                <TagGroup className={styles.rowTags}>
                   {entryTags.map((tag) => (
-                    <span key={tag} className={tagStyles.tag} style={tagStyle(tag)}>
+                    <Tag key={tag} color={tagColors[tag]}>
                       {tag}
-                    </span>
+                    </Tag>
                   ))}
-                </div>
+                </TagGroup>
               </Link>
             </li>
           ))}

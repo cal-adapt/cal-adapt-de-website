@@ -18,6 +18,14 @@ export const RESOURCES_HEADLINE =
 export const RESOURCES_INTRO =
   "Here you’ll find plain-language explanations of how climate variables are calculated, definitions of key terms, and links to more in-depth scientific and technical guidance.";
 
+export const RESOURCES_IMAGE = {
+  webp: "/img/resources/bay-area-satellite.webp",
+  fallback: "/img/resources/bay-area-satellite.png",
+  alt: "False-color satellite image of the San Francisco Bay Area",
+  width: 1148,
+  height: 630,
+};
+
 interface ResourceEntry {
   page: NavLink;
   heading: string;

@@ -10,6 +10,7 @@ import Button from "@/components/common/ui/Button";
 import DirectorySearch from "@/components/common/ui/DirectorySearch";
 import Link from "@/components/common/ui/Link";
 import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
+import ResultCount from "@/components/common/ui/ResultCount";
 import {
   filterGlossaryEntries,
   type GlossaryEntry,
@@ -82,11 +83,7 @@ export default function GlossaryDirectory({ entries }: GlossaryDirectoryProps) {
         })}
       </div>
 
-      <p className="sr-only" aria-live="polite">
-        {results.length === entries.length
-          ? `${entries.length} terms`
-          : `${results.length} of ${entries.length} terms`}
-      </p>
+      <ResultCount count={results.length} total={entries.length} noun="terms" />
 
       {results.length > 0 ? (
         <dl className={styles.list}>

@@ -1,5 +1,9 @@
 @use "@/styles/abstracts" as *;
 
+$label-width: 180px;
+// The longest word in a label fits on one line on a small phone.
+$ruled-label-width-min: 9.6rem;
+
 .specs {
   margin: spacer(5) 0;
   border: 1px solid color(grey-2);
@@ -31,7 +35,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: $label-width 1fr;
   gap: spacer(5);
   padding: spacer(4) spacer(5);
 
@@ -93,7 +97,7 @@
   }
 
   .row {
-    grid-template-columns: clamp(9.6rem, 30%, 180px) minmax(0, 1fr);
+    grid-template-columns: clamp($ruled-label-width-min, 30%, $label-width) minmax(0, 1fr);
     column-gap: spacer(4);
     padding-inline: 0;
 

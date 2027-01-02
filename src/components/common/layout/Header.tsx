@@ -12,6 +12,7 @@ import Button from "@/components/common/ui/Button";
 import Icon from "@/components/common/ui/Icon";
 import Link from "@/components/common/ui/Link";
 import NavLinkIcon from "@/components/common/ui/NavLinkIcon";
+import NewTabNote from "@/components/common/ui/NewTabNote";
 import type { ClimateStory } from "@/config/climate-stories";
 import {
   dashboardPages,
@@ -46,7 +47,7 @@ function LinkLabel({ link }: { link: NavLink }) {
       {isExternalUrl(link.href) ? (
         <>
           <ExternalLink className={styles.externalIcon} size={12} aria-hidden />
-          <span className="sr-only"> (opens in a new tab)</span>
+          <NewTabNote />
         </>
       ) : null}
     </>

@@ -30,10 +30,8 @@
 
   // The introduction is an MDX paragraph on the data methods pages.
   p {
+    @include copy(1.7rem);
     margin: 0;
-    color: color(grey-5);
-    font-size: 1.7rem;
-    line-height: 1.6;
   }
 }
 

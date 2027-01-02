@@ -19,27 +19,6 @@ $controls-height: 11rem;
   background: color(white);
 }
 
-.search {
-  position: relative;
-  width: 100%;
-}
-
-.searchIcon {
-  position: absolute;
-  top: 50%;
-  left: spacer(3);
-  width: 1.8rem;
-  height: 1.8rem;
-  transform: translateY(-50%);
-  color: color(grey-4);
-  pointer-events: none;
-}
-
-.searchInput {
-  @include form-control;
-  padding-left: calc(spacer(3) * 2 + 1.8rem);
-}
-
 .jump {
   @include flex(row, flex-start, center, spacer(1));
   flex-wrap: wrap;

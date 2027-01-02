@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import ArticleTableOfContents from "@/components/common/content/ArticleTableOfContents";
 import CitationLinks from "@/components/common/content/CitationLinks";
+import StickySection from "@/components/common/layout/StickySection";
 import CitationBox from "@/components/common/ui/CitationBox";
 import Link from "@/components/common/ui/Link";
 import ResourcePage from "@/components/resources/ResourcePage";
@@ -19,7 +20,6 @@ import styles from "./MethodsDocument.module.scss";
 import mdxStyles from "@/components/common/content/MdxContent.module.scss";
 
 const ARTICLE_ID = "methods-article";
-const RELATED_ID = "more-data-methods";
 
 interface MethodsDocumentProps {
   entry: DataMethodsEntry;
@@ -45,27 +45,13 @@ export default function MethodsDocument({ entry, children }: MethodsDocumentProp
       >
         <div className={styles.main}>
           <article id={ARTICLE_ID} data-methods-doc="">
-            {sections.map(({ heading, content }) => {
-              const { id, children: name } = heading.props;
-              return (
-                <section
-                  key={id}
-                  id={id}
-                  className={styles.section}
-                  aria-labelledby={`${id}-heading`}
-                >
-                  <h2 id={`${id}-heading`} className={styles.heading}>
-                    {name}
-                  </h2>
-                  <div className={clsx(mdxStyles.content, styles.content)}>{content}</div>
-                </section>
-              );
-            })}
+            {sections.map(({ id, title, content }) => (
+              <StickySection key={id} id={id} title={title}>
+                <div className={clsx(mdxStyles.content, styles.content)}>{content}</div>
+              </StickySection>
+            ))}
           </article>
-          <nav className={styles.section} aria-labelledby={RELATED_ID}>
-            <h2 id={RELATED_ID} className={styles.heading}>
-              More data methods
-            </h2>
+          <StickySection as="nav" id="more-data-methods" title="More data methods">
             <ul className={styles.related}>
               {related.map(({ page }) => (
                 <li key={page.id}>
@@ -76,7 +62,7 @@ export default function MethodsDocument({ entry, children }: MethodsDocumentProp
                 </li>
               ))}
             </ul>
-          </nav>
+          </StickySection>
           {footer}
         </div>
         <ArticleTableOfContents

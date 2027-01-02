@@ -15,6 +15,17 @@ $filters-gap: spacer(6);
   }
 }
 
+/// One entry of the list. Its columns line up between the index pages.
+@mixin directory-row($gap, $padding) {
+  display: grid;
+  gap: $gap spacer(4);
+  padding-block: $padding;
+
+  @include breakpoint(large) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @mixin directory-row-title {
   color: color(black);
   font-size: 1.8rem;

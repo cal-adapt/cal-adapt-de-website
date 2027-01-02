@@ -2,8 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 
 import Container from "@/components/common/layout/Container";
-
-import Breadcrumb, { type BreadcrumbPage } from "./Breadcrumb";
+import Breadcrumb, { type BreadcrumbPage } from "@/components/common/ui/Breadcrumb";
 
 import styles from "./ResourcePage.module.scss";
 

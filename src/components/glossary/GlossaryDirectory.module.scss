@@ -1,6 +1,7 @@
 @use "@/components/resources/directory" as *;
-@use "@/components/resources/grid" as *;
 @use "@/styles/abstracts" as *;
+
+$letter-size: 3.6rem;
 
 .letters {
   @include flex(row, flex-start, center, spacer(1), wrap);
@@ -12,8 +13,8 @@
   @include type-item(label);
   @include transition("background-color, border-color, color");
   @include flex(row, center, center);
-  width: 3.6rem;
-  height: 3.6rem;
+  width: $letter-size;
+  height: $letter-size;
   padding: 0;
   border: 1px solid color(grey-3);
   border-radius: rounded(1);
@@ -42,12 +43,8 @@
 }
 
 .row {
-  display: grid;
-  gap: spacer(4) $grid-gap;
-  padding: spacer(6) 0;
+  @include directory-row($gap: spacer(4), $padding: spacer(6));
   scroll-margin-top: spacer(4);
-
-  @include four-columns;
 }
 
 .term {
@@ -75,9 +72,7 @@
 .definition {
   max-width: 66ch;
   margin: 0;
-  color: color(grey-5);
-  font-size: 1.5rem;
-  line-height: 1.6;
+  @include copy(1.5rem);
 
   @include breakpoint(large) {
     grid-column: 2 / span 2;

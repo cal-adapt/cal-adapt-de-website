@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { METHOD_PAGES } from "@/components/data-methods/method-pages";
+import ScrollTable from "@/components/common/content/ScrollTable";
 import MethodsDocument from "@/components/data-methods/MethodsDocument";
-import ScrollTable from "@/components/data-methods/ScrollTable";
 import ResourcesGlossaryTerm from "@/components/glossary/ResourcesGlossaryTerm";
 import { SITE_TITLE } from "@/config/constants";
 import { dataMethodsEntries } from "@/config/data-methods";
 import { navLinks } from "@/config/navigation";
+
+import { METHOD_PAGES } from "./method-pages";
 
 interface DataMethodProps {
   params: Promise<{ slug: string }>;

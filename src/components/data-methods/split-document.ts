@@ -3,7 +3,8 @@ import { Children, Fragment, isValidElement, type ReactElement, type ReactNode }
 type HeadingElement = ReactElement<{ id?: string; children?: ReactNode }>;
 
 interface DocumentSection {
-  heading: HeadingElement;
+  id: string;
+  title: ReactNode;
   content: ReactNode[];
 }
 
@@ -43,7 +44,8 @@ export function splitDocument(children: ReactNode, footerType: unknown): Documen
     if (isHeading(child, "h1")) continue;
 
     if (isHeading(child, "h2")) {
-      parts.sections.push({ heading: child, content: [] });
+      const { id = "", children: title } = child.props;
+      parts.sections.push({ id, title, content: [] });
     } else if (isValidElement(child) && child.type === footerType) {
       parts.footer.push(child);
     } else {

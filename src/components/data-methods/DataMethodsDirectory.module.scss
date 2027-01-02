@@ -1,22 +1,8 @@
 @use "@/components/resources/directory" as *;
-@use "@/components/resources/grid" as *;
 @use "@/styles/abstracts" as *;
 
 .filters {
   margin-top: $filters-gap;
-}
-
-.filter {
-  @include transition("background-color, color");
-
-  &:hover {
-    background: color-mix(in srgb, var(--tag-color) 8%, color(white));
-  }
-}
-
-.filter.selected {
-  background: var(--tag-color);
-  color: color(white);
 }
 
 .list {
@@ -24,12 +10,8 @@
 }
 
 .row {
-  display: grid;
-  gap: spacer(2) $grid-gap;
-  padding: spacer(5) 0;
+  @include directory-row($gap: spacer(2), $padding: spacer(5));
   text-decoration: none;
-
-  @include four-columns;
 
   @include breakpoint(large) {
     align-items: baseline;
