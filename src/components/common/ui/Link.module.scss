@@ -1,6 +1,8 @@
 @use "@/styles/abstracts" as *;
 
-.link {
+// Stronger than the base styles but weaker than any class, so a component can restyle its links
+// whichever stylesheet loads first.
+html a:where(.link) {
   @include focus-ring;
   font-size: inherit;
   color: inherit;

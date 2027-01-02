@@ -24,12 +24,21 @@
 }
 
 .text {
-  p {
+  p,
+  li {
     @include copy(1.6rem);
+  }
+
+  p {
     margin: 0;
   }
 
-  p + p {
+  ul {
+    @include article-list;
+  }
+
+  p + p,
+  p + ul {
     margin-top: spacer(4);
   }
 

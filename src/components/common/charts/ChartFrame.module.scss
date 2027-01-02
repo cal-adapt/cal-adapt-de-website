@@ -9,9 +9,10 @@
 .surface {
   width: 100%;
   background-color: color(white);
-  border: 1px solid color(grey-3);
-  border-radius: rounded(2);
-  padding: spacer(3);
+  // A page can set these to show its charts without the box.
+  border: var(--chart-surface-border, 1px solid #{color(grey-3)});
+  border-radius: var(--chart-surface-radius, #{rounded(2)});
+  padding: var(--chart-surface-padding, #{spacer(3)});
   container-type: inline-size;
 }
 

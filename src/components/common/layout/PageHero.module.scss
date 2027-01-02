@@ -93,3 +93,29 @@ $image-ratio: 1.8;
   max-width: 58ch;
   margin: (-$intro-trim) 0;
 }
+
+.centered {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+
+  .text {
+    display: block;
+    min-height: 0;
+  }
+
+  .title {
+    max-width: 22em;
+    margin-inline: auto;
+    text-wrap: balance;
+
+    @include breakpoint(large) {
+      font-size: $title-size-large-min;
+    }
+  }
+
+  .intro {
+    max-width: 620px;
+    margin-inline: auto;
+  }
+}

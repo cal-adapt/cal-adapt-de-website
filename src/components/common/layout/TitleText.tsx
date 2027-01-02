@@ -6,7 +6,7 @@ interface TitleTextProps {
   /** The title's id, for the `aria-labelledby` of the section around it. */
   id: string;
   title: ReactNode;
-  /** One or more paragraphs. */
+  /** One or more paragraphs, and bulleted lists. */
   children: ReactNode;
 }
 

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import StickyHeading from "./StickyHeading";
+
 import styles from "./StickySection.module.scss";
 
 interface StickySectionProps {
@@ -22,9 +24,9 @@ export default function StickySection({
 
   return (
     <Element id={id} className={styles.section} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.heading}>
+      <StickyHeading id={headingId} className={styles.heading}>
         {title}
-      </h2>
+      </StickyHeading>
       <div className={styles.body}>{children}</div>
     </Element>
   );
